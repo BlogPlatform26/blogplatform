@@ -22,4 +22,109 @@
             height: auto !important;
         }
     }
+
+    /* Box-only popup focus must stay visible on arbitrary palette colors. */
+    :is(#addBoxForm, #editBoxForm, #directEditBoxForm) .ck-dropdown__panel :is(button, input):focus-visible,
+    body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-balloon-panel:has(.ck-link-form) :is(button, input):focus-visible {
+        outline: 2px solid #fff !important;
+        outline-offset: -4px;
+        box-shadow: inset 0 0 0 2px #111 !important;
+    }
+
+    :is(#addBoxForm, #editBoxForm, #directEditBoxForm) hex-color-picker::part(saturation):focus-visible,
+    :is(#addBoxForm, #editBoxForm, #directEditBoxForm) hex-color-picker::part(hue):focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -4px;
+        box-shadow: inset 0 0 0 2px #111;
+    }
+
+    :is(#addBoxForm, #directEditBoxForm) :is(.form-control, .form-select, .btn):focus-visible {
+        outline: 3px solid #084298;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px #fff;
+    }
+
+    @media (max-width: 991.98px) {
+        :is(#addBoxForm, #directEditBoxForm) :is(.form-control, .form-select, .btn),
+        :is(#addBoxForm, #editBoxForm, #directEditBoxForm) .ck-dropdown__panel :is(button, input),
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-balloon-panel:has(.ck-link-form) :is(button, input) {
+            min-height: 48px !important;
+        }
+
+        :is(#addBoxForm, #directEditBoxForm) .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        :is(#addBoxForm, #editBoxForm, #directEditBoxForm) .ck-dropdown__panel button {
+            min-width: 48px !important;
+        }
+
+        :is(#addBoxForm, #editBoxForm, #directEditBoxForm) .ck-color-grid {
+            grid-template-columns: repeat(3, 48px) !important;
+            gap: 6px;
+        }
+
+        :is(#addBoxForm, #editBoxForm, #directEditBoxForm) .ck-dropdown__panel {
+            max-height: min(70vh, 480px);
+            max-width: calc(100vw - 40px);
+            overflow-y: auto;
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%);
+            width: max-content;
+            min-width: 0 !important;
+            right: auto !important;
+        }
+
+        :is(#addBoxForm, #editBoxForm, #directEditBoxForm) hex-color-picker {
+            height: 148px;
+        }
+
+        :is(#addBoxForm, #editBoxForm, #directEditBoxForm) hex-color-picker::part(hue) {
+            flex-basis: 48px;
+        }
+    }
+
+    body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-link-form .ck-button-action {
+        background: #276719 !important;
+        color: #fff !important;
+    }
+
+    @media (max-width: 600px) {
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-link-form .ck-form__row_with-submit {
+            padding-inline: 11.7px;
+            gap: 11.7px;
+        }
+
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-link-form .ck-form__row_with-submit > * {
+            margin-inline: 0 !important;
+        }
+
+        /* CKEditor's anchor placement can put the link form left of a narrow viewport. */
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-balloon-panel:has(.ck-link-form) {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%);
+            width: calc(100vw - 24px);
+            max-height: calc(100dvh - 24px);
+            overflow: auto;
+        }
+
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-balloon-panel:has(.ck-link-form)::before,
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-balloon-panel:has(.ck-link-form)::after {
+            display: none;
+        }
+
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-link-form,
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-link-form .ck-labeled-field-view,
+        body:has(:is(#addBoxForm, #editBoxForm, #directEditBoxForm)) .ck-link-form input {
+            min-width: 0 !important;
+            max-width: 100%;
+            width: 100%;
+        }
+    }
 </style>

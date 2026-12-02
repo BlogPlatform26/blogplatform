@@ -206,3 +206,8 @@ Mjesecev/Asfaltni phonecalendar position closed:32statesdoc/grid0,tablet/desktop
 
 
 2026-11-27 editor update: main box-toolbar targets/focus and heading alignment/spacing persistence are closed in box_editor_controls_persistence.md (267tests59.783s;12 paired states). NEXT U06 dropdown/palette/link-dialog controls and standalone add/direct main-field/submit targets, then remaining full matrix. Preserve desktop normal toolbar geometry; do not repeat closed movement, draft recovery or primary toolbar repair. All37/U01-U12 remains incomplete.
+
+
+## U06 core reconciliation (2026-12-02)
+
+[Box popup controls](box_popup_controls.md) closes recorded popup/standalone control targets, focus and containment:36 paired direct states and108 final add/direct/settings states across320/390/768/1440, document/sampled local excess0;12 geometry states without measured clipping/overlap;32 native visible-focus states. Insert contrast3.153 to6.907. Intentional desktop focus/green change, sampled popup sizes retained. Existing final267tests102.860/check/no migrations applies to the unchanged CSS SHA256 in that report. Combined with earlier recovery, long-content, movement and editor save/readback evidence, U06 core is accepted for recorded fixtures, alongside U11; the other ten journeys and full37-design matrix remain open. No8017 listener; previous IAB session unavailable, so fresh logout/reset is not claimed. NEXT U07 grouped dashboard768, draft/autosave/save/reload/errors and editor workflow. Do not repeat accepted U06 components.
