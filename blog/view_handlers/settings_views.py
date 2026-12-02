@@ -1314,7 +1314,9 @@ def blog_settings(request):
                         PostImage.objects.create(post=post, image=upload)
                     return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
                 messages.error(request, _first_form_error(form))
-                return redirect(f'/blog/settings/?tab=postovi&post_filter=edit&post_id={post.id}')
+                post_filter = 'edit'
+                edit_post = post
+                post_form = form
 
         if 'publish_post' in request.POST or 'save_draft' in request.POST:
             autosave_draft_id = request.POST.get('autosave_draft_id')
@@ -1670,9 +1672,9 @@ def blog_settings(request):
                     messages.success(request, 'Postavke bloga su spremljene.')
                 return redirect(f'/blog/settings/?tab=postavke&settings_tab={settings_tab}')
 
-    if post_filter == 'edit' and post_id:
+    if post_filter == 'edit' and post_id and edit_post is None:
         edit_post = Post.objects.filter(id=post_id, author=request.user).first()
-    if edit_post:
+    if edit_post and not post_form.is_bound:
         post_form = PostForm(instance=edit_post)
 
     if post_filter == 'published':

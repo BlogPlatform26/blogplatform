@@ -1,0 +1,145 @@
+from html.parser import HTMLParser
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from blog.models import Category, Post
+
+
+class PostAuthoringWorkflowTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_user(username="u07-author")
+        self.other = get_user_model().objects.create_user(username="u07-other")
+        self.category = Category.objects.create(name="QA category", slug="u07-category", group="znanje")
+        self.client.force_login(self.owner)
+        self.dashboard = reverse("blog_settings") + "?tab=postovi&post_filter=new"
+
+    def data(self, **updates):
+        payload = {"title": "QA draft", "content": "<p>Draft content</p>",
+                   "category": str(self.category.pk), "allow_comments": "on"}
+        payload.update(updates)
+        return payload
+
+    def test_empty_autosave_does_not_create_post(self):
+        response = self.client.post(reverse("autosave_post_draft"), {"content": "<p>&nbsp;</p>"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["saved"])
+        self.assertFalse(Post.objects.exists())
+
+    def test_autosave_update_and_explicit_save_keep_one_draft(self):
+        first = self.client.post(reverse("autosave_post_draft"), self.data())
+        self.assertEqual(first.status_code, 200)
+        draft_id = first.json()["draft_id"]
+        updated = self.client.post(reverse("autosave_post_draft"), self.data(
+            autosave_draft_id=draft_id, content="<p>Second revision</p>", tags_input="qa_tag"))
+        self.assertEqual(updated.json()["draft_id"], draft_id)
+        saved = self.client.post(self.dashboard, self.data(
+            autosave_draft_id=draft_id, save_draft="1", title="Final draft",
+            content="<h3 style=\"text-align:center\">Saved heading</h3>", tags_input="qa_tag"))
+        self.assertRedirects(saved, "/blog/settings/?tab=postovi&post_filter=draft", fetch_redirect_response=False)
+        post = Post.objects.get(pk=draft_id)
+        self.assertEqual(Post.objects.filter(author=self.owner).count(), 1)
+        self.assertEqual(post.status, "draft")
+        self.assertEqual(post.title, "Final draft")
+        self.assertIn("text-align:center", post.content)
+        self.assertEqual(list(post.tags.values_list("name", flat=True)), ["qa_tag"])
+        readback = self.client.get(reverse("edit_post", args=[draft_id]))
+        self.assertEqual(readback.context["form"]["title"].value(), "Final draft")
+        self.assertEqual(readback.context["form"]["content"].value(), post.content)
+
+    def test_publish_existing_autosave_keeps_id_and_saved_content(self):
+        first = self.client.post(reverse("autosave_post_draft"), self.data())
+        draft_id = first.json()["draft_id"]
+        response = self.client.post(self.dashboard, self.data(
+            autosave_draft_id=draft_id, publish_post="1", title="Published QA"))
+        self.assertRedirects(response, "/blog/settings/?tab=postovi&post_filter=published", fetch_redirect_response=False)
+        post = Post.objects.get(pk=draft_id)
+        self.assertEqual(post.status, "published")
+        self.assertEqual(post.title, "Published QA")
+        self.assertEqual(Post.objects.filter(author=self.owner).count(), 1)
+
+    def test_dashboard_new_error_preserves_bound_fields_without_saving(self):
+        response = self.client.post(self.dashboard, self.data(title=" ", content="<p>Keep this draft</p>", save_draft="1"))
+        self.assertEqual(response.status_code, 200)
+        form = response.context["post_form"]
+        self.assertTrue(form.is_bound)
+        self.assertIn("title", form.errors)
+        self.assertEqual(form["content"].value(), "<p>Keep this draft</p>")
+        self.assertEqual(str(form["category"].value()), str(self.category.pk))
+        self.assertFalse(Post.objects.filter(author=self.owner).exists())
+
+    def test_direct_create_edit_validation_and_correction_readback(self):
+        created = self.client.post(reverse("create_post"), self.data(save_draft="1"))
+        self.assertEqual(created.status_code, 302)
+        post = Post.objects.get(author=self.owner)
+        url = reverse("edit_post", args=[post.pk])
+        invalid = self.client.post(url, self.data(title=" ", content="<p>Unsaved revision</p>", save_draft="1"))
+        self.assertEqual(invalid.status_code, 200)
+        self.assertIn("title", invalid.context["form"].errors)
+        self.assertEqual(invalid.context["form"]["content"].value(), "<p>Unsaved revision</p>")
+        post.refresh_from_db()
+        self.assertEqual(post.content, "<p>Draft content</p>")
+        corrected = self.client.post(url, self.data(title="Corrected QA", content="<p>Saved revision</p>", save_draft="1"))
+        self.assertEqual(corrected.status_code, 302)
+        readback = self.client.get(url)
+        self.assertEqual(readback.context["form"]["title"].value(), "Corrected QA")
+        self.assertEqual(readback.context["form"]["content"].value(), "<p>Saved revision</p>")
+        self.assertEqual(Post.objects.filter(author=self.owner).count(), 1)
+
+    def test_status_filters_only_contain_current_owner_and_requested_status(self):
+        for status in ("published", "draft", "scheduled", "deleted"):
+            own = Post.objects.create(author=self.owner, title="Own " + status, content="Body", status=status)
+            Post.objects.create(author=self.other, title="Other " + status, content="Body", status=status)
+            response = self.client.get(reverse("blog_settings"), {"tab": "postovi", "post_filter": status})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual([post.pk for post in response.context["user_posts"]], [own.pk])
+
+    def test_direct_edit_cannot_modify_another_authors_post(self):
+        post = Post.objects.create(author=self.other, title="Other original", content="Other content", status="draft")
+        response = self.client.post(reverse("edit_post", args=[post.pk]), self.data(save_draft="1"))
+        self.assertEqual(response.status_code, 404)
+        post.refresh_from_db()
+        self.assertEqual(post.title, "Other original")
+        self.assertEqual(post.content, "Other content")
+
+    def test_dashboard_invalid_edit_preserves_revision_until_corrected(self):
+        post = Post.objects.create(author=self.owner, title="Original", content="<p>Saved original</p>", status="draft", category=self.category)
+        url = reverse("blog_settings") + f"?tab=postovi&post_filter=edit&post_id={post.pk}"
+        invalid = self.client.post(url, self.data(update_post_id=post.pk, title=" ", content="<p>Unsaved revision</p>", category="", save_as_draft="1"))
+        self.assertEqual(invalid.status_code, 200)
+        form = invalid.context["post_form"]
+        self.assertTrue(form.is_bound)
+        self.assertIn("title", form.errors)
+        self.assertContains(invalid, 'value=" "')
+        self.assertEqual(form["content"].value(), "<p>Unsaved revision</p>")
+        self.assertEqual(form["category"].value(), "")
+        self.assertEqual(invalid.context["edit_post"].pk, post.pk)
+        post.refresh_from_db()
+        self.assertEqual(post.content, "<p>Saved original</p>")
+        corrected = self.client.post(url, self.data(update_post_id=post.pk, title="Corrected", content="<p>Unsaved revision</p>", save_as_draft="1"))
+        self.assertEqual(corrected.status_code, 302)
+        readback = self.client.get(url)
+        self.assertEqual(readback.context["post_form"]["content"].value(), "<p>Unsaved revision</p>")
+        self.assertEqual(Post.objects.filter(author=self.owner).count(), 1)
+
+    def test_invalid_new_form_retry_reuses_autosaved_draft(self):
+        class HiddenFields(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.fields = {}
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "input" and attrs.get("type") == "hidden":
+                    self.fields[attrs.get("name")] = attrs.get("value", "")
+
+        draft_id = self.client.post(reverse("autosave_post_draft"), self.data()).json()["draft_id"]
+        invalid = self.client.post(self.dashboard, self.data(autosave_draft_id=draft_id, title=" ", save_draft="1"))
+        self.assertEqual(invalid.status_code, 200)
+        fields = HiddenFields()
+        fields.feed(invalid.content.decode())
+        self.assertEqual(fields.fields["autosave_draft_id"], str(draft_id))
+        corrected = self.client.post(self.dashboard, self.data(autosave_draft_id=fields.fields["autosave_draft_id"], title="Corrected draft", save_draft="1"))
+        self.assertEqual(corrected.status_code, 302)
+        self.assertEqual(Post.objects.filter(author=self.owner).count(), 1)
+        self.assertEqual(Post.objects.get(pk=draft_id).title, "Corrected draft")

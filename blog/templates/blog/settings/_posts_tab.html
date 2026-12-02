@@ -364,7 +364,12 @@
 
                     @media (max-width: 992px) {
                         .settings-edit-options-inner {
-                            grid-template-columns: 1fr;
+                            grid-template-columns: minmax(0, 1fr);
+                        }
+
+                        .settings-edit-panel,
+                        .settings-edit-inline-row > .settings-edit-field {
+                            min-width: 0;
                         }
 
                         .settings-edit-categories {
@@ -400,7 +405,7 @@
                                 </label>
                                 <input type="text"
                                        name="title"
-                                       value="{{ edit_post.title }}"
+                                       value="{{ post_form.title.value|default_if_none:'' }}"
                                        class="form-control">
                             </div>
 
@@ -563,9 +568,7 @@
                                                                    name="category"
                                                                    value="{{ category.id }}"
                                                                    id="edit_cat{{ category.id }}"
-                                                                   {% if request.POST.category == category.id|stringformat:"s" %}
-                                                                       checked
-                                                                   {% elif not request.POST.category and edit_post.category and edit_post.category.id == category.id %}
+                                                                   {% if post_form.category.value|stringformat:"s" == category.id|stringformat:"s" %}
                                                                        checked
                                                                    {% endif %}>
 
@@ -914,10 +917,10 @@
 </style>
 
                 <div class="new-post-card">
-                    <form method="POST" enctype="multipart/form-data" id="newPostForm" data-local-draft-key="blogplatform_new_post_draft_{{ request.user.id }}" autocomplete="off">
+                    <form method="POST" enctype="multipart/form-data" id="newPostForm" data-bound="{{ post_form.is_bound|yesno:'true,false' }}" data-local-draft-key="blogplatform_new_post_draft_{{ request.user.id }}" autocomplete="off">
                         {% csrf_token %}
 
-                        <input type="hidden" name="autosave_draft_id" id="autosavedraftId" value="">
+                        <input type="hidden" name="autosave_draft_id" id="autosavedraftId" value="{{ post_form.instance.pk|default_if_none:'' }}">
                         <input type="hidden" name="next_url" id="newPostNextUrl" value="">
 
                         <div class="new-post-top">
@@ -1105,6 +1108,7 @@
                         return;
                     }
 
+                    const hasBoundForm = form.dataset.bound === "true";
                     const storageKey = "blogplatform_new_post_form";
                     const clearFlagKey = "blogplatform_new_post_clear_after_autodraft";
                     let isSubmitting = false;
@@ -1215,6 +1219,7 @@
                     }
 
                     function clearForm() {
+                        if (hasBoundForm) return;
                         const titleInput = getField("id_title");
                         const videoInput = getField("id_video_url");
                         const tagsInput = getField("id_tags_input");
@@ -1240,6 +1245,7 @@
                     }
 
                     function restoreLocalDraft() {
+                        if (hasBoundForm) return;
                         const raw = localStorage.getItem(storageKey);
                         if (!raw) {
                             return;
@@ -1313,6 +1319,7 @@
                             return;
                         }
 
+                        if (!form.reportValidity()) return;
                         isSubmitting = true;
 
                         clearLocalDraft();
