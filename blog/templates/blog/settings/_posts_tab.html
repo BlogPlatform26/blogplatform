@@ -1109,8 +1109,9 @@
                     }
 
                     const hasBoundForm = form.dataset.bound === "true";
-                    const storageKey = "blogplatform_new_post_form";
-                    const clearFlagKey = "blogplatform_new_post_clear_after_autodraft";
+                    // Legacy shared drafts have no reliable owner; never restore them into another account.
+                    const storageKey = form.dataset.localDraftKey;
+                    const clearFlagKey = storageKey + "_clear_after_autodraft";
                     let isSubmitting = false;
                     let isRestoring = false;
 
