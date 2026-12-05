@@ -1332,7 +1332,7 @@ def blog_settings(request):
                             if img.image:
                                 img.image.delete(save=False)
                             img.delete()
-                    post.save()
+                    form.save_with_videos(post)
                     apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
                     for upload in request.FILES.getlist('images'):
                         PostImage.objects.create(post=post, image=upload)
@@ -1369,7 +1369,7 @@ def blog_settings(request):
                 else:
                     if post.status == 'published':
                         assign_home_image(post)
-                    post.save()
+                    form.save_with_videos(post)
                     apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
                     for upload in request.FILES.getlist('images'):
                         PostImage.objects.create(post=post, image=upload)

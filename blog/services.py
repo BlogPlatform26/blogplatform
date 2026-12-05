@@ -3291,7 +3291,7 @@ def get_profile_posts_queryset(profile_user, request_user, category_slug=None, y
 
     posts = (
         posts.select_related('author', 'author__profile', 'category')
-        .prefetch_related('images', 'tags', 'quiz_options', 'poll_options', 'comments', 'likes')
+        .prefetch_related('images', 'videos', 'tags', 'quiz_options', 'poll_options', 'comments', 'likes')
         .order_by('-publication_datetime_db', '-created_at')
     )
 

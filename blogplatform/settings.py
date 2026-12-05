@@ -535,6 +535,7 @@ if USE_SPACES:
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = env_int("DATA_UPLOAD_MAX_MEMORY_SIZE", 5 * 1024 * 1024)
 FILE_UPLOAD_MAX_MEMORY_SIZE = env_int("FILE_UPLOAD_MAX_MEMORY_SIZE", 5 * 1024 * 1024)
+MAX_VIDEO_UPLOAD_SIZE_MB = env_int("MAX_VIDEO_UPLOAD_SIZE_MB", 25)
 
 
 # ==========================================================
@@ -609,6 +610,9 @@ CSP_DIRECTIVES = {
     "form-action": ["'self'"],
     "frame-ancestors": ["'self'"],
 }
+
+if USE_SPACES:
+    CSP_DIRECTIVES["media-src"].append(f"https://{AWS_S3_CUSTOM_DOMAIN}")
 
 # HTTPS produkcijske postavke
 if IS_PRODUCTION:

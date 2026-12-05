@@ -1,13 +1,15 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth.models import User
 from django_ckeditor_5.fields import CKEditor5Field
 from django.core.exceptions import ValidationError
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.utils import timezone
 from urllib.parse import parse_qs, urlparse
 import re
 import os
+from pathlib import PurePath
+from uuid import uuid4
 
 
 def validate_image_size(image):
@@ -621,6 +623,34 @@ class PostImage(models.Model):
 
     def __str__(self):
         return f"Image for post {self.post_id}"
+
+
+POST_VIDEO_SLOTS = range(1, 4)
+
+
+def post_video_upload_path(instance, filename):
+    return f"post_videos/{uuid4().hex}{PurePath(filename).suffix.lower()}"
+
+
+class PostVideo(models.Model):
+    post = models.ForeignKey(Post, related_name="videos", on_delete=models.CASCADE)
+    position = models.PositiveSmallIntegerField()
+    file = models.FileField(upload_to=post_video_upload_path)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["post", "position"], name="unique_post_video_position"),
+        ]
+
+
+@receiver(post_delete, sender=PostVideo)
+def delete_post_video_file(sender, instance, using, **kwargs):
+    name = instance.file.name
+    storage = instance.file.storage
+    transaction.on_commit(lambda: storage.delete(name), using=using, robust=True)
+
+
     
 class SiteMessage(models.Model):
     content_html = models.TextField(blank=True, default="")

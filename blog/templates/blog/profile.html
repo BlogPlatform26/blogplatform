@@ -43,7 +43,7 @@
             {% endif %}
         </div>
 
-        <p>{{ post.content|remove_inline_image_markers|safe }}</p>
+        <p>{{ post.content|remove_inline_media_markers|safe }}</p>
 
         {% if post.image %}
             <img src="{{ post.image.url }}"

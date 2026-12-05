@@ -1,0 +1,14 @@
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">Učitaj video</legend>
+    <p class="small text-muted mb-2">
+        Do tri videa u formatu MP4 ili MOV, najviše {{ video_form.video_upload_limit_mb }} MB po videu.
+        Za mjesto u tekstu upiši [video:1], [video:2] ili [video:3]. Ostali će se prikazati ispod teksta.
+    </p>
+    {% for field in video_form.video_fields %}
+        <div class="mb-2">
+            {{ field.label_tag }}
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+    {% endfor %}
+</fieldset>

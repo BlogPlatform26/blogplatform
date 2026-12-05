@@ -318,6 +318,7 @@
                             <div class="text-danger small mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
+                    {% include "blog/components/post_video_fields.html" with video_form=form only %}
 
                     <div class="edit-post-inline-row">
                         <div class="edit-post-field">

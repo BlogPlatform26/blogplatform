@@ -6,11 +6,81 @@ from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from django_ckeditor_5.widgets import CKEditor5Widget
 from django.db.models import Case, When, Value, IntegerField
+from django.db import transaction
 
+import logging
 import re
+from pathlib import PurePath
+from struct import unpack
 
 from .html_sanitizer import sanitize_post_html
-from .models import Category, Post, Comment, Profile, UserBox, BugReport, AuthorQuestion, extract_youtube_video_id
+from .models import (
+    POST_VIDEO_SLOTS, AuthorQuestion, BugReport, Category, Comment, Post, PostVideo,
+    Profile, UserBox, extract_youtube_video_id,
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+def video_container_brand(upload):
+    offset = 0
+    brand = b""
+    boxes = set()
+    try:
+        for _ in range(256):
+            if offset + 8 > upload.size:
+                break
+            upload.seek(offset)
+            header = upload.read(8)
+            if len(header) != 8:
+                return b""
+            size, kind = unpack(">I4s", header)
+            header_size = 8
+            if size == 1:
+                extended_size = upload.read(8)
+                if len(extended_size) != 8:
+                    return b""
+                size = int.from_bytes(extended_size, "big")
+                header_size = 16
+            elif size == 0:
+                size = upload.size - offset
+            if not header_size <= size <= upload.size - offset:
+                return b""
+
+            if kind == b"ftyp" and size >= header_size + 8:
+                brand = upload.read(4)
+            if kind in {b"moov", b"mdat"} and size > header_size:
+                boxes.add(kind)
+            if brand and boxes == {b"moov", b"mdat"}:
+                return brand
+            offset += size
+    finally:
+        upload.seek(0)
+    return b""
+
+
+def validate_post_video(upload):
+    limit = settings.MAX_VIDEO_UPLOAD_SIZE_MB
+    if upload.size > limit * 1024 * 1024:
+        raise forms.ValidationError(f"Video je prevelik. Najviše {limit} MB po videu.")
+
+    extension = PurePath(upload.name).suffix.lower()
+    brand = video_container_brand(upload) if extension in {".mp4", ".mov"} else b""
+    if extension == ".mov" and brand == b"qt  ":
+        upload.content_type = "video/quicktime"
+    elif extension == ".mp4" and brand in {
+        b"isom", b"iso2", b"iso4", b"iso5", b"iso6", b"mp41", b"mp42", b"avc1", b"M4V ",
+    }:
+        upload.content_type = "video/mp4"
+    else:
+        raise forms.ValidationError("Odaberi video u formatu MP4 ili MOV.")
+
+
+class PostVideoInput(forms.ClearableFileInput):
+    clear_checkbox_label = "Ukloni video"
+    initial_text = "Trenutačni video"
+    input_text = "Zamijeni video"
 
 
 class PostForm(forms.ModelForm):
@@ -53,6 +123,7 @@ class PostForm(forms.ModelForm):
     )
 
     content = forms.CharField(
+        required=False,
         widget=CKEditor5Widget(attrs={"class": "django_ckeditor_5"}, config_name="minimal")
     )
 
@@ -90,6 +161,16 @@ class PostForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        videos = {video.position: video.file for video in self.instance.videos.all()} if self.instance.pk else {}
+        for position in POST_VIDEO_SLOTS:
+            self.fields[f"video_{position}"] = forms.FileField(
+                required=False,
+                label=f"Video {position}",
+                initial=videos.get(position),
+                validators=[validate_post_video],
+                widget=PostVideoInput(attrs={"class": "form-control", "accept": ".mp4,.mov,video/mp4,video/quicktime"}),
+            )
 
         group_order = {
             "znanje": 1,
@@ -197,19 +278,46 @@ class PostForm(forms.ModelForm):
         return url
 
     def clean_content(self):
-        content = self.cleaned_data.get("content") or ""
-        sanitized_content = sanitize_post_html(content)
+        return sanitize_post_html(self.cleaned_data.get("content") or "")
 
-        plain_text = strip_tags(sanitized_content).replace("\xa0", " ")
-        plain_text = re.sub(r"\s+", " ", plain_text).strip()
+    @property
+    def video_fields(self):
+        return [self[f"video_{position}"] for position in POST_VIDEO_SLOTS]
 
-        if not plain_text:
-            raise forms.ValidationError("Sadržaj posta je obavezan.")
+    @property
+    def video_upload_limit_mb(self):
+        return settings.MAX_VIDEO_UPLOAD_SIZE_MB
 
-        return sanitized_content
+    def save_with_videos(self, post):
+        saved_files = []
+        try:
+            with transaction.atomic():
+                post.save()
+                for position in POST_VIDEO_SLOTS:
+                    field_name = f"video_{position}"
+                    if field_name not in self.changed_data:
+                        continue
+                    post.videos.filter(position=position).delete()
+                    upload = self.cleaned_data[field_name]
+                    if upload:
+                        video = PostVideo(post=post, position=position)
+                        video.file.save(upload.name, upload, save=False)
+                        saved_files.append(video.file)
+                        video.save()
+        except Exception:
+            for file in saved_files:
+                try:
+                    file.delete(save=False)
+                except Exception:
+                    logger.exception("Could not clean up an incomplete post video upload.")
+            raise
 
     def clean(self):
         cleaned_data = super().clean()
+
+        plain_content = strip_tags(cleaned_data.get("content", "")).replace("\xa0", " ").strip()
+        if not plain_content and not any(cleaned_data.get(field.name) or field.errors for field in self.video_fields):
+            self.add_error("content", "Upiši sadržaj posta ili dodaj video datoteku.")
 
         publish_at = cleaned_data.get("publish_at")
 

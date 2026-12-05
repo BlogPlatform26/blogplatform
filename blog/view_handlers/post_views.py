@@ -157,7 +157,7 @@ def post_detail(request, post_id, post_slug=None):
             'comments',
             queryset=Comment.objects.select_related('author__profile').order_by('created_at', 'id'),
         ),
-        'images', 'tags', 'quiz_options', 'poll_options',
+        'images', 'videos', 'tags', 'quiz_options', 'poll_options',
     )
 
     session_key = f'viewed_post_{post.id}'
@@ -321,7 +321,7 @@ def create_post(request):
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
             else:
-                post.save()
+                form.save_with_videos(post)
                 apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
                 return redirect('home')
     else:
@@ -365,7 +365,7 @@ def edit_post(request, post_id):
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
             else:
-                post.save()
+                form.save_with_videos(post)
                 apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
 
                 for upload in request.FILES.getlist('images'):
