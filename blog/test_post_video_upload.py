@@ -42,6 +42,7 @@ class PostVideoUploadTests(TestCase):
 
         page = self.client.get(reverse("post_detail_slug", args=[post.pk, "video-objava"]))
         self.assertContains(page, first.file.url)
+        self.assertContains(page, 'controls playsinline preload="metadata"', count=2)
         html = page.content.decode()
         self.assertLess(html.index("Prije "), html.index(first.file.url))
         self.assertLess(html.index(first.file.url), html.index(" poslije"))

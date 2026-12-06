@@ -75,7 +75,7 @@ def render_post_video(video):
     url = video.file.url
     player = format_html(
         '<video class="d-block rounded my-3" style="width:100%;max-height:500px" '
-        'src="{}" controls playsinline preload="none" aria-label="Video {}"></video>',
+        'src="{}" controls playsinline preload="metadata" aria-label="Video {}"></video>',
         url,
         video.position,
     )
