@@ -1622,6 +1622,43 @@
             <!-- LISTA POSTOVA -->
             {% else %}
             <style id="postListContainmentStyle">
+                #clearPostListFilter {
+                    --bs-btn-color: #495057;
+                    --bs-btn-border-color: #495057;
+                    --bs-btn-hover-bg: #495057;
+                    --bs-btn-hover-border-color: #495057;
+                    --bs-btn-active-bg: #495057;
+                    --bs-btn-active-border-color: #495057;
+                }
+
+                .post-list-filter-bar :is(input, select, button):focus-visible,
+                .post-list-entry :is(a, button):focus-visible {
+                    outline: 2px solid #084298;
+                    outline-offset: 2px;
+                    box-shadow: none;
+                }
+
+                .post-list-entry > div:first-child a:focus-visible {
+                    outline-offset: 0;
+                }
+
+                @media (max-width: 991.98px) {
+                    .post-list-filter-bar input.form-control-sm,
+                    .post-list-filter-bar select.form-select-sm,
+                    .post-list-filter-bar button.btn-sm {
+                        min-height: 48px !important;
+                        height: 48px !important;
+                    }
+
+                    .post-list-entry .btn {
+                        min-height: 48px;
+                        min-width: 48px;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                }
+
                 /* Keep long post titles inside their row without squeezing its actions. */
                 .post-list-entry {
                     column-gap: 8px;
