@@ -13,12 +13,13 @@ function storage() {
         setItem: (key, value) => values.set(key, String(value)),
         removeItem: key => values.delete(key) };
 }
-function page(owner, local, session, { bound = false, title = '', content = '' } = {}) {
+function page(owner, local, session, { bound = false, title = '', content = '', video = '' } = {}) {
     const events = {}, documentEvents = {}, editorEvents = {};
     const fields = Object.fromEntries(['id_title', 'id_content', 'id_video_url', 'id_tags_input',
         'id_publish_at', 'id_allow_comments', 'newPostNextUrl'].map(id => [id, { value: '', checked: true }]));
     fields.id_title.value = title;
     fields.id_content.value = content;
+    fields.id_video_url.value = video;
     let html = content;
     const form = {
         dataset: { localDraftKey: `blogplatform_new_post_draft_${owner}`, bound: String(bound) },
@@ -42,6 +43,7 @@ function page(owner, local, session, { bound = false, title = '', content = '' }
         setTimeout: callback => callback() });
     documentEvents.DOMContentLoaded();
     return { form, fields, html: () => html,
+        typeVideo(value) { fields.id_video_url.value = value; events.input(); },
         type(newTitle, newContent) { fields.id_title.value = newTitle; html = newContent; events.input(); },
         navigate() { const link = { href: '/blog/settings/?tab=postovi&post_filter=draft',
             target: '', getAttribute: () => '?tab=postovi&post_filter=draft' };
@@ -91,4 +93,29 @@ test('browser-invalid navigation can be corrected without freezing autosave', ()
     const p = page('A', storage(), storage()); p.type('Title', '<p>Content</p>');
     p.form.valid = false; p.navigate(); assert.equal(p.form.submissions, 0);
     p.form.valid = true; p.navigate(); assert.equal(p.form.submissions, 1);
+});
+
+test('video-only draft survives reload and blocked navigation without crossing accounts', () => {
+    const local = storage(), session = storage();
+    const video = 'https://youtu.be/abcdefghijk';
+    const a = page('A', local, session); a.typeVideo(video);
+    assert.equal(page('A', local, session).fields.id_video_url.value, video);
+    assert.equal(page('B', local, session).fields.id_video_url.value, '');
+    a.form.valid = false; a.navigate();
+    assert.equal(a.form.submissions, 0);
+    assert.equal(page('A', local, session).fields.id_video_url.value, video);
+});
+
+test('bound video retry takes precedence and removing video persists', () => {
+    const local = storage(), session = storage();
+    const a = page('A', local, session); a.type('Title', '<p>Body</p>');
+    a.typeVideo('https://youtu.be/abcdefghijk'); a.navigate();
+    const retry = page('A', local, session, {bound:true, title:'Title', content:'<p>Body</p>', video:'https://example.invalid/video'});
+    assert.equal(retry.fields.id_video_url.value, 'https://example.invalid/video');
+    retry.typeVideo('');
+    assert.equal(page('A', local, session).fields.id_video_url.value, '');
+    assert.equal(page('A', local, session).fields.id_title.value, 'Title');
+    const emptyLocal = storage();
+    page('A', emptyLocal, storage()).typeVideo('   ');
+    assert.equal(emptyLocal.getItem('blogplatform_new_post_draft_A'), null);
 });

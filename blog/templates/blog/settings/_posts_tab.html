@@ -427,13 +427,20 @@
                                     </div>
 
                                     <div class="settings-edit-field">
-                                        <label class="form-label d-block">
+                                        <label class="form-label d-block" for="{{ post_form.video_url.id_for_label }}">
                                             YouTube video link
                                         </label>
                                         {{ post_form.video_url }}
                                         <div class="small text-muted mt-1">
                                             Zalijepi obični YouTube link ako želiš dodati video.
                                         </div>
+                                        {% if post_form.video_url.errors %}
+                                            <div id="{{ post_form.video_url.auto_id }}_error">
+                                                {% for error in post_form.video_url.errors %}
+                                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
                                     </div>
 
                                     <div class="settings-edit-inline-row">
@@ -950,13 +957,20 @@
                                     </div>
 
                                     <div class="new-post-field">
-                                        <label class="form-label d-block">
+                                        <label class="form-label d-block" for="{{ post_form.video_url.id_for_label }}">
                                             YouTube video link
                                         </label>
                                         {{ post_form.video_url }}
                                         <div class="small text-muted mt-1">
                                             Zalijepi obični YouTube link ako želiš dodati video.
                                         </div>
+                                        {% if post_form.video_url.errors %}
+                                            <div id="{{ post_form.video_url.auto_id }}_error">
+                                                {% for error in post_form.video_url.errors %}
+                                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
                                     </div>
 
                                     <div class="new-post-inline-row">
@@ -1197,7 +1211,7 @@
                     function hasUsefulContent(data) {
                         const title = (data.title || "").trim();
                         const text = plainTextFromHtml(data.content || "");
-                        return title.length > 0 || text.length > 0;
+                        return title.length > 0 || text.length > 0 || (data.video_url || "").trim().length > 0;
                     }
 
                     function saveLocalDraft() {

@@ -307,16 +307,20 @@
                     </div>
 
                     <div class="edit-post-field">
-                        <label class="form-label d-block">
+                        <label class="form-label d-block" for="{{ form.video_url.id_for_label }}">
                             YouTube video link
                         </label>
                         {{ form.video_url }}
                         <div class="small text-muted mt-1">
                             Zalijepi obični YouTube link ako želiš dodati video.
                         </div>
-                        {% for error in form.video_url.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
-                        {% endfor %}
+                        {% if form.video_url.errors %}
+                            <div id="{{ form.video_url.auto_id }}_error">
+                                {% for error in form.video_url.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </div>
 
                     <div class="edit-post-inline-row">
