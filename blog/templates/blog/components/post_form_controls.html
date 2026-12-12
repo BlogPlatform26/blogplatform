@@ -29,7 +29,43 @@
         }
     }
 
+    /* Keep toolbar sizing separate from the menus and color grids it opens. */
+    .post-authoring-form .ck-toolbar__items
+    :is(.ck-button, .bp-direct-spacing-control select):not(.ck-dropdown__panel *):focus {
+        outline: 3px solid #084298 !important;
+        outline-offset: -3px;
+        box-shadow: none !important;
+    }
+
     @media (max-width: 991.98px) {
+        /* A pinned multi-row toolbar can cover the caret after Alt+F10. */
+        .post-authoring-form .ck-sticky-panel__placeholder {
+            display: none !important;
+        }
+
+        .post-authoring-form .ck-sticky-panel__content_sticky {
+            position: static !important;
+            width: auto !important;
+            margin: 0 !important;
+            box-shadow: none;
+        }
+
+        /* Keep the last action on the second row in the tablet dashboard. */
+        .post-authoring-form .ck-toolbar__items > * {
+            margin: 2px 2px 2px 0 !important;
+        }
+
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+        .ck-toolbar__items .ck-button:not(.ck-dropdown__panel *) {
+            min-width: 48px !important;
+            min-height: 48px !important;
+        }
+
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+        .ck-toolbar__items :is(.bp-direct-spacing-control, .bp-direct-spacing-control select) {
+            min-height: 48px !important;
+            height: auto !important;
+        }
         .post-authoring-form .post-category-scroll .form-check-label {
             display: flex;
             align-items: center;

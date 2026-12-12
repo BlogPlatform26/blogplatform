@@ -24,3 +24,23 @@ class DirectPostSpacingRenderTests(TestCase):
                 self.assertEqual(html.count('id="blogplatformDirectSpacingScript"'), 1)
                 self.assertEqual(html.count('id="blogplatformDisableEditorSpellcheckScript"'), 1)
                 self.assertIn('aria-label="Razmak redova"', html)
+
+    def test_spacing_and_toolbar_are_shared_by_all_post_editors(self):
+        self.client.force_login(self.owner)
+        dashboard = reverse("blog_settings") + "?tab=postovi&post_filter="
+        for url, tight_choices in (
+            (dashboard + "new", True),
+            (dashboard + f"edit&post_id={self.post.pk}", True),
+            (reverse("create_post"), False),
+            (reverse("edit_post", args=[self.post.pk]), False),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertTemplateUsed(response, "blog/components/post_line_spacing.html", count=1)
+                self.assertTemplateUsed(response, "blog/components/post_form_controls.html", count=1)
+                html = response.content.decode(response.charset)
+                script = html.split('<script id="blogplatformDirectSpacingScript">')[1].split('</script>')[0]
+                self.assertEqual('<option value="0.8">' in script, tight_choices)
+                self.assertIn('editor.model.document.on("change:data", refresh)', script)
+                self.assertIn('.ck-toolbar__items .ck-button:not(.ck-dropdown__panel *)', html)
+                self.assertIn('.post-authoring-form .ck-sticky-panel__content_sticky', html)
