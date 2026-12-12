@@ -105,4 +105,13 @@
             margin-bottom: 0;
         }
     }
+
+    /* The desktop center column can clip the last palette column. */
+    @media (min-width: 992px) {
+        .blog-main-content-column:has(.post-authoring-form .ck-dropdown__panel-visible) {
+            overflow: visible;
+        }
+    }
+
+    {% include "blog/components/editor_popup_controls.html" with editor_scope=":is(#newPostForm, #settingsEditPostForm, #createPostForm, #editPostForm).post-authoring-form" only %}
 </style>

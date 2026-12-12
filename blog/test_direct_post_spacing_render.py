@@ -38,9 +38,16 @@ class DirectPostSpacingRenderTests(TestCase):
                 response = self.client.get(url)
                 self.assertTemplateUsed(response, "blog/components/post_line_spacing.html", count=1)
                 self.assertTemplateUsed(response, "blog/components/post_form_controls.html", count=1)
+                self.assertTemplateUsed(response, "blog/components/editor_popup_controls.html")
                 html = response.content.decode(response.charset)
                 script = html.split('<script id="blogplatformDirectSpacingScript">')[1].split('</script>')[0]
                 self.assertEqual('<option value="0.8">' in script, tight_choices)
                 self.assertIn('editor.model.document.on("change:data", refresh)', script)
                 self.assertIn('.ck-toolbar__items .ck-button:not(.ck-dropdown__panel *)', html)
                 self.assertIn('.post-authoring-form .ck-sticky-panel__content_sticky', html)
+                # Dashboard pages also load popup rules scoped to the box editors.
+                selector = ".post-authoring-form .ck-dropdown__panel {"
+                self.assertEqual(html.count(selector), 1)
+                popup = html.split(selector, 1)[1].split("}", 1)[0]
+                self.assertIn("bottom: auto !important", popup)
+                self.assertIn("overflow-y: auto", popup)
