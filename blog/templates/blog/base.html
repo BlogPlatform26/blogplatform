@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="shortcut icon" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=post-video-2">
     <title>{% block title %}BlogPlatform{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}BlogPlatform je platforma za dijeljenje znanja, ideja i iskustava kroz blogove, komentare i zajednicu autora.{% endblock %}">
     <meta property="og:title" content="{% block og_title %}BlogPlatform{% endblock %}">
@@ -4464,5 +4464,22 @@ html body [id^="comments-"] > .small.text-muted {
 }
 </style>
 
+<script>
+(() => {
+    const players = document.querySelectorAll('.post-video-player > iframe');
+    if (!players.length) return;
+
+    // Cross-origin controls can own focus without matching :focus-within here.
+    function syncPlayerFocus() {
+        for (const player of players) {
+            player.parentElement.classList.toggle('has-player-focus', document.activeElement === player);
+        }
+    }
+
+    window.addEventListener('blur', () => requestAnimationFrame(syncPlayerFocus));
+    window.addEventListener('focus', syncPlayerFocus);
+    document.addEventListener('focusin', syncPlayerFocus);
+})();
+</script>
 </body>
 </html>

@@ -1795,6 +1795,45 @@ body {
 .card-body pre, .card-body code{ white-space:pre-wrap; word-break:break-word; max-width:100%; }
 
 
+/* YouTube needs a viewport of at least 200 by 200 CSS pixels. */
+.post-video {
+    container: post-video / inline-size;
+}
+
+.post-video-player {
+    min-height: 200px;
+}
+
+.card-body .post-video-player > iframe {
+    height: 100% !important;
+}
+
+.post-video-player:focus-within,
+.post-video-player.has-player-focus,
+.post-video-link:focus-visible {
+    outline: 2px solid #084298;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.post-video-link {
+    display: none;
+}
+
+@container post-video (width < 200px) {
+    .post-video-player {
+        display: none;
+    }
+
+    .post-video-link {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        overflow-wrap: anywhere;
+        text-decoration: underline;
+    }
+}
+
 .comment-avatar-wrap {
     flex-shrink: 0;
 }

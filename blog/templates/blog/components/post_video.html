@@ -1,0 +1,12 @@
+<div class="post-video">
+    <div class="ratio ratio-16x9 post-video-player">
+        <iframe
+            src="{{ post.youtube_embed_url }}"
+            title="YouTube video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+    </div>
+    <a class="post-video-link" href="https://www.youtube.com/watch?v={{ post.youtube_video_id }}">Pogledaj video na YouTubeu</a>
+</div>

@@ -80,15 +80,7 @@
 {% else %}
     {% if post.youtube_embed_url %}
         <div class="mt-4">
-            <div class="ratio ratio-16x9">
-                <iframe
-                    src="{{ post.youtube_embed_url }}"
-                    title="YouTube video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                    referrerpolicy="strict-origin-when-cross-origin">
-                </iframe>
-            </div>
+            {% include "blog/components/post_video.html" with post=post only %}
         </div>
     {% endif %}
 

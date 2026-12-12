@@ -81,3 +81,79 @@ Validation: seven Node tests pass (two new regression cases),277 Django tests117
 Cleanup verified: synthetic user2687/posts291-292 and their sole Profile/AccountStatus rows removed with exact guards; original owner2673 unchanged during cleanup. Logout showed guest links, viewport reset, IAB tab1 closed/browser2 empty, own73078 server stopped and8017 listener absent. No external video playback, media upload or other repository was used.
 
 NEXT video iframe containment/focus and editor field targets/focus, native scheduled/trash/cancel flows, remaining autosave cases and full U01-U12/design matrix. Existing dashboard video field320 height30 and direct-edit height44 remain for the grouped control-target audit. U06/U11 core remain accepted; all37/U01-U12 remains incomplete.
+
+## Reader video on the Default blog and post detail, 2026-12-12
+
+Guest QA on 3176c7a used temporary author 2689 and published post 294.
+Both the listing and the canonical detail use the selected design in this
+checkout. Both rendered the same player through post_body.html. The other
+post_detail.html template now shares the same video component but was not
+a third live route.
+
+### Mobile fit and keyboard access
+
+The original 16 by 9 frame fit the column but cut off part of the focus
+indicator on the narrow phone. [YouTube's embedded player guidance](https://developers.google.com/youtube/player_parameters)
+specifies at least 200 by 200 CSS pixels. The shared player now keeps the
+ratio above a 200 px height floor. A column narrower than 200 px shows a
+wrapping YouTube link instead. The CSS hides the frame in that case and
+does not prevent the browser from loading the embed.
+
+| Viewport width | Player width | Height before | Height after | Shift below player |
+| --- | --- | --- | --- | --- |
+| 320 | 232.667 | 130.875 | 200 | +69.125 |
+| 390 | 302.667 | 170.25 | 200 | +29.75 |
+| 768 | 560.083 | 315.042 | 315.042 | 0 |
+| 1440 | 576 | 324 | 324 | 0 |
+
+All dimensions are CSS px. Both routes gave the same sizes. Eight pairs in
+the in-app browser at 900 px viewport height showed zero document excess,
+no frame ancestor excess over 1 px, and no overlap between the frame,
+following body link, like button and comment link. The frame filled its
+ratio box. Tablet and desktop sampled rectangles stayed unchanged.
+
+Normal font, weight, text color and backing matched before and after.
+The guest like button and comment link and their icon elements used
+#7a2cff for color and text fill, opacity 1 over white, contrast 5.782 to 1.
+The controls used Arial 16/24 and 14/21 px respectively at weight 400.
+This measures host content. Player internals belong to YouTube.
+
+The unavailable synthetic ID skipped directly between the heading link
+and body link in the baseline. A public Google for Developers demo
+(M7lc1UVf-VE) exposed seven keyboard stops. On each route and width,
+Tab and Shift+Tab traversed all seven and exited back into the blog.
+The host detected the active iframe while CSS focus-within alone stayed
+false. Focus events now synchronize a visible 2 px #084298 outline with
+a white separator around the frame, intentionally including desktop.
+The ring was present on the first and last controls and cleared on exit
+in all eight final cases. The preceding heading sometimes scrolled into
+view after the first sample. A second 1440 check confirmed it was in view
+on both routes. On the 390 listing, Enter started playback, time advanced
+to 0:01 and K paused at 0:05, confirmed again at 0:05.
+
+The first reload reused stale CSS, which showed both frame and link.
+Versioning the stylesheet URL fixed this in the same browser. Inspected
+scrolled in-app browser screenshots at all four widths are in CUA output
+only. No separate PNG export. Additional 280/287/288 probes switched
+from a 192.667 by 48 link to a 200 by 200 frame at 287. The link took
+keyboard focus and Tab returned to the article. Its own excess was zero.
+Document excess of 19/12/11 px at these extra widths remains open in the
+left calendar column. These probes are below the 320 baseline.
+
+### Verification and remaining scope
+
+Django check clean, no migration changes, 278 tests passed in 78.526 s.
+A regression test covers published listing and detail embeds, normalized
+watch links and suppression for an invalid video host. The test runner
+still warns about the missing collected staticfiles directory.
+
+Local z/work/u07-frame-{fixture,before,after,comparison,cleanup}.json
+records the fixture, transcribed CUA measurements and guarded cleanup.
+Use u07-frame-final-{check,migrations,suite}.txt for the final build.
+Guest tab closed and viewport reset. No account login, upload, publish
+to a live site or change to the original owner. The QA server stopped,
+port 8017 was free and only the temporary user, profile and post were removed.
+
+Next cover populated and long category choices, CKEditor tools, native
+publish/schedule/trash/cancel flows and outstanding autosave cases.
+Other designs, interaction states and the full U07 journey remain open.

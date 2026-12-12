@@ -68,3 +68,27 @@ class PostVideoWorkflowTests(TestCase):
                 saved.refresh_from_db()
                 self.assertEqual(saved.video_url, '')
                 self.assertEqual(saved.youtube_embed_url, '')
+
+    def test_published_video_on_blog_and_detail(self):
+        owner = get_user_model().objects.create_user(username='video-reader-fixture')
+        post = Post.objects.create(
+            author=owner, title='Video', content='<p>Body</p>', status='published',
+            video_url='https://youtu.be/abcdefghijk',
+        )
+        routes = [reverse('user_blog', args=[owner.username]), reverse('post_detail', args=[post.pk])]
+        for url in routes:
+            with self.subTest(url=url):
+                response = self.client.get(url, follow=True)
+                self.assertTemplateUsed(response, 'blog/components/post_video.html')
+                self.assertContains(response, 'src="https://www.youtube.com/embed/abcdefghijk"', count=1)
+                self.assertContains(response, 'href="https://www.youtube.com/watch?v=abcdefghijk"', count=1)
+                self.assertContains(response, 'title="YouTube video"', count=1)
+                self.assertContains(response, 'referrerpolicy="strict-origin-when-cross-origin"')
+
+        post.video_url = 'https://example.invalid/watch?v=abcdefghijk'
+        post.save(update_fields=['video_url'])
+        for url in routes:
+            with self.subTest(url=url):
+                response = self.client.get(url, follow=True)
+                self.assertTemplateNotUsed(response, 'blog/components/post_video.html')
+                self.assertNotContains(response, 'class="post-video-link"')
