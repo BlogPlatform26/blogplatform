@@ -1287,13 +1287,13 @@ def blog_settings(request):
             post = Post.objects.filter(id=request.POST.get('update_post_id'), author=request.user).first()
             if post:
                 form = PostForm(request.POST, request.FILES, instance=post)
+                submit_action = 'draft' if request.POST.get('save_as_draft') == '1' else 'publish'
+                if submit_action == 'publish':
+                    form.fields['category'].required = True
+                    form.fields['category'].error_messages['required'] = 'Morate odabrati kategoriju prije objave.'
                 if form.is_valid():
                     post = form.save(commit=False)
-                    post.category = Category.objects.filter(id=request.POST.get('category')).first()
                     post.allow_comments = form.cleaned_data.get('allow_comments', True)
-                    submit_action = 'publish'
-                    if request.POST.get('save_as_draft') == '1':
-                        submit_action = 'draft'
                     publish_at = form.cleaned_data.get('publish_at') if submit_action == 'publish' else None
                     if request.POST.get('delete_image') and post.image:
                         post.image.delete(save=False)
@@ -1332,7 +1332,6 @@ def blog_settings(request):
             if form.is_valid():
                 post = form.save(commit=False)
                 post.author = request.user
-                post.category = Category.objects.filter(id=request.POST.get('category')).first()
                 post.post_type = 'post'
                 post.allow_comments = form.cleaned_data.get('allow_comments', True)
 
@@ -1341,7 +1340,8 @@ def blog_settings(request):
                 _apply_submit_action_to_post(post, submit_action, publish_at)
 
                 if submit_action == 'publish' and not post.category:
-                    messages.error(request, 'Morate odabrati kategoriju prije objave.')
+                    form.add_error('category', 'Morate odabrati kategoriju prije objave.')
+                    messages.error(request, _first_form_error(form))
                     post_filter = 'new'
                     post_form = form
                 else:

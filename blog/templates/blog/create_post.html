@@ -91,7 +91,39 @@
     {% endif %}
 
     <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}{% for error in form.title.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
-    <div class="mb-3">{{ form.category.label_tag }}{{ form.category }}{% for error in form.category.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+    <div class="mb-3">
+        {{ form.category.label_tag }}{{ form.category }}
+        <div id="selectedCategoryName" class="mt-1 small" style="overflow-wrap: anywhere" aria-hidden="true" hidden>
+            <span></span>
+        </div>
+        {% if form.category.errors %}
+            <div class="text-danger small mt-1" id="{{ form.category.auto_id }}_error">{{ form.category.errors|join:" " }}</div>
+        {% endif %}
+    </div>
+    <script>
+    (() => {
+        const select = document.getElementById("{{ form.category.auto_id }}");
+        const preview = document.getElementById("selectedCategoryName");
+        const name = preview.querySelector("span");
+
+        // Native selects do not wrap. Show the full choice only if it is clipped.
+        function updateSelection() {
+            const style = getComputedStyle(select);
+            const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            name.textContent = select.selectedOptions[0]?.text || "";
+            preview.hidden = false;
+            name.style.whiteSpace = "nowrap";
+            name.style.font = style.font;
+            const width = name.getBoundingClientRect().width;
+            name.removeAttribute("style");
+            preview.hidden = width <= available;
+        }
+
+        select.addEventListener("change", updateSelection);
+        window.addEventListener("pageshow", updateSelection);
+        new ResizeObserver(updateSelection).observe(select);
+    })();
+    </script>
     <div class="mb-3">{{ form.content.label_tag }}{{ form.content }}{% for error in form.content.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
     <div class="mb-3">{{ form.image.label_tag }}{{ form.image }}{% for error in form.image.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
     <div class="mb-3">{{ form.video_url.label_tag }}{{ form.video_url }}{% if form.video_url.errors %}<div id="{{ form.video_url.auto_id }}_error">{% for error in form.video_url.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>{% endif %}</div>

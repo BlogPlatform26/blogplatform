@@ -461,7 +461,8 @@
                         Kategorije <span class="text-danger">*</span>
                     </div>
 
-                    <div class="edit-post-category-scroll">
+                    <div class="edit-post-category-scroll post-category-scroll" role="radiogroup" aria-label="Kategorije"
+                         {% if form.category.errors %}aria-invalid="true" aria-describedby="id_category_error"{% endif %}>
                         {% regroup categories by group as category_groups %}
 
                         {% for group in category_groups %}
@@ -470,7 +471,7 @@
                                     {{ group.list.0.get_group_display }}
                                 </div>
 
-                                <div class="edit-post-category-grid">
+                                <div class="edit-post-category-grid post-category-grid">
                                     {% for category in group.list %}
                                         <div class="form-check">
                                             <input class="form-check-input"
@@ -494,9 +495,9 @@
                         {% endfor %}
                     </div>
 
-                    {% for error in form.category.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
+                    {% if form.category.errors %}
+                        <div id="id_category_error" class="text-danger small mt-1">{{ form.category.errors|join:" " }}</div>
+                    {% endif %}
                 </div>
 
             </div>

@@ -6,7 +6,37 @@
         box-shadow: none !important;
     }
 
+    /* Make room for the radio focus ring inside the scrolling panel. */
+    .post-authoring-form .post-category-scroll {
+        padding-left: 5px;
+        margin-left: -5px;
+        scroll-padding-block: 5px;
+        container: post-categories / inline-size;
+    }
+
+    .post-authoring-form .post-category-scroll .form-check-label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .post-authoring-form .post-category-scroll .form-check-input:not(:checked) {
+        border-color: #6c757d;
+    }
+
+    @container post-categories (width < 310px) {
+        .post-authoring-form .post-category-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
     @media (max-width: 991.98px) {
+        .post-authoring-form .post-category-scroll .form-check-label {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-height: 48px;
+        }
+
         :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
         :is(input.form-control, .form-select, .btn) {
             min-height: 48px !important;

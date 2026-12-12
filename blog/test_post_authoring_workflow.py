@@ -21,6 +21,41 @@ class PostAuthoringWorkflowTests(TestCase):
         payload.update(updates)
         return payload
 
+    def test_category_required_for_dashboard_publication_but_optional_for_drafts(self):
+        missing = self.data(category="", publish_post="1")
+        response = self.client.post(self.dashboard, missing)
+        self.assertIn("category", response.context["post_form"].errors)
+        self.assertContains(response, 'aria-describedby="id_category_error"')
+        self.assertContains(response, 'id="id_category_error"', count=1)
+        self.assertFalse(Post.objects.exists())
+
+        draft = self.client.post(self.dashboard, self.data(category="", save_draft="1"))
+        self.assertEqual(draft.status_code, 302)
+        post = Post.objects.get(author=self.owner)
+        self.assertIsNone(post.category_id)
+        edit = reverse("blog_settings") + f"?tab=postovi&post_filter=edit&post_id={post.pk}"
+        for category in (None, "", "999999"):
+            with self.subTest(category=category):
+                data = self.data(update_post_id=post.pk, title="Revision", save_as_draft="0")
+                if category is None:
+                    del data["category"]
+                else:
+                    data["category"] = category
+                invalid = self.client.post(edit, data)
+                self.assertIn("category", invalid.context["post_form"].errors)
+                self.assertContains(invalid, 'aria-describedby="id_category_error"')
+                self.assertContains(invalid, 'id="id_category_error"', count=1)
+                post.refresh_from_db()
+                self.assertEqual((post.status, post.title, post.category_id), ("draft", "QA draft", None))
+
+        long_category = Category.objects.create(name="B" * 100, slug="long-choice", group="znanje")
+        corrected = self.data(update_post_id=post.pk, category=str(long_category.pk), save_as_draft="1")
+        self.assertEqual(self.client.post(edit, corrected).status_code, 302)
+        post.refresh_from_db()
+        self.assertEqual((post.status, post.category_id), ("draft", long_category.pk))
+        self.assertContains(self.client.get(edit), long_category.name)
+        self.assertEqual(Post.objects.count(), 1)
+
     def test_empty_autosave_does_not_create_post(self):
         response = self.client.post(reverse("autosave_post_draft"), {"content": "<p>&nbsp;</p>"})
         self.assertEqual(response.status_code, 200)
