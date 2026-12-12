@@ -178,3 +178,49 @@ class PostAuthoringWorkflowTests(TestCase):
         self.assertEqual(corrected.status_code, 302)
         self.assertEqual(Post.objects.filter(author=self.owner).count(), 1)
         self.assertEqual(Post.objects.get(pk=draft_id).title, "Corrected draft")
+
+    def test_trash_forms_keep_row_actions_separate_from_bulk_selection(self):
+        class TrashForms(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack = []
+                self.rows = []
+                self.bulk_fields = []
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "form":
+                    self.stack.append(attrs.get("id"))
+                if attrs.get("name") == "selected_posts":
+                    self.rows.append((attrs["value"], attrs.get("form")))
+                if "trashBulkForm" in self.stack and attrs.get("name"):
+                    self.bulk_fields.append(attrs["name"])
+
+            def handle_endtag(self, tag):
+                if tag == "form":
+                    self.stack.pop()
+
+        posts = [Post.objects.create(author=self.owner, title=t, content="Body", status="deleted")
+                 for t in ("Short", "X" * 160)]
+        page = self.client.get(reverse("blog_settings"), {"tab": "postovi", "post_filter": "deleted"})
+        forms = TrashForms()
+        forms.feed(page.content.decode())
+        self.assertCountEqual(forms.rows, [(str(post.pk), "trashBulkForm") for post in posts])
+        self.assertCountEqual(forms.bulk_fields, ["csrfmiddlewaretoken", "bulk_restore", "bulk_permanent_delete"])
+        self.assertContains(page, 'name="restore_post_id"', count=2)
+        self.assertContains(page, 'name="permanent_delete_id"', count=2)
+
+    def test_trash_restore_only_moves_selected_deleted_posts_of_current_author(self):
+        def make(author, status):
+            return Post.objects.create(author=author, status=status, title="Selected", content="Body")
+
+        first, second = make(self.owner, "deleted"), make(self.owner, "deleted")
+        other, live = make(self.other, "deleted"), make(self.owner, "published")
+        url = reverse("blog_settings") + "?tab=postovi&post_filter=deleted"
+        self.client.post(url, {"bulk_restore": "", "selected_posts": [first.pk, other.pk, live.pk]})
+        for post, expected in ((first, "draft"), (second, "deleted"), (other, "deleted"), (live, "published")):
+            post.refresh_from_db()
+            self.assertEqual(post.status, expected)
+        self.client.post(url, {"restore_post_id": second.pk})
+        second.refresh_from_db()
+        self.assertEqual(second.status, "draft")

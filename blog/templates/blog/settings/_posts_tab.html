@@ -1683,6 +1683,78 @@
                     }
                 }
 
+                .post-trash .trash-choice,
+                .post-trash .trash-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                .post-trash .trash-choice {
+                    min-width: 0;
+                    gap: 1rem;
+                    overflow-wrap: anywhere;
+                    cursor: pointer;
+                }
+
+                .post-trash .form-check-input {
+                    flex-shrink: 0;
+                    margin: 0;
+                    border-color: #6c757d;
+                }
+
+                .post-trash .trash-actions {
+                    flex-shrink: 0;
+                    flex-wrap: wrap;
+                    max-width: 100%;
+                }
+
+                .post-trash .btn-outline-primary {
+                    --bs-btn-color: #084298;
+                    --bs-btn-border-color: #084298;
+                    --bs-btn-hover-bg: #084298;
+                    --bs-btn-active-bg: #084298;
+                }
+
+                .post-trash .btn-outline-danger {
+                    --bs-btn-color: #a71d2a;
+                    --bs-btn-border-color: #a71d2a;
+                    --bs-btn-hover-bg: #a71d2a;
+                    --bs-btn-active-bg: #a71d2a;
+                }
+
+                .post-trash :is(input, button):focus-visible {
+                    outline: 2px solid #084298;
+                    outline-offset: 2px;
+                    box-shadow: none;
+                }
+
+                @media (max-width: 991.98px) {
+                    .post-trash :is(.trash-choice, .btn) {
+                        min-height: 48px;
+                    }
+                }
+
+                @media (max-width: 767.98px) {
+                    #trashBulkForm,
+                    .post-trash .list-group-item {
+                        flex-direction: column;
+                        align-items: stretch !important;
+                    }
+
+                    .post-trash .trash-actions {
+                        width: 100%;
+                    }
+
+                    .post-trash .trash-actions > * {
+                        flex: 1 1 auto;
+                    }
+
+                    .post-trash .trash-actions form .btn {
+                        width: 100%;
+                    }
+                }
+
                 /* Keep long post titles inside their row without squeezing its actions. */
                 .post-list-entry {
                     column-gap: 8px;
@@ -1716,7 +1788,7 @@
                 <div class="post-list-filter-bar border-bottom bg-light px-2 py-2 rounded-top">
                     <div class="row g-2 align-items-end">
 
-                        <div class="col-12 col-md-3">
+                        <div class="col-12 col-md-2 col-xl-3">
                             <label class="form-label mb-1" for="postListSearch">Pretraži</label>
                             <input type="text"
                                 class="form-control form-control-sm"
@@ -1763,7 +1835,7 @@
                             </select>
                         </div>
 
-                        <div class="col-6 col-md-1">
+                        <div class="col-6 col-md-2 col-xl-1">
                             <label class="form-label mb-1" for="postListYear">Godina</label>
                             <select class="form-select form-select-sm" id="postListYear">
                                 <option value="">Sve</option>
@@ -1789,42 +1861,38 @@
 
 
                 {% if post_filter == "deleted" %}
-                    <form method="POST" id="trashBulkForm">
-                        {% csrf_token %}
+                    <div class="post-trash">
+                        <form method="POST" id="trashBulkForm" class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-light rounded-top">
+                            {% csrf_token %}
+                            <label class="trash-choice">
+                                <input class="form-check-input" type="checkbox" id="selectAllTrash" {% if not user_posts %}disabled{% endif %}>
+                                Označi sve
+                            </label>
 
-                        <div class="d-flex align-items-center px-3 py-2 border-bottom bg-light rounded-top">
-
-                            <div class="form-check m-0">
-                                <input class="form-check-input" type="checkbox" id="selectAllTrash">
-                                <label class="form-check-label" for="selectAllTrash">
-                                    Označi sve
-                                </label>
-                            </div>
-
-                            <div class="d-flex gap-2 ms-auto">
+                            <div class="trash-actions ms-auto">
                                 <button type="submit"
                                         name="bulk_restore"
-                                        class="btn btn-sm btn-outline-primary px-3 text-nowrap"
+                                        class="btn btn-sm btn-outline-primary px-3"
                                         onclick="return confirm('Jeste li sigurni da želite vratiti označene postove u skice?')">
                                     Vrati označene u skice
                                 </button>
 
                                 <button type="submit"
                                         name="bulk_permanent_delete"
-                                        class="btn btn-sm btn-outline-danger px-3 text-nowrap"
+                                        class="btn btn-sm btn-outline-danger px-3"
                                         onclick="return confirm('Jeste li sigurni da želite trajno izbrisati označene postove? Ova radnja se ne može poništiti.')">
                                     Trajno izbriši označene
                                 </button>
                             </div>
 
-                        </div>
+                        </form>
 
                         <div class="list-group list-group-flush">
 
                             {% if user_posts %}
                                 {% for post in user_posts %}
 
-                                    <div class="list-group-item d-flex justify-content-between align-items-center post-list-filter-item"
+                                    <div class="list-group-item d-flex justify-content-between align-items-center gap-2 post-list-filter-item"
                                         data-title="{{ post.title|lower }}"
                                         data-category="{% if post.category %}{{ post.category.name|lower }}{% endif %}"
                                         data-tags="{% for tag in post.tags.all %}{{ tag.name|lower }} {% endfor %}"
@@ -1832,44 +1900,33 @@
                                         data-month="{{ post.publication_datetime|date:'m' }}"
                                         data-year="{{ post.publication_datetime|date:'Y' }}">
 
-                                        <div class="d-flex align-items-center gap-3">
-
-                                            <div class="form-check m-0">
-                                                <input class="form-check-input trash-checkbox"
-                                                    type="checkbox"
-                                                    name="selected_posts"
-                                                    value="{{ post.id }}">
-                                            </div>
-
-                                            <div>
+                                        <label class="trash-choice">
+                                            <input class="form-check-input trash-checkbox" type="checkbox"
+                                                   name="selected_posts" value="{{ post.id }}" form="trashBulkForm">
+                                            <span>
                                                 <strong>{{ post.title }}</strong>
-                                                <small class="text-muted">
-                                                    {{ post.publication_datetime|date:"d.m.Y" }}
-                                                </small>
-                                            </div>
+                                                <small class="text-muted">{{ post.publication_datetime|date:"d.m.Y" }}</small>
+                                            </span>
+                                        </label>
 
-                                        </div>
+                                        <div class="trash-actions">
+                                            <form method="POST" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="restore_post_id" value="{{ post.id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary px-3">
+                                                    Vrati u skice
+                                                </button>
+                                            </form>
 
-                                        <div class="d-flex gap-2">
-
-                                        <form method="POST" class="d-inline">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="restore_post_id" value="{{ post.id }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-primary px-3 text-nowrap">
-                                                Vrati u skice
-                                            </button>
-                                        </form>
-
-                                        <form method="POST" class="d-inline">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="permanent_delete_id" value="{{ post.id }}">
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger px-3 text-nowrap"
-                                                    onclick="return confirm('Jeste li sigurni da želite trajno izbrisati ovaj post? Ova radnja se ne može poništiti.')">
-                                                Trajno izbriši
-                                            </button>
-                                        </form>
-
+                                            <form method="POST" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="permanent_delete_id" value="{{ post.id }}">
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger px-3"
+                                                        onclick="return confirm('Jeste li sigurni da želite trajno izbrisati ovaj post? Ova radnja se ne može poništiti.')">
+                                                    Trajno izbriši
+                                                </button>
+                                            </form>
                                         </div>
 
                                     </div>
@@ -1882,31 +1939,7 @@
                             {% endif %}
 
                         </div>
-                    </form>
-
-                    <script>
-                        document.addEventListener("DOMContentLoaded", function () {
-                            const selectAll = document.getElementById("selectAllTrash");
-                            const checkboxes = document.querySelectorAll(".trash-checkbox");
-
-                            if (selectAll) {
-                                selectAll.addEventListener("change", function () {
-                                    checkboxes.forEach(cb => cb.checked = selectAll.checked);
-                                });
-                            }
-
-                            checkboxes.forEach(cb => {
-                                cb.addEventListener("change", function () {
-                                    const allChecked = Array.from(checkboxes).every(x => x.checked);
-                                    const anyChecked = Array.from(checkboxes).some(x => x.checked);
-                                    if (selectAll) {
-                                        selectAll.checked = allChecked;
-                                        selectAll.indeterminate = !allChecked && anyChecked;
-                                    }
-                                });
-                            });
-                        });
-                    </script>
+                    </div>
 
                 {% else %}
 
@@ -1991,6 +2024,25 @@
                                     return;
                                 }
 
+                                const selectAll = document.getElementById("selectAllTrash");
+                                const trashBoxes = Array.from(document.querySelectorAll(".trash-checkbox"));
+
+                                function syncTrashSelection() {
+                                    if (!selectAll) return;
+                                    const visible = trashBoxes.filter(box => !box.disabled);
+                                    const selected = visible.filter(box => box.checked).length;
+                                    selectAll.disabled = !visible.length;
+                                    selectAll.checked = selected > 0 && selected === visible.length;
+                                    selectAll.indeterminate = selected > 0 && selected < visible.length;
+                                }
+
+                                if (selectAll) {
+                                    selectAll.addEventListener("change", () => {
+                                        trashBoxes.forEach(box => box.checked = !box.disabled && selectAll.checked);
+                                    });
+                                    trashBoxes.forEach(box => box.addEventListener("change", syncTrashSelection));
+                                }
+
                                 const years = new Set();
 
                                 postItems.forEach(function (item) {
@@ -2053,11 +2105,19 @@
                                         }
                                     });
 
+                                    // Exclude filtered posts from both selection and form submission.
+                                    trashBoxes.forEach(box => {
+                                        box.disabled = box.closest(".post-list-filter-item").classList.contains("d-none");
+                                        if (box.disabled) box.checked = false;
+                                    });
+                                    syncTrashSelection();
+
                                     if (noResultsText) {
                                         noResultsText.classList.toggle("d-none", visibleCount !== 0);
                                     }
                                 }
 
+                                if (selectAll) filterPosts();
                                 searchInput.addEventListener("input", filterPosts);
                                 categorySelect.addEventListener("change", filterPosts);
                                 typeSelect.addEventListener("change", filterPosts);
