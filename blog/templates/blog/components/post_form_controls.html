@@ -29,6 +29,11 @@
         }
     }
 
+    /* Leave room for "Razni" within the existing 72px spacing control. */
+    .post-authoring-form .ck-toolbar__items .bp-direct-spacing-control select {
+        padding-inline-end: 6px !important;
+    }
+
     /* Keep toolbar sizing separate from the menus and color grids it opens. */
     .post-authoring-form .ck-toolbar__items
     :is(.ck-button, .bp-direct-spacing-control select):not(.ck-dropdown__panel *):focus {

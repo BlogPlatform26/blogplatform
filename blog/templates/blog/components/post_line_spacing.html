@@ -110,11 +110,21 @@
 
     function updateSelectFromSelection(editor, select) {
         const selection = editor.model.document.selection;
-        const [block] = selection.getSelectedBlocks();
-        if (!block) return;
+        let first;
+        for (const block of selection.getSelectedBlocks()) {
+            const stored = block.getAttribute(ATTRIBUTE) || importedSpacing(block)?.data.styles["line-height"];
+            // Inherited spacing can render differently from an explicit 1.5.
+            const current = stored ? normalize(stored) : null;
+            if (first === undefined) {
+                first = current;
+            } else if (first !== current) {
+                select.value = "";
+                return;
+            }
+        }
+        if (first === undefined) return;
 
-        const value = normalize(block.getAttribute(ATTRIBUTE)
-            || importedSpacing(block)?.data.styles["line-height"]);
+        const value = normalize(first);
         // Dashboard drafts may use a tighter spacing than standalone defaults.
         if (["0.4", "0.8"].includes(value) && !Array.from(select.options).some(o => o.value === value)) {
             select.add(new Option(value, value), 0);
@@ -157,6 +167,7 @@
         control.innerHTML = ''
             + '<label>Razmak</label>'
             + '<select aria-label="Razmak redova">'
+            + '<option value="" disabled hidden>Razni</option>'
 {% if dashboard_spacing %}
             + '<option value="0.4">0.4</option>'
             + '<option value="0.8">0.8</option>'
@@ -180,7 +191,7 @@
         var select = control.querySelector("select");
 
         select.addEventListener("change", function () {
-            applySpacing(editor, select.value);
+            if (select.value) applySpacing(editor, select.value);
         });
 
         const refresh = () => updateSelectFromSelection(editor, select);

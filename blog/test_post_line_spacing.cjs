@@ -8,13 +8,13 @@ const template = readFileSync(join(__dirname, 'templates/blog/components/post_li
 const source = template.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
     .replace(/{% if dashboard_spacing %}[\s\S]*?{% endif %}/, '');
 
-function editorWithBlock(attributes) {
-    const attrs = new Map(Object.entries(attributes));
-    const block = {
+function editorWithBlock(...attributes) {
+    const maps = attributes.map(data => new Map(Object.entries(data)));
+    const blocks = maps.map(attrs => ({
         getAttributes: () => attrs.entries(),
         hasAttribute: key => attrs.has(key),
         getAttribute: key => attrs.get(key),
-    };
+    }));
     const events = {};
     let change;
     const select = {
@@ -26,7 +26,7 @@ function editorWithBlock(attributes) {
     const doc = {
         on(event, fn) { events[event] = fn; },
         selection: {
-            getSelectedBlocks: () => [block],
+            getSelectedBlocks: () => blocks.values(),
             on(event, fn) { events[event] = fn; },
         },
     };
@@ -38,8 +38,7 @@ function editorWithBlock(attributes) {
             document: doc,
             change(fn) {
                 fn({ setAttribute(key, value, target) {
-                    assert.equal(target, block);
-                    attrs.set(key, value);
+                    maps[blocks.indexOf(target)].set(key, value);
                 } });
                 events['change:data']();
             },
@@ -51,7 +50,7 @@ function editorWithBlock(attributes) {
         setTimeout: fn => fn(),
         Option: function (label, value) { this.value = value; },
     });
-    return { select, events, attrs, choose(value) { select.value = value; change(); } };
+    return { select, events, attrs: maps[0], maps, choose(value) { select.value = value; change(); } };
 }
 
 test('editing imported spacing preserves sibling styles and immutable undo data', () => {
@@ -87,4 +86,32 @@ test('standalone readback inserts a saved dashboard choice once', () => {
     attrs.clear();
     events['change:range']();
     assert.equal(select.value, '1.5');
+});
+
+test('mixed spacing lets the first value be applied to all blocks and tracks undo', () => {
+    const imported = { styles: { 'line-height': '2', 'text-align': 'center' } };
+    const { select, events, maps, choose } = editorWithBlock(
+        { htmlH2Attributes: imported }, { bpLineHeight: '2' }, { bpLineHeight: '1.15' }
+    );
+    assert.match(source, /<option value="" disabled hidden>Razni<\/option>/);
+    assert.equal(select.value, '');
+    choose('');
+    assert.equal(maps[2].get('bpLineHeight'), '1.15');
+    choose('2');
+    assert.equal(select.value, '2');
+    assert.equal(maps[2].get('bpLineHeight'), '2');
+    assert.equal(maps[0].get('htmlH2Attributes').styles['text-align'], 'center');
+    maps[2].set('bpLineHeight', '1.15');
+    events['change:data']();
+    assert.equal(select.value, '');
+});
+
+test('inherited and explicitly set default spacing are distinct in either order', () => {
+    for (const pair of [[{}, { bpLineHeight: '1.5' }], [{ bpLineHeight: '1.5' }, {}]]) {
+        const { select, choose, maps } = editorWithBlock(...pair);
+        assert.equal(select.value, '');
+        choose('1.5');
+        assert.equal(select.value, '1.5');
+        assert.ok(maps.every(attrs => attrs.get('bpLineHeight') === '1.5'));
+    }
 });

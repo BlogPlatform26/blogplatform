@@ -255,3 +255,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 ### 2026-12-12 U07 dashboard status and trash
 
 [Post status and trash](post_trash_status.md) covers immediate publication, schedule readback, move cancellation and filtered bulk and individual restore at 390. Paired 320/390/768/1440 checks cover long trash titles, targets, contrast and year clearance. Desktop wrapping, labels, focus and colors changed intentionally. Timed execution, permanent deletion and standalone confirmation remain unverified. Continue U07 with long content, mixed selections, advanced formatting persistence and remaining autosave cases. The full 37-design and U01-U12 goal stays open.
+
+2026-12-12 U07 [Mixed line spacing and long draft](post_mixed_spacing.md). Eight edit pairs retained dimensions across all four widths. Mixed selection, Undo/Redo and two-way draft save sampled at 390. Next fix lost Roman list numbering on save, check final caret clearance and continue autosave and the wider matrix.
