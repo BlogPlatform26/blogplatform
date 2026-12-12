@@ -7,7 +7,8 @@
 
 <h2>Novi post</h2>
 
-<form method="POST" enctype="multipart/form-data" id="createPostForm">
+<form method="POST" enctype="multipart/form-data" id="createPostForm" class="post-authoring-form">
+    {% include "blog/components/post_form_controls.html" %}
     {% csrf_token %}
 
     {{ form.media }}

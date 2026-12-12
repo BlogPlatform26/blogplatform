@@ -393,7 +393,8 @@
                 </style>
 
                 <div class="settings-edit-post-card">
-                    <form method="POST" enctype="multipart/form-data" id="settingsEditPostForm">
+                    <form method="POST" enctype="multipart/form-data" id="settingsEditPostForm" class="post-authoring-form">
+                        {% include "blog/components/post_form_controls.html" %}
                         {% csrf_token %}
                         <input type="hidden" name="update_post_id" value="{{ edit_post.id }}">
 
@@ -924,7 +925,8 @@
 </style>
 
                 <div class="new-post-card">
-                    <form method="POST" enctype="multipart/form-data" id="newPostForm" data-bound="{{ post_form.is_bound|yesno:'true,false' }}" data-local-draft-key="blogplatform_new_post_draft_{{ request.user.id }}" autocomplete="off">
+                    <form method="POST" enctype="multipart/form-data" id="newPostForm" class="post-authoring-form" data-bound="{{ post_form.is_bound|yesno:'true,false' }}" data-local-draft-key="blogplatform_new_post_draft_{{ request.user.id }}" autocomplete="off">
+                        {% include "blog/components/post_form_controls.html" %}
                         {% csrf_token %}
 
                         <input type="hidden" name="autosave_draft_id" id="autosavedraftId" value="{{ post_form.instance.pk|default_if_none:'' }}">

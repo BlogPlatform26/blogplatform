@@ -1,0 +1,42 @@
+<style id="postFormControlsCss">
+    :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+    :is(.form-control, .form-select, .form-check-input, .btn):focus-visible {
+        outline: 2px solid #084298;
+        outline-offset: 2px;
+        box-shadow: none !important;
+    }
+
+    @media (max-width: 991.98px) {
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+        :is(input.form-control, .form-select, .btn) {
+            min-height: 48px !important;
+            height: 48px !important;
+        }
+
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form .btn {
+            min-width: 48px;
+        }
+
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+        .form-check:has(#id_allow_comments) {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-left: 0;
+        }
+
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+        #id_allow_comments {
+            flex-shrink: 0;
+            margin: 0;
+        }
+
+        :is(#createPostForm, #editPostForm, #settingsEditPostForm, #newPostForm).post-authoring-form
+        label[for="id_allow_comments"] {
+            display: inline-flex;
+            align-items: center;
+            min-height: 48px;
+            margin-bottom: 0;
+        }
+    }
+</style>
