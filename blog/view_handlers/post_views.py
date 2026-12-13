@@ -14,6 +14,7 @@ from blog.analytics import build_live_analytics_context, build_tracking_context
 from blog.models import Category, Comment, Notification, Post, PostImage, UserBox
 from blog.services import (
     ANONYMOUS_COMMENT_USERNAME,
+    are_users_blocked,
     apply_blog_preferences_to_profile,
     apply_tags_to_post,
     build_archives_for_user,
@@ -152,6 +153,10 @@ def post_detail(request, post_id, post_slug=None):
         id=post_id,
         status='published'
     )
+
+    if are_users_blocked(request.user, post.author):
+        messages.error(request, 'Ovaj blog nije dostupan zbog blokiranja.')
+        return redirect('home')
 
     if request.method == "GET":
         expected_slug = _bp_post_public_slug(post)
