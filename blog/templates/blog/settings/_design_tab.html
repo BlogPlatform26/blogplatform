@@ -58,7 +58,7 @@
                         <label class="design-card design-card--compact {% if profile.template == design.value %}active-design selected-design{% endif %}" data-design-label="{{ design.label }}">
                             <input type="radio" name="design" value="{{ design.value }}" {% if profile.template == design.value %}checked{% endif %}>
                             <div class="design-preview design-preview--compact">
-                                <img src="{% static design.preview_image %}" alt="{{ design.label }}" class="design-preview-image">
+                                <img src="{% static design.preview_image %}" alt="" class="design-preview-image">
                             </div>
                             <div class="design-title">{{ design.label }}</div>
                         </label>
@@ -75,7 +75,7 @@
                         <label class="design-card design-card--compact {% if profile.template == design.value %}active-design selected-design{% endif %}" data-design-label="{{ design.label }}">
                             <input type="radio" name="design" value="{{ design.value }}" {% if profile.template == design.value %}checked{% endif %}>
                             <div class="design-preview design-preview--compact">
-                                <img src="{% static design.preview_image %}" alt="{{ design.label }}" class="design-preview-image">
+                                <img src="{% static design.preview_image %}" alt="" class="design-preview-image">
                             </div>
                             <div class="design-title">{{ design.label }}</div>
                         </label>
@@ -92,7 +92,7 @@
                         <label class="design-card design-card--compact {% if profile.template == design.value %}active-design selected-design{% endif %}" data-design-label="{{ design.label }}">
                             <input type="radio" name="design" value="{{ design.value }}" {% if profile.template == design.value %}checked{% endif %}>
                             <div class="design-preview design-preview--compact">
-                                <img src="{% static design.preview_image %}" alt="{{ design.label }}" class="design-preview-image">
+                                <img src="{% static design.preview_image %}" alt="" class="design-preview-image">
                             </div>
                             <div class="design-title">{{ design.label }}</div>
                         </label>
@@ -109,7 +109,7 @@
                         <label class="design-card design-card--compact {% if profile.template == design.value %}active-design selected-design{% endif %}" data-design-label="{{ design.label }}">
                             <input type="radio" name="design" value="{{ design.value }}" {% if profile.template == design.value %}checked{% endif %}>
                             <div class="design-preview design-preview--compact">
-                                <img src="{% static design.preview_image %}" alt="{{ design.label }}" class="design-preview-image">
+                                <img src="{% static design.preview_image %}" alt="" class="design-preview-image">
                             </div>
                             <div class="design-title">{{ design.label }}</div>
                         </label>
@@ -126,7 +126,7 @@
                         <label class="design-card design-card--compact {% if profile.template == design.value %}active-design selected-design{% endif %}" data-design-label="{{ design.label }}">
                             <input type="radio" name="design" value="{{ design.value }}" {% if profile.template == design.value %}checked{% endif %}>
                             <div class="design-preview design-preview--compact">
-                                <img src="{% static design.preview_image %}" alt="{{ design.label }}" class="design-preview-image">
+                                <img src="{% static design.preview_image %}" alt="" class="design-preview-image">
                             </div>
                             <div class="design-title">{{ design.label }}</div>
                         </label>
@@ -143,7 +143,7 @@
                         <label class="design-card design-card--compact {% if profile.template == design.value %}active-design selected-design{% endif %}" data-design-label="{{ design.label }}">
                             <input type="radio" name="design" value="{{ design.value }}" {% if profile.template == design.value %}checked{% endif %}>
                             <div class="design-preview design-preview--compact">
-                                <img src="{% static design.preview_image %}" alt="{{ design.label }}" class="design-preview-image">
+                                <img src="{% static design.preview_image %}" alt="" class="design-preview-image">
                             </div>
                             <div class="design-title">{{ design.label }}</div>
                         </label>
@@ -179,15 +179,6 @@
 
         designInputs.forEach(function (input) {
             input.addEventListener('change', refreshSelectedDesign);
-        });
-
-        designCards.forEach(function (card) {
-            card.addEventListener('click', function () {
-                const input = card.querySelector('input[type="radio"][name="design"]');
-                if (!input) return;
-                input.checked = true;
-                refreshSelectedDesign();
-            });
         });
 
         refreshSelectedDesign();

@@ -1170,7 +1170,7 @@
 {% if blog_preferences.ambient_music_enabled and blog_preferences.ambient_music_track_data %}
 <div id="ambientMusicWidget"
      class="ambient-music-widget"
-     data-volume="{{ blog_preferences.ambient_music_volume|default:18 }}"
+     data-volume="{{ blog_preferences.ambient_music_volume|default_if_none:18 }}"
      data-storage-prefix="blogAmbientMusic"
      data-track-id="{{ blog_preferences.ambient_music_track_data.id }}"
      aria-live="polite">
@@ -2418,7 +2418,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const sourceKey = prefix + ':source';
     const trackKey = prefix + ':track';
     const currentTrackId = widget.dataset.trackId || '';
-    const defaultVolume = Math.max(0, Math.min(1, (parseInt(widget.dataset.volume || '18', 10) || 18) / 100));
+    const configuredVolume = parseInt(widget.dataset.volume, 10);
+    const defaultVolume = Number.isFinite(configuredVolume)
+        ? Math.max(0, Math.min(1, configuredVolume / 100))
+        : 0.18;
     let closeTimer = null;
 
     function setStatus(text) {

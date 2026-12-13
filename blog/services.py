@@ -2851,7 +2851,7 @@ def get_blog_preferences(user):
     prefs['ambient_music_track_data'] = ambient_track
 
     try:
-        ambient_music_volume = int(prefs.get('ambient_music_volume', 18) or 18)
+        ambient_music_volume = int(prefs.get('ambient_music_volume', 18))
     except Exception:
         ambient_music_volume = 18
     prefs['ambient_music_volume'] = max(0, min(100, ambient_music_volume))
@@ -3671,7 +3671,7 @@ def _with_active_design_preferences(prefs, template):
 
     try:
         ambient_music_volume = int(
-            prefs.get("ambient_music_volume", 18) or 18
+            prefs.get("ambient_music_volume", 18)
         )
     except Exception:
         ambient_music_volume = 18

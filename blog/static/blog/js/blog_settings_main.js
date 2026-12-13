@@ -1,18 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const radios = document.querySelectorAll('input[name="design"]');
-
-    radios.forEach(radio => {
-        radio.addEventListener("change", function () {
-            document.querySelectorAll(".design-box").forEach(box => {
-                box.classList.remove("active-design");
-            });
-
-            this.closest(".design-card")
-                .querySelector(".design-box")
-                .classList.add("active-design");
-        });
-    });
-
     const addQuizBtn = document.getElementById("addQuizOption");
     const quizOptions = document.getElementById("quizOptions");
 

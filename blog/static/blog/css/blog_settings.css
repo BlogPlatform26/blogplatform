@@ -1,25 +1,7 @@
-.design-card input {
-    display: none;
-}
-
 @media (max-width: 575.98px) {
     #avatarForm .avatar-upload-field {
         min-width: 0 !important;
         width: 100%;
-    }
-
-    .design-settings-scope > .nav-tabs .nav-link,
-    .design-settings-scope > form > button[type="submit"],
-    .design-settings-scope a.btn,
-    .design-settings-scope .ambience-card .btn,
-    .design-settings-scope .ambience-card .form-select,
-    .design-settings-scope .ambience-card input[type="text"] {
-        min-height: 44px !important;
-    }
-
-    .design-settings-scope > .nav-tabs .nav-link {
-        display: inline-flex;
-        align-items: center;
     }
 }
 
@@ -50,6 +32,53 @@
     }
 }
 
+/* Shared keyboard indicators for blog settings and the design picker. */
+.blog-preference-tabs a:focus-visible,
+#avatarForm :is(input, select, button):focus-visible,
+.design-settings-scope :is(a, button, select, input):focus-visible,
+.ambience-music-switch input:invalid:focus,
+.design-card--compact:has(input:focus-visible) .design-preview--compact {
+    outline: 3px solid #174b84;
+    outline-offset: 3px;
+}
+
+@media (max-width: 991.98px) {
+    .blog-preference-tabs,
+    .design-settings-scope > .nav-tabs {
+        row-gap: 6px;
+    }
+
+    .blog-preference-tabs .nav-link,
+    .design-settings-scope > .nav-tabs .nav-link,
+    .design-settings-scope .ambience-track-meta-line a,
+    #avatarForm .form-check-label,
+    .ambience-music-switch .form-check-label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        min-width: 48px;
+        margin-bottom: 0;
+    }
+
+    #avatarForm .form-check-input {
+        margin-top: calc(24px - .5em);
+    }
+
+    .ambience-music-switch .form-check-input {
+        margin-top: calc(24px - .675rem);
+    }
+
+    #avatarForm :is(.form-control, .form-select, .btn),
+    .design-settings-scope > form > button[type="submit"],
+    .design-settings-scope a.btn,
+    .design-settings-scope .ambience-card .btn,
+    .design-settings-scope .ambience-card .form-select,
+    .design-settings-scope .ambience-card input[type="text"],
+    .design-settings-scope .ambience-volume-range {
+        min-height: 48px;
+    }
+}
+
 /* Dizajn preview - veće slike i manji razmaci */
 .design-picker-grid {
     display: grid;
@@ -74,7 +103,15 @@
     justify-self: start;
 }
 
+.design-settings-scope .design-card--compact {
+    position: relative;
+}
+
 .design-card--compact input[type="radio"] {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     position: absolute;
     opacity: 0;
     pointer-events: none;
@@ -109,13 +146,11 @@
     line-height: 1.2;
 }
 
-.design-card--compact.active-design .design-preview--compact,
 .design-card--compact.selected-design .design-preview--compact {
     border-color: #0d6efd !important;
     box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.18);
 }
 
-.design-card--compact.active-design .design-title,
 .design-card--compact.selected-design .design-title {
     color: #0d6efd;
 }

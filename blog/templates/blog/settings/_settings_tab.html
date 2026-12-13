@@ -4,7 +4,7 @@
 
     <h4 class="mb-4">Postavke bloga</h4>
 
-    <ul class="nav nav-tabs mb-4">
+    <ul class="nav nav-tabs mb-4 blog-preference-tabs">
         <li class="nav-item">
             <a href="?tab=postavke&settings_tab=opcenito"
                class="nav-link {% if settings_tab == 'opcenito' %}active{% endif %}">
@@ -159,8 +159,8 @@
                 <h5 class="mb-3">Prikaz postova</h5>
 
                 <div class="mb-4">
-                    <label class="form-label d-block">Broj postova po stranici</label>
-                    <select name="posts_per_page" class="form-select" style="max-width:220px;">
+                    <label for="posts_per_page" class="form-label d-block">Broj postova po stranici</label>
+                    <select id="posts_per_page" name="posts_per_page" class="form-select" style="max-width:220px;">
                         <option value="5" {% if blog_preferences.posts_per_page == 5 %}selected{% endif %}>5 postova</option>
                         <option value="10" {% if blog_preferences.posts_per_page == 10 %}selected{% endif %}>10 postova</option>
                         <option value="15" {% if blog_preferences.posts_per_page == 15 %}selected{% endif %}>15 postova</option>
@@ -269,8 +269,8 @@
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Položaj widgeta na blogu</label>
-                        <select class="form-select" name="analytics_widget_side">
+                        <label for="analytics_widget_side" class="form-label">Položaj widgeta na blogu</label>
+                        <select id="analytics_widget_side" class="form-select" name="analytics_widget_side">
                             <option value="right_top" {% if blog_preferences.analytics_widget_side == 'right_top' %}selected{% endif %}>Desno gore</option>
                             <option value="right_bottom" {% if blog_preferences.analytics_widget_side == 'right_bottom' %}selected{% endif %}>Desno dolje</option>
                             <option value="left_top" {% if blog_preferences.analytics_widget_side == 'left_top' %}selected{% endif %}>Lijevo gore (ispod kalendara i arhive)</option>
@@ -280,8 +280,8 @@
                         <div class="small text-muted mt-2">Lijevo gore je ispod kalendara i arhive, lijevo dolje je ispod boxeva, a donja varijanta ide u jedan široki red iznad footera.</div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Veličina kartica s brojevima</label>
-                        <select class="form-select" name="analytics_stat_card_size">
+                        <label for="analytics_stat_card_size" class="form-label">Veličina kartica s brojevima</label>
+                        <select id="analytics_stat_card_size" class="form-select" name="analytics_stat_card_size">
                             <option value="small" {% if blog_preferences.analytics_stat_card_size == 'small' %}selected{% endif %}>Malo</option>
                             <option value="medium" {% if blog_preferences.analytics_stat_card_size == 'medium' %}selected{% endif %}>Srednje</option>
                             <option value="large" {% if blog_preferences.analytics_stat_card_size == 'large' %}selected{% endif %}>Veliko</option>
@@ -289,8 +289,8 @@
                         <div class="small text-muted mt-2">Mijenja veličinu kartica Trenutno, 15 min i Danas u widgetu posjetitelja.</div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Stil prikaza lokacija</label>
-                        <select class="form-select" name="analytics_map_variant">
+                        <label for="analytics_map_variant" class="form-label">Stil prikaza lokacija</label>
+                        <select id="analytics_map_variant" class="form-select" name="analytics_map_variant">
                             <option value="map" {% if blog_preferences.analytics_map_variant == 'map' %}selected{% endif %}>Karta svijeta</option>
                             <option value="globe" {% if blog_preferences.analytics_map_variant == 'globe' %}selected{% endif %}>Globus</option>
                         </select>

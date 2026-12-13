@@ -1473,11 +1473,9 @@ def blog_settings(request):
 
             allowed_music_values = {item['id'] for item in get_ambient_music_tracks()}
 
-            if ambient_music_track not in allowed_music_values:
-                ambient_music_track = ''
-
-            if ambient_music_track == '':
-                ambient_music_enabled = False
+            if (ambient_music_enabled or ambient_music_track) and ambient_music_track not in allowed_music_values:
+                messages.error(request, 'Odaberi dostupnu melodiju ili isključi glazbu. Promjene nisu spremljene.')
+                return redirect('/blog/settings/?tab=dizajn&design_tab=ugodaj')
 
             update_blog_preferences_without_reset(request.user, {
                 'cursor_style': selected_cursor_style,

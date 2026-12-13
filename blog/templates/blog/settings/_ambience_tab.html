@@ -1,5 +1,5 @@
 {% load static %}
-{% with selected_cursor_style=blog_preferences.cursor_style|default:'default' selected_cursor_effect=blog_preferences.cursor_effect|default:'none' selected_music_enabled=blog_preferences.ambient_music_enabled selected_music_volume=blog_preferences.ambient_music_volume|default:18 selected_music_track=blog_preferences.ambient_music_track|default:'' %}
+{% with selected_cursor_style=blog_preferences.cursor_style|default:'default' selected_cursor_effect=blog_preferences.cursor_effect|default:'none' selected_music_enabled=blog_preferences.ambient_music_enabled selected_music_volume=blog_preferences.ambient_music_volume|default_if_none:18 selected_music_track=blog_preferences.ambient_music_track|default:'' %}
 <div class="card p-4 mb-4 shadow-sm border-0 ambience-card ambience-card--simple">
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
         <div>
@@ -121,9 +121,17 @@
                             <div class="form-text mt-0">Posjetitelj i dalje mora kliknuti play. Ovdje biraš melodiju koja će biti ponuđena na tvom blogu.</div>
                         </div>
                         <div class="form-check form-switch ambience-music-switch mb-0">
-                            <input class="form-check-input" type="checkbox" role="switch" id="ambientMusicEnabled" name="ambient_music_enabled" value="1" {% if selected_music_enabled and selected_music_track %}checked{% endif %}>
+                            <input class="form-check-input" type="checkbox" role="switch" id="ambientMusicEnabled" aria-describedby="musicChoiceHint" name="ambient_music_enabled" value="1" {% if selected_music_enabled and selected_music_track %}checked{% endif %}>
                             <label class="form-check-label small" for="ambientMusicEnabled">Uključi glazbu na blogu</label>
                         </div>
+                    </div>
+
+                    <div id="musicChoiceHint" class="small mt-2" role="status" hidden>
+                        {% if ambient_music_tracks %}
+                            Odaberi melodiju ili isključi glazbu prije spremanja.
+                        {% else %}
+                            Trenutačno nema dostupnih melodija. Isključi glazbu prije spremanja.
+                        {% endif %}
                     </div>
 
                     <div class="ambience-choice-card mt-3 ambience-music-card" id="ambientMusicCard">
@@ -168,7 +176,7 @@
                                     <div class="ambience-track-description">Blog može ostati bez ikakve pozadinske melodije.</div>
                                 </div>
                                 <div class="ambience-track-actions">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary ambience-track-select">Odaberi</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary ambience-track-select" aria-label="Odaberi Bez glazbe">Odaberi</button>
                                 </div>
                             </label>
 
@@ -200,7 +208,7 @@
                                             <i class="bi bi-play-fill"></i>
                                             Preview
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary ambience-track-select">Odaberi</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ambience-track-select" aria-label="Odaberi {{ track.title }}">Odaberi</button>
                                     </div>
                                 </label>
                             {% endfor %}
@@ -221,8 +229,8 @@
                         <div class="mt-4">
                             <label for="ambientMusicVolume" class="form-label fw-semibold small mb-2">Glasnoća</label>
                             <div class="d-flex align-items-center gap-3">
-                                <input type="range" class="form-range ambience-volume-range" min="0" max="100" step="1" name="ambient_music_volume" id="ambientMusicVolume" value="{{ selected_music_volume|default:18 }}">
-                                <span class="ambience-volume-badge" id="ambientMusicVolumeValue">{{ selected_music_volume|default:18 }}%</span>
+                                <input type="range" class="form-range ambience-volume-range" min="0" max="100" step="1" name="ambient_music_volume" id="ambientMusicVolume" value="{{ selected_music_volume|default_if_none:18 }}">
+                                <span class="ambience-volume-badge" id="ambientMusicVolumeValue">{{ selected_music_volume|default_if_none:18 }}%</span>
                             </div>
                             <div class="form-text mt-2">Preporuka: 10% do 25%, da glazba ostane u pozadini i ne smeta čitanju.</div>
                         </div>
@@ -259,7 +267,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const effectTitle = document.getElementById('cursorEffectPreviewTitle');
     const effectDescription = document.getElementById('cursorEffectPreviewDescription');
     const ambientMusicEnabled = document.getElementById('ambientMusicEnabled');
-    const ambientMusicCard = document.getElementById('ambientMusicCard');
+    const musicChoiceHint = document.getElementById('musicChoiceHint');
     const ambientMusicVolume = document.getElementById('ambientMusicVolume');
     const ambientMusicVolumeValue = document.getElementById('ambientMusicVolumeValue');
     const musicFilter = document.getElementById('ambientMusicFilter');
@@ -329,8 +337,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function refreshAmbientMusicState() {
-        if (!ambientMusicCard || !ambientMusicEnabled) return;
-        ambientMusicCard.classList.toggle('is-disabled', !ambientMusicEnabled.checked);
+        const track = musicGrid.querySelector('.ambience-track-radio:checked');
+        const missing = ambientMusicEnabled.checked && !track?.value;
+        musicChoiceHint.hidden = !missing;
+        ambientMusicEnabled.setCustomValidity(missing ? musicChoiceHint.textContent.trim() : '');
     }
 
     function refreshAmbientMusicVolume() {
@@ -341,22 +351,21 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateSelectedMusicLabel() {
         if (!selectedText) return;
         const checked = musicGrid ? musicGrid.querySelector('.ambience-track-radio:checked') : null;
-        if (!checked) {
-            selectedText.innerHTML = 'Odabrano: <strong>Bez glazbe</strong>';
-            return;
-        }
-        const row = checked.closest('.ambience-track-row');
-        const titleEl = row ? row.querySelector('.ambience-track-title') : null;
-        const title = titleEl ? titleEl.textContent.trim() : 'Bez glazbe';
-        selectedText.innerHTML = 'Odabrano: <strong>' + title + '</strong>';
+        const title = checked?.closest('.ambience-track-row').querySelector('.ambience-track-title');
+        const name = document.createElement('strong');
+        name.textContent = title?.textContent.trim() || 'Bez glazbe';
+        selectedText.replaceChildren('Odabrano: ', name);
     }
 
     function updateSelectedMusicCard() {
         musicCards.forEach(function (row) {
             const radio = row.querySelector('.ambience-track-radio');
-            row.classList.toggle('is-selected', !!(radio && radio.checked));
+            const selected = radio.checked;
+            row.classList.toggle('is-selected', selected);
+            row.querySelector('.ambience-track-select').setAttribute('aria-pressed', String(selected));
         });
         updateSelectedMusicLabel();
+        refreshAmbientMusicState();
     }
 
     function applyMusicFilters() {
@@ -453,7 +462,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (ambientMusicEnabled) {
         ambientMusicEnabled.addEventListener('change', refreshAmbientMusicState);
-        refreshAmbientMusicState();
     }
 
     if (ambientMusicVolume) {
@@ -475,12 +483,24 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <style>
-.ambience-music-switch .form-check-input{
+.ambience-music-switch.form-switch {
+    padding-left: 3.25rem;
+}
+.ambience-music-switch.form-switch .form-check-input {
+    margin-left: -3.25rem;
     width: 2.6rem;
     height: 1.35rem;
 }
-.ambience-music-card.is-disabled{
-    opacity: 0.55;
+.ambience-music-card {
+    overflow-wrap: anywhere;
+}
+.ambience-track-title-row .badge {
+    max-width: 100%;
+    white-space: normal;
+}
+.ambience-track-actions .btn-outline-secondary,
+.ambience-track-actions .btn-outline-primary {
+    --bs-btn-color: #334e73;
 }
 .ambience-volume-range{
     margin: 0;
@@ -533,7 +553,7 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 .ambience-track-description{
     font-size: 0.88rem;
-    color: #64748b;
+    color: #475569;
     margin-top: 4px;
     line-height: 1.35;
 }
@@ -573,7 +593,7 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 @media (max-width: 767.98px){
     .ambience-track-row{
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .ambience-track-actions{
         justify-content: flex-start;
