@@ -1407,6 +1407,13 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
 {% endif %}
 .calendar-scroll-hint { display: none; }
 @media (max-width: 479.98px) { .calendar-scroll-hint { display: block; } }
+@media (min-width: 576.01px) {
+    html body .comment-item.bp-modern-comment-item .comment-body .comment-time {
+        color: #604f40;
+        background-color: #fff;
+        opacity: 1 !important;
+    }
+}
 html body .comment-body .comment-text .bp-comment-word {
     max-width: 100%;
     white-space: normal !important;
@@ -4002,6 +4009,21 @@ body #globalNavbar .notif-badge {
 }
 /* BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_END */
 
+html body .post-actions :is(a, button):focus-visible,
+html body .comment-item :is(button, textarea):focus-visible,
+html body .comment-row :is(button, textarea):focus-visible,
+html body .blog-profile-panel__actions :is(button, a):focus-visible {
+    outline: 3px solid #163b76 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 5px white !important;
+}
+
+/* The profile menu can align flush with the left viewport edge. */
+html body .blog-profile-panel__actions .dropdown-item:focus-visible {
+    outline-offset: -4px !important;
+    box-shadow: none !important;
+}
+
 /* BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START */
 @media (max-width: 575.98px) {
     html body .post-actions > form {
@@ -4011,7 +4033,7 @@ body #globalNavbar .notif-badge {
 
     html body .post-actions > form > button,
     html body .post-actions > a {
-        min-height: 44px !important;
+        min-height: 48px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -4455,7 +4477,7 @@ html body [id^="comments-"] > .small.text-muted {
 
     html body .post-actions > form > button,
     html body .post-actions > a {
-        min-height: 44px !important;
+        min-height: 48px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;

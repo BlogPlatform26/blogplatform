@@ -170,7 +170,14 @@ def edit_comment(request, comment_id):
             return redirect(_bp_comment_public_url(comment))
     else:
         form = CommentForm(instance=comment)
-    return render(request, 'blog/edit_comment.html', {'form': form})
+    form.fields['content'].widget.attrs.update({
+        'aria-label': 'Tekst komentara',
+        'placeholder': 'Tekst komentara',
+    })
+    return render(request, 'blog/edit_comment.html', {
+        'form': form,
+        'cancel_url': _bp_comment_public_url(comment),
+    })
 
 
 @login_required

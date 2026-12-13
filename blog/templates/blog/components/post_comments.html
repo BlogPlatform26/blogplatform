@@ -84,7 +84,6 @@
     align-items: center !important;
     justify-content: flex-end !important;
     gap: 7px !important;
-    opacity: 1 !important;
     z-index: 3 !important;
 }
 
@@ -161,7 +160,7 @@
     justify-content: center !important;
     border-radius: 14px !important;
     border: 1px solid rgba(37, 99, 235, 0.35) !important;
-    background: rgba(37, 99, 235, 0.92) !important;
+    background: #2563eb !important;
     color: #ffffff !important;
     font-weight: 700 !important;
     text-decoration: none !important;
@@ -573,7 +572,7 @@
 
   <div class="comment-actions bp-modern-comment-actions">
 
-  <button type="button" class="comment-action-btn" title="Uredi" data-edit-comment-toggle="{{ comment.id }}">
+  <button type="button" class="comment-action-btn" title="Uredi" aria-label="Uredi komentar" aria-expanded="false" aria-controls="edit-comment-{{ comment.id }}" data-edit-comment-toggle="{{ comment.id }}">
   <i class="bi bi-pencil"></i>
 
   </button>
@@ -582,7 +581,7 @@
 
   {% csrf_token %}
 
-  <button type="submit" class="comment-action-btn comment-action-danger" title="Izbriši" onclick="return confirm('Jeste li sigurni da želite izbrisati komentar?')">
+  <button type="submit" class="comment-action-btn comment-action-danger" title="Izbriši" aria-label="Izbriši komentar" onclick="return confirm('Jeste li sigurni da želite izbrisati komentar?')">
 
   <i class="bi bi-trash"></i>
 
@@ -609,13 +608,13 @@
 
   </div>
 
-  <div class="comment-text" data-comment-text="{{ comment.id }}" id="comment-{{ comment.id }}"><span class="bp-comment-text">{{ comment.content|link_mentions }}</span></div>
+  <div class="comment-text" data-comment-text="{{ comment.id }}"><span class="bp-comment-text">{{ comment.content|link_mentions }}</span></div>
 
   {% if user.is_authenticated and user == comment.author and comment.author.username != anonymous_comment_username %}
-  <form method="POST" action="{% url 'edit_comment' comment.id %}" class="comment-edit-form mt-2 d-none" data-edit-comment-form="{{ comment.id }}">
+  <form method="POST" action="{% url 'edit_comment' comment.id %}" class="comment-edit-form mt-2 d-none" id="edit-comment-{{ comment.id }}" data-edit-comment-form="{{ comment.id }}">
     {% csrf_token %}
-    <textarea name="content" class="form-control" rows="3">{{ comment.content }}</textarea>
-    <div class="d-flex gap-2 mt-2">
+    <textarea name="content" class="form-control" rows="3" aria-label="Tekst komentara" required>{{ comment.content }}</textarea>
+    <div class="d-flex flex-wrap gap-2 mt-2">
       <button type="submit" class="btn btn-sm btn-primary">Spremi</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-edit-comment-cancel="{{ comment.id }}">Odustani</button>
     </div>
@@ -675,7 +674,7 @@
 
   <div class="comment-actions bp-modern-comment-actions">
 
-  <button type="button" class="comment-action-btn" title="Uredi" data-edit-comment-toggle="{{ comment.id }}">
+  <button type="button" class="comment-action-btn" title="Uredi" aria-label="Uredi komentar" aria-expanded="false" aria-controls="edit-comment-{{ comment.id }}" data-edit-comment-toggle="{{ comment.id }}">
 
   <i class="bi bi-pencil"></i>
 
@@ -684,7 +683,7 @@
   <form method="POST" action="{% url 'delete_comment' comment.id %}" class="d-inline">
 
   {% csrf_token %}
-  <button type="submit" class="comment-action-btn comment-action-danger" title="Izbriši" onclick="return confirm('Jeste li sigurni da želite izbrisati komentar?')">
+  <button type="submit" class="comment-action-btn comment-action-danger" title="Izbriši" aria-label="Izbriši komentar" onclick="return confirm('Jeste li sigurni da želite izbrisati komentar?')">
 
   <i class="bi bi-trash"></i>
 
@@ -711,13 +710,13 @@
 
   </div>
 
-  <div class="comment-text" data-comment-text="{{ comment.id }}" id="comment-{{ comment.id }}"><span class="bp-comment-text">{{ comment.content|link_mentions }}</span></div>
+  <div class="comment-text" data-comment-text="{{ comment.id }}"><span class="bp-comment-text">{{ comment.content|link_mentions }}</span></div>
 
   {% if user.is_authenticated and user == comment.author and comment.author.username != anonymous_comment_username %}
-  <form method="POST" action="{% url 'edit_comment' comment.id %}" class="comment-edit-form mt-2 d-none" data-edit-comment-form="{{ comment.id }}">
+  <form method="POST" action="{% url 'edit_comment' comment.id %}" class="comment-edit-form mt-2 d-none" id="edit-comment-{{ comment.id }}" data-edit-comment-form="{{ comment.id }}">
     {% csrf_token %}
-    <textarea name="content" class="form-control" rows="3">{{ comment.content }}</textarea>
-    <div class="d-flex gap-2 mt-2">
+    <textarea name="content" class="form-control" rows="3" aria-label="Tekst komentara" required>{{ comment.content }}</textarea>
+    <div class="d-flex flex-wrap gap-2 mt-2">
       <button type="submit" class="btn btn-sm btn-primary">Spremi</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-edit-comment-cancel="{{ comment.id }}">Odustani</button>
     </div>
@@ -820,6 +819,7 @@
         const editForm = document.querySelector('[data-edit-comment-form="' + commentId + '"]');
 
         if (textBox && editForm) {
+          toggleButton.setAttribute('aria-expanded', 'true');
           textBox.classList.add('d-none');
           editForm.classList.remove('d-none');
           const textarea = editForm.querySelector('textarea[name="content"]');
@@ -837,8 +837,14 @@
         const editForm = document.querySelector('[data-edit-comment-form="' + commentId + '"]');
 
         if (textBox && editForm) {
+          editForm.reset();
           editForm.classList.add('d-none');
           textBox.classList.remove('d-none');
+          const opener = document.querySelector('[data-edit-comment-toggle="' + commentId + '"]');
+          if (opener) {
+            opener.setAttribute('aria-expanded', 'false');
+            opener.focus();
+          }
         }
       }
     });
@@ -877,10 +883,11 @@ html body .comment-item .comment-actions {
     justify-content: flex-end !important;
     gap: 8px !important;
     opacity: 0 !important;
-    visibility: hidden !important;
+    /* Keep the actions in the tab order so focus-within can reveal them. */
+    visibility: visible !important;
     pointer-events: none !important;
     transform: translateY(-3px) !important;
-    transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease !important;
+    transition: opacity 140ms ease, transform 140ms ease !important;
     z-index: 5 !important;
 }
 
@@ -936,8 +943,14 @@ html body .comment-item .comment-body {
     padding-right: 62px !important;
 }
 
+/* The cancel label needs a predictable backing even on tinted comment cards. */
+.comment-edit-form .btn-outline-secondary:not(:hover, :active) {
+    color: #374151;
+    background-color: #fff;
+}
+
 /* On touch and narrow screens, actions must not depend on hover or a first tap. */
-@media (hover: none), (max-width: 576px) {
+@media (hover: none), (max-width: 991.98px) {
     html body .comment-item.bp-modern-comment-item .comment-body > .comment-actions,
     html body .comment-item.bp-modern-comment-item .comment-actions.bp-modern-comment-actions {
         position: static !important;
@@ -954,10 +967,8 @@ html body .comment-item .comment-body {
     }
 
     html body .comment-item.bp-modern-comment-item .comment-action-btn {
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
-        min-height: 44px !important;
+        min-width: 48px !important;
+        min-height: 48px !important;
         background: #fff !important;
         color: #242424 !important;
     }
@@ -980,6 +991,13 @@ html body .comment-item .comment-body {
         font-size: 14px !important;
         color: inherit !important;
         opacity: 0.9 !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    html body .comment-row.bp-modern-comment-form-row .bp-modern-comment-submit,
+    html body .comment-edit-form button {
+        min-height: 48px !important;
     }
 
     html body .comment-row textarea[name="content"],

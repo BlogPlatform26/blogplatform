@@ -8,19 +8,22 @@
 <div class="mt-2 small d-flex flex-wrap align-items-center gap-3 justify-content-end post-actions">
     <span class="post-views"><i class="bi bi-eye"></i> {{ post.views }}</span>
 
+    {% with liked=post|liked_by:request.user %}
     {% if not is_restricted %}
     <form method="POST" action="{% url 'like_post' post.id %}" class="d-inline m-0">
         {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit" class="btn btn-link p-0 text-decoration-none align-baseline {% if post|liked_by:request.user %}fw-bold liked-active{% endif %}">
-            <i class="bi bi-hand-thumbs-up"></i> {% if post.user_liked %}Ne sviđa mi se{% else %}Sviđa mi se{% endif %} ({{ post.likes.count }})
+        <button type="submit" class="btn btn-link p-0 text-decoration-none align-baseline {% if liked %}fw-bold liked-active{% endif %}">
+            <i class="bi bi-hand-thumbs-up"></i> {% if liked %}Ne sviđa mi se{% else %}Sviđa mi se{% endif %} ({{ post.likes.count }})
         </button>
     </form>
     {% else %}
     <span class="text-muted">
-        <i class="bi bi-hand-thumbs-up"></i> {% if post.user_liked %}Ne sviđa mi se{% else %}Sviđa mi se{% endif %} ({{ post.likes.count }})
+        <i class="bi bi-hand-thumbs-up"></i> {% if liked %}Ne sviđa mi se{% else %}Sviđa mi se{% endif %} ({{ post.likes.count }})
     </span>
     {% endif %}
+
+    {% endwith %}
 
     {% if is_detail %}
         <a href="#comments-detail" class="text-decoration-none js-scroll-to-comments">

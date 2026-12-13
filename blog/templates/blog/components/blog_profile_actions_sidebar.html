@@ -171,6 +171,18 @@
 }
 
 @media (max-width: 991.98px) {
+    .blog-profile-panel__actions {
+        flex-wrap: wrap;
+    }
+
+    .blog-profile-panel__actions :is(.blog-profile-panel__follow-btn, .blog-profile-panel__dropdown-toggle, .dropdown-item) {
+        min-height: 48px;
+    }
+
+    .blog-profile-panel__actions .blog-profile-panel__dropdown-toggle {
+        min-width: 48px;
+    }
+
     .blog-profile-panel {
         max-width: none;
     }

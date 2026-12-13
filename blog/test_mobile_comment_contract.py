@@ -48,11 +48,52 @@ class MobileCommentContractTests(TestCase):
                 content = response.content.decode(response.charset)
                 self.assertIn(f'data-edit-comment-toggle="{self.comment.pk}"', content)
                 self.assertIn(f'data-edit-comment-form="{self.comment.pk}"', content)
-                self.assertIn("@media (hover: none), (max-width: 576px)", content)
+                self.assertIn("@media (hover: none), (max-width: 991.98px)", content)
                 self.assertIn("visibility: visible !important;", content)
                 self.assertIn("pointer-events: auto !important;", content)
-                self.assertIn("min-width: 44px !important;", content)
+                self.assertIn("min-width: 48px !important;", content)
                 self.assertIn("font-size: 16px !important;", content)
+
+    def test_reader_gets_one_edit_target_on_list_and_detail(self):
+        reader = User.objects.create_user(username="comment-reader")
+        comment = Comment.objects.create(post=self.post, author=reader, content="Reader")
+        self.client.force_login(reader)
+        for url in (
+            reverse("user_blog", args=[self.author.username]),
+            reverse("post_detail", args=[self.post.pk]),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url, follow=True)
+                self.assertContains(response, f'id="comment-{comment.pk}"', count=1)
+                self.assertContains(response, f'aria-controls="edit-comment-{comment.pk}"', count=1)
+                self.assertContains(response, f'id="edit-comment-{comment.pk}"', count=1)
+                self.assertContains(response, 'aria-label="Uredi komentar"')
+                self.assertContains(response, 'aria-label="Tekst komentara" required')
+                self.assertNotContains(response, f'data-edit-comment-toggle="{self.comment.pk}"')
+
+    def test_invalid_edit_preserves_comment_and_allows_canonical_return(self):
+        reader = User.objects.create_user(username="comment-reader")
+        comment = Comment.objects.create(
+            post=self.post, author=reader, content="Original", is_anonymous=True
+        )
+        url = reverse("edit_comment", args=[comment.pk])
+        target = reverse("post_detail_slug", args=[self.post.pk, "mobile-comment-contract"])
+        target += f"#comment-{comment.pk}"
+        self.client.force_login(reader)
+        response = self.client.post(url, {"content": "   "})
+        self.assertContains(response, 'name="viewport"')
+        self.assertContains(response, 'id="id_content_error"')
+        self.assertContains(response, f'href="{target}"')
+        self.assertNotContains(response, 'name="anonymous"')
+        comment.refresh_from_db()
+        self.assertEqual(comment.content, "Original")
+        response = self.client.post(url, {"content": "Updated"})
+        self.assertRedirects(response, target, fetch_redirect_response=False)
+        comment.refresh_from_db()
+        self.assertEqual(comment.content, "Updated")
+        self.assertTrue(comment.is_anonymous)
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.post(url, {"content": "Other"}).status_code, 404)
 
     def test_static_comment_text_uses_readable_mobile_size(self):
         css = (

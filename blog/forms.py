@@ -234,6 +234,7 @@ class CommentForm(forms.ModelForm):
         widgets = {
             "content": forms.Textarea(attrs={
                 "class": "form-control comment-textarea",
+                "aria-label": "Novi komentar",
                 "rows": 3,
                 "placeholder": "Napiši komentar..."
             }),

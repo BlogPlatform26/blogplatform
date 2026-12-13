@@ -32,4 +32,5 @@ class AllDesignTabletPostActionsTests(TestCase):
                     self.assertIn("@media (min-width: 576px) and (max-width: 991.98px)", content)
                     self.assertIn("html body .post-actions > form > button", content)
                     self.assertIn("html body .post-actions > a", content)
-                    self.assertIn("min-height: 44px !important;", content)
+                    tablet = content.split("Phase 98a: keep the same action hit areas", 1)[1]
+                    self.assertIn("min-height: 48px !important;", tablet.split("</style>", 1)[0])

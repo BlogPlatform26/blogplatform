@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from blog.models import Post, Profile
+from blog.models import Like, Post, Profile
 
 
 class MobilePostActionTargetsContractTests(TestCase):
@@ -31,7 +31,8 @@ class MobilePostActionTargetsContractTests(TestCase):
                 self.assertIn("@media (max-width: 575.98px)", content)
                 self.assertIn("html body .post-actions > form > button", content)
                 self.assertIn("html body .post-actions > a", content)
-                self.assertIn("min-height: 44px !important;", content)
+                actions = content.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", 1)[1]
+                self.assertIn("min-height: 48px !important;", actions.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_END", 1)[0])
 
     def test_detail_route_uses_same_shared_action_markup(self):
         response = self.client.get(
@@ -41,3 +42,23 @@ class MobilePostActionTargetsContractTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", content)
         self.assertIn('class="text-decoration-none js-scroll-to-comments"', content)
+
+    def test_like_label_agrees_with_style_on_list_and_detail(self):
+        reader = User.objects.create_user(username="like-reader")
+        self.client.force_login(reader)
+        urls = (
+            reverse("user_blog", args=[self.author.username]),
+            reverse("post_detail", args=[self.post.pk]),
+        )
+        for liked in (True, False):
+            with self.subTest(liked=liked):
+                self.client.post(reverse("like_post", args=[self.post.pk]))
+                self.assertEqual(Like.objects.filter(user=reader, post=self.post).exists(), liked)
+                for url in urls:
+                    response = self.client.get(url, follow=True)
+                    if liked:
+                        self.assertContains(response, "Ne svi\u0111a mi se (1)")
+                        self.assertContains(response, "fw-bold liked-active")
+                    else:
+                        self.assertContains(response, "Svi\u0111a mi se (0)")
+                        self.assertNotContains(response, "fw-bold liked-active")
