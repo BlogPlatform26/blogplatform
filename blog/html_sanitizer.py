@@ -19,7 +19,6 @@ python -m pip install bleach tinycss2
 from __future__ import annotations
 
 import re
-from typing import Dict, List
 
 from django.utils.html import strip_tags
 
@@ -156,19 +155,42 @@ def _remove_dangerous_blocks(html: str) -> str:
     return cleaned
 
 
-def _allowed_attributes() -> Dict[str, List[str]]:
-    """
-    Ako CSSSanitizer postoji, smijemo pustiti sigurne style atribute.
-    Ako ne postoji, izbacujemo style atribute da bleach ne padne i da ne ode u fallback koji briše sav HTML.
-    """
-    attrs = {key: list(value) for key, value in BASE_ALLOWED_ATTRIBUTES.items()}
+# CKEditor serializes the marker as a single declaration on the list container.
+LIST_MARKERS = {
+    "ol": {"decimal", "decimal-leading-zero", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"},
+    "ul": {"disc", "circle", "square"},
+}
+LIST_STYLE = re.compile(r"\s*list-style-type\s*:\s*([a-z-]+)\s*;?\s*", re.ASCII | re.IGNORECASE)
 
-    if CSSSanitizer is not None:
-        for key, value in STYLE_ALLOWED_ATTRIBUTES.items():
-            existing = attrs.get(key, [])
-            attrs[key] = list(dict.fromkeys(existing + value))
 
-    return attrs
+def _allow_attribute(tag: str, name: str, value: str) -> bool:
+    if name in BASE_ALLOWED_ATTRIBUTES["*"] or name in BASE_ALLOWED_ATTRIBUTES.get(tag, ()):
+        return True
+    if tag == "ol":
+        if name == "start":
+            return re.fullmatch(r"-?[0-9]{1,10}", value) is not None
+        if name == "reversed":
+            return value.lower() in ("", "reversed")
+    if name != "style" or CSSSanitizer is None:
+        return False
+
+    marker = LIST_STYLE.fullmatch(value)
+    if marker:
+        return marker[1].lower() in LIST_MARKERS.get(tag, ())
+    return name in STYLE_ALLOWED_ATTRIBUTES.get(tag, ())
+
+
+class _PostCSS:
+    def __init__(self):
+        self.standard = CSSSanitizer(allowed_css_properties=ALLOWED_CSS_PROPERTIES)
+
+    def sanitize_css(self, style: str) -> str:
+        # Only the single marker declaration validated above bypasses the
+        # standard property set. Do not enable list-style or list-style-image.
+        marker = LIST_STYLE.fullmatch(style)
+        if marker:
+            return f"list-style-type:{marker[1].lower()};"
+        return self.standard.sanitize_css(style)
 
 
 def _normalize_links(html: str) -> str:
@@ -205,11 +227,11 @@ def sanitize_post_html(html: str) -> str:
 
     css_sanitizer = None
     if CSSSanitizer is not None:
-        css_sanitizer = CSSSanitizer(allowed_css_properties=ALLOWED_CSS_PROPERTIES)
+        css_sanitizer = _PostCSS()
 
     clean_kwargs = {
         "tags": ALLOWED_TAGS,
-        "attributes": _allowed_attributes(),
+        "attributes": _allow_attribute,
         "protocols": ALLOWED_PROTOCOLS,
         "strip": True,
         "strip_comments": True,

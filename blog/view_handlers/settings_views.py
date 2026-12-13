@@ -909,7 +909,8 @@ def autosave_post_draft(request):
         from blog.html_sanitizer import sanitize_post_html
         post.content = sanitize_post_html(content)
     except Exception:
-        post.content = content
+        # Preserve the last saved revision if the HTML cleaner cannot run.
+        return JsonResponse({"ok": False, "saved": False, "message": "Skica nije spremljena."}, status=500)
 
     if hasattr(post, 'video_url'):
         post.video_url = video_url
