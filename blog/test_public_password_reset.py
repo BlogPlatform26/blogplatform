@@ -80,6 +80,8 @@ class PublicPasswordResetWorkflowTests(TestCase):
             'new_password1': 'Replacement-QA-72!forest',
             'new_password2': 'Mismatch-QA-83!stream',
         })
+        for description in ('new_password1_helptext', 'new_password2_helptext', 'new_password2_error'):
+            self.assertContains(response, f'id="id_{description}"', count=1)
         self.assertTrue(response.context['form'].errors.get('new_password2'))
         self.assertTemplateUsed(response, 'blog/password_reset_confirm.html')
         self.user.refresh_from_db()

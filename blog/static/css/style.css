@@ -2781,27 +2781,43 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     }
 }
 
-/* Stranica: provjeri email */
-.activation-email-text {
-    display: block;
-    white-space: nowrap;
-    word-break: normal;
-    overflow-wrap: normal;
-    font-size: 1rem;
-}
-
-/* Stranica: Provjeri email */
-.activation-card-wrapper {
+/* Account activation and registration */
+.row > .activation-card-wrapper,
+.container.activation-card-wrapper {
     max-width: 620px;
 }
 
 .activation-email-text {
     display: block;
-    white-space: nowrap;
-    word-break: normal;
-    overflow-wrap: normal;
+    white-space: normal;
+    overflow-wrap: anywhere;
     font-size: 1.15rem;
     margin-top: 6px;
+}
+
+.password-reset-confirm-card .errorlist,
+.registration-card .errorlist {
+    margin: .25rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: #a32032;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.activation-card-wrapper .btn,
+.activation-card-wrapper a,
+.registration-card p a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+}
+
+:is(.activation-card-wrapper, .registration-card) :is(input, button, a):focus-visible {
+    outline: 3px solid #144782;
+    outline-offset: 2px;
+    z-index: 4;
 }
 
 .activation-resend-btn {

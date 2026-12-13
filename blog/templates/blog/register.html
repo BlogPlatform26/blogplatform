@@ -16,7 +16,7 @@
 
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
+                        <div role="alert" class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -39,10 +39,11 @@
                             </label>
 
                             {{ form.username }}
+                            {% if form.username.help_text %}
+                                <div class="visually-hidden" id="{{ form.username.auto_id }}_helptext">{{ form.username.help_text }}</div>
+                            {% endif %}
 
-                            {% for error in form.username.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
+                            {{ form.username.errors }}
                         </div>
 
                         <div class="col-12 col-md-6">
@@ -52,9 +53,7 @@
 
                             {{ form.blog_name }}
 
-                            {% for error in form.blog_name.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
+                            {{ form.blog_name.errors }}
                         </div>
 
                         <div class="col-12">
@@ -64,9 +63,7 @@
 
                             {{ form.email }}
 
-                            {% for error in form.email.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
+                            {{ form.email.errors }}
                         </div>
 
                         <div class="col-12">
@@ -77,14 +74,12 @@
                             {{ form.password1 }}
 
                             {% if form.password1.help_text %}
-                                <div class="form-text">
+                                <div class="form-text" id="{{ form.password1.auto_id }}_helptext">
                                     {{ form.password1.help_text }}
                                 </div>
                             {% endif %}
 
-                            {% for error in form.password1.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
+                            {{ form.password1.errors }}
                         </div>
 
                         <div class="col-12">
@@ -95,14 +90,12 @@
                             {{ form.password2 }}
 
                             {% if form.password2.help_text %}
-                                <div class="form-text">
+                                <div class="form-text" id="{{ form.password2.auto_id }}_helptext">
                                     {{ form.password2.help_text }}
                                 </div>
                             {% endif %}
 
-                            {% for error in form.password2.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
+                            {{ form.password2.errors }}
                         </div>
 
                         {% if turnstile_enabled %}

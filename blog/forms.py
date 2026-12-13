@@ -692,16 +692,6 @@ class CustomUserCreationForm(_BlogPlatformOriginalCustomUserCreationForm):
 
         return email
 
-    def clean(self):
-        cleaned_data = super().clean()
-
-        email = (cleaned_data.get("email") or "").strip().lower()
-
-        if not email:
-            self.add_error("email", "Email adresa je obavezna.")
-
-        return cleaned_data
-
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = (self.cleaned_data.get("email") or "").strip().lower()

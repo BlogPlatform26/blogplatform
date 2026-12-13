@@ -1,2 +1,17 @@
-<h3>Link za aktivaciju nije valjan.</h3>
-<p>Pokušajte ponovno ili se registrirajte ponovno.</p>
+{% extends "blog/base.html" %}
+{% block title %}Aktivacija računa{% endblock %}
+{% block left_sidebar %}{% endblock %}
+{% block right_sidebar %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 activation-card-wrapper">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h3 class="mb-3">Link za aktivaciju nije valjan.</h3>
+                <p>Pokušaj se prijaviti kako bi zatražio novi aktivacijski link.</p>
+                <a class="btn btn-primary" href="{% url 'login' %}">Idi na prijavu</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="shortcut icon" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=post-video-2">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=activation-wrap-3">
     <title>{% block title %}BlogPlatform{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}BlogPlatform je platforma za dijeljenje znanja, ideja i iskustava kroz blogove, komentare i zajednicu autora.{% endblock %}">
     <meta property="og:title" content="{% block og_title %}BlogPlatform{% endblock %}">
@@ -1371,7 +1371,7 @@
 </nav>
 
 <div class="container-fluid mt-3">
-    {% if messages %}
+    {% if messages and request.resolver_match.url_name != 'activation_sent' and request.resolver_match.url_name != 'register' %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                 {{ message }}
@@ -1466,7 +1466,7 @@ html body .comment-body .comment-text .bp-comment-word {
 }
 {% endif %}
 </style>
-{% if request.resolver_match.url_name == 'submit_bug_report' or request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' or request.resolver_match.url_name == 'password_reset' or request.resolver_match.url_name == 'password_reset_done' or request.resolver_match.url_name == 'password_reset_confirm' or request.resolver_match.url_name == 'password_reset_complete' %}
+{% if request.resolver_match.url_name == 'submit_bug_report' or request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' or request.resolver_match.url_name == 'activation_sent' or request.resolver_match.url_name == 'activate' or request.resolver_match.url_name == 'reactivate_account' or request.resolver_match.url_name == 'password_reset' or request.resolver_match.url_name == 'password_reset_done' or request.resolver_match.url_name == 'password_reset_confirm' or request.resolver_match.url_name == 'password_reset_complete' %}
 <style>
 /* Authentication forms have no sidebar content and need the full containing row. */
 .blog-main-layout-row > .blog-main-content-column { width: 100%; max-width: 100%; flex: 0 0 100%; }

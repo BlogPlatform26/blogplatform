@@ -136,3 +136,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-13 [U08 and U09 controls and saved choices](preference_controls_and_music.md). Five preference panels, native design picker, long music metadata, switch validation, mute and readback covered on the documented samples. Continue with live editor save, validation and reload and U10 account forms. Preserve prior preview geometry and the full remaining design and journey scope.
 
 2026-12-13 [U09 editor and U10 profile readback](editor_profile_readback.md). Four widths, synthetic save and retry, password layout only. Continue with U02 and U03 account entry and recovery, retaining the open design and interaction checks.
+
+2026-12-14 [U02 registration and U03 account recovery](registration_activation_recovery.md). Registration retry, activation resend, activation to onboarding, invalid link layouts, reset expiry, mismatch, success, reuse rejection and login covered on a synthetic account. Continue with pending email confirmation and reactivation. Other journey and design checks remain open.
