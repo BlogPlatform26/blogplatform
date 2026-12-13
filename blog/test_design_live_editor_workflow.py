@@ -55,6 +55,21 @@ class DesignLiveEditorWorkflowTests(TestCase):
         preference = UserBlogPreference.objects.get(user=user or self.user)
         return preference.data["design_customizations"]
 
+    def test_explicit_sizes_survive_readback_and_invalid_retry(self):
+        self.activate_template("simple_pattern")
+        sizes = dict(blog_title_size="54", post_title_size="32", box_title_size="24", post_date_size="111")
+        old = normalize_design_customizations({"simple_pattern": sizes})["simple_pattern"]
+        self.assertEqual([old[k] for k in sizes], ["32", "24", "13", "111"])
+        self.client.post(self.url, {"save_title_settings": "1", **sizes})
+        saved = self.stored_customizations()
+        response = self.client.post(self.url, {
+            "save_title_settings": "1", "post_title_size": "42", "blog_title_size": "97",
+        }, follow=True)
+        self.assertContains(response, "od 32 do 96")
+        self.assertEqual(saved, self.stored_customizations())
+        for key, expected in sizes.items():
+            self.assertEqual(response.context["active_design_customization"][key], expected)
+
     def test_get_is_available_to_authenticated_user(self):
         response = self.client.get(self.url)
 
@@ -69,11 +84,11 @@ class DesignLiveEditorWorkflowTests(TestCase):
                 response = self.client.get(self.url, {"section": section})
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode(response.charset)
-                self.assertIn("@media (max-width: 575.98px)", html)
+                self.assertIn("@media (max-width: 991.98px)", html)
                 self.assertIn(".editor-tab-btn,", html)
                 self.assertIn(".editor-card-head [data-reset-card],", html)
                 self.assertIn(".live-editor-actions button{", html)
-                self.assertIn("min-height:44px;", html)
+                self.assertIn("min-height:48px;", html)
 
     def test_mobile_field_targets_keep_desktop_rules_unchanged(self):
         for template, section in (("magazin", "naslovi"), ("simple_pattern", "pozadine")):
@@ -82,14 +97,14 @@ class DesignLiveEditorWorkflowTests(TestCase):
                 response = self.client.get(self.url, {"section": section})
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode(response.charset)
-                mobile_rules = html.split("@media (max-width: 575.98px){", 1)[1].split("</style>", 1)[0]
+                mobile_rules = html.split("@media (max-width: 991.98px){", 1)[1].split("</style>", 1)[0]
                 for selector in (
                     ".editor-card .form-select,",
                     ".editor-card .editor-color-input{",
                     ".editor-card .form-range{",
                 ):
                     self.assertIn(selector, mobile_rules)
-                self.assertIn("height:44px !important;", mobile_rules)
+                self.assertIn("height:48px !important;", mobile_rules)
                 self.assertIn("transform:none;", mobile_rules)
 
     def test_mobile_preview_uses_fitted_frame_and_two_way_navigation(self):

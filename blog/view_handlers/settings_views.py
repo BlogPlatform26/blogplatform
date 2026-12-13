@@ -59,6 +59,8 @@ from blog.services import (
     get_design_gradient_direction_choices,
     get_design_pattern_choices,
     is_simple_design_template,
+    DESIGN_SIZE_LIMITS,
+    valid_design_size,
     normalize_design_customizations,
     build_design_customization_payload,
     publish_due_posts,
@@ -1807,15 +1809,6 @@ def design_live_editor_titles(request):
     default_active_design_raw = default_designs.get(active_template, {}).copy()
     default_active_design = build_design_customization_payload(default_active_design_raw)
 
-    if str(current_design.get('blog_title_size') or '').strip() == '54':
-        current_design['blog_title_size'] = str(default_active_design.get('blog_title_size', '32'))
-
-    if str(current_design.get('post_title_size') or '').strip() == '32':
-        current_design['post_title_size'] = str(default_active_design.get('post_title_size', '24'))
-
-    if str(current_design.get('box_title_size') or '').strip() == '24':
-        current_design['box_title_size'] = str(default_active_design.get('box_title_size', '13'))
-
     if not current_design.get('post_date_style'):
         current_design['post_date_style'] = str(default_active_design.get('post_date_style', 'classic_vertical'))
     if not current_design.get('post_date_effect'):
@@ -1844,11 +1837,17 @@ def design_live_editor_titles(request):
             reset_mode = request.POST.get('reset_titles_mode')
 
             if reset_mode == 'all':
+                current_design.pop('title_sizes_explicit', None)
                 for field_name in title_fields:
                     if field_name in default_active_design:
                         current_design[field_name] = str(default_active_design[field_name])
                 messages.success(request, 'Naslovi su vraćeni na default.')
             else:
+                for key, (lower, upper) in DESIGN_SIZE_LIMITS.items():
+                    if key in request.POST and not valid_design_size(key, request.POST[key]):
+                        messages.error(request, f'Veličina mora biti cijeli broj od {lower} do {upper}.')
+                        return redirect(reverse('design_live_editor_titles') + '?section=naslovi')
+                current_design['title_sizes_explicit'] = True
                 for field_name in title_fields:
                     if field_name in request.POST:
                         current_design[field_name] = request.POST.get(field_name)

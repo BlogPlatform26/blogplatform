@@ -2094,6 +2094,20 @@ def _is_valid_hex_color(value):
     return all(char in allowed for char in value[1:])
 
 
+DESIGN_SIZE_LIMITS = {
+    'blog_title_size': (32, 96),
+    'post_title_size': (22, 64),
+    'box_title_size': (10, 28),
+    'post_date_size': (70, 170),
+}
+
+
+def valid_design_size(key, value):
+    lower, upper = DESIGN_SIZE_LIMITS[key]
+    size = str(value).strip()
+    return len(size) <= 3 and size.isascii() and size.isdecimal() and lower <= int(size) <= upper
+
+
 def _normalize_design_customization_item(raw_item, default_item, template_name=None):
     item = default_item.copy()
     if not isinstance(raw_item, dict):
@@ -2104,26 +2118,22 @@ def _normalize_design_customization_item(raw_item, default_item, template_name=N
         if font_key in DESIGN_FONT_STACKS:
             item[key] = font_key
 
-    for key, min_value, max_value in (
-        ('blog_title_size', 32, 96),
-        ('post_title_size', 22, 64),
-        ('box_title_size', 10, 28),
-        ('post_date_size', 70, 170),
-    ):
-        size_value = str(raw_item.get(key, '')).strip()
-        if size_value.isdigit():
-            size_int = int(size_value)
-            if min_value <= size_int <= max_value:
-                item[key] = str(size_int)
+    for key in DESIGN_SIZE_LIMITS:
+        if valid_design_size(key, raw_item.get(key)):
+            item[key] = str(int(raw_item[key]))
 
+    # Only unversioned settings use the old factory sizes as placeholders.
     legacy_title_sizes = {
         'blog_title_size': ('54', str(default_item.get('blog_title_size', '32'))),
         'post_title_size': ('32', str(default_item.get('post_title_size', '24'))),
         'box_title_size': ('24', str(default_item.get('box_title_size', '13'))),
     }
-    for field_name, (legacy_value, replacement_value) in legacy_title_sizes.items():
-        if str(item.get(field_name, '')).strip() == legacy_value:
-            item[field_name] = replacement_value
+    if raw_item.get('title_sizes_explicit') is True:
+        item['title_sizes_explicit'] = True
+    else:
+        for field_name, (legacy_value, replacement_value) in legacy_title_sizes.items():
+            if str(item.get(field_name, '')).strip() == legacy_value:
+                item[field_name] = replacement_value
 
     for key in (
         'blog_title_color',

@@ -267,3 +267,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-13 [U08 statistics and security](statistics_export_account.md). Empty and long-title layouts, keyboard table scroll, personal ZIP, deactivation cancel and deletion information return covered on the documented samples. The deletion handler was missing. No deletion workflow added. Continue with the smaller settings tab and form controls, then remaining U09 and wider journey and design checks.
 
 2026-12-13 [U08 and U09 controls and saved choices](preference_controls_and_music.md). Five preference panels, native design picker, long music metadata, switch validation, mute and readback covered on the documented samples. Continue with live editor save, validation and reload and U10 account forms. Preserve prior preview geometry and the full remaining design and journey scope.
+
+2026-12-13 [U09 editor and U10 profile readback](editor_profile_readback.md). Four widths, synthetic save and retry, password layout only. Continue with U02 and U03 account entry and recovery, retaining the open design and interaction checks.

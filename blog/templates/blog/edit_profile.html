@@ -3,10 +3,10 @@
 
 {% block content %}
 <style>
-    @media (max-width: 600px) {
+    @media (max-width: 991.98px) {
         .bp-profile-edit-form .form-control,
         .bp-profile-edit-form .bp-profile-save {
-            min-height: 44px;
+            min-height: 48px;
         }
     }
 </style>
@@ -22,22 +22,22 @@
 
                         {% if user_form.errors or profile_form.errors %}
                             <div class="alert alert-danger">
-                                <strong>Greška:</strong>
-                                {{ user_form.errors }}
-                                {{ profile_form.errors }}
+                                <strong>Provjerite označena polja.</strong>
+                                {{ user_form.non_field_errors }}
+                                {{ profile_form.non_field_errors }}
                             </div>
                         {% endif %}
 
                         <h5 class="mb-3">Korisnički podaci</h5>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Korisničko ime:</label>
+                            <label class="form-label fw-semibold" for="{{ user_form.username.id_for_label }}">Korisničko ime:</label>
                             {{ user_form.username }}
                             {{ user_form.username.errors }}
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label fw-semibold">Email:</label>
+                            <label class="form-label fw-semibold" for="{{ user_form.email.id_for_label }}">Email:</label>
                             {{ user_form.email }}
                             {{ user_form.email.errors }}
                         </div>
@@ -47,13 +47,13 @@
                         <h5 class="mb-3 mt-4">Podaci bloga</h5>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Naziv bloga:</label>
+                            <label class="form-label fw-semibold" for="{{ profile_form.blog_name.id_for_label }}">Naziv bloga:</label>
                             {{ profile_form.blog_name }}
                             {{ profile_form.blog_name.errors }}
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label fw-semibold">Kratka poruka bloga:</label>
+                            <label class="form-label fw-semibold" for="{{ profile_form.blog_tagline.id_for_label }}">Kratka poruka bloga:</label>
                             {{ profile_form.blog_tagline }}
                             <div class="form-text">Ovo se prikazuje ispod naslova bloga.</div>
                             {{ profile_form.blog_tagline.errors }}

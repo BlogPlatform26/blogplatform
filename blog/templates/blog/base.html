@@ -65,7 +65,28 @@
         border-radius: 50%;
         object-fit: cover;
     }
-    .nav-user-text{ line-height: 1; }
+    .nav-user-text{
+        line-height: 1;
+        min-width: 0;
+        max-width: 40vw;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .navbar .nav-right,
+    .navbar .nav-right > .dropdown:has(> .nav-user),
+    .navbar .nav-user {
+        min-width: 0;
+        max-width: 100%;
+    }
+    @media (max-width: 991.98px) {
+        .navbar .nav-user,
+        .navbar .nav-user + .dropdown-menu .dropdown-item {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+    }
     .notif-badge{ font-size: 11px; padding: 3px 6px; }
     .notif-actions-bar{
         position: sticky;

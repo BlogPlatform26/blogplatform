@@ -1,0 +1,13 @@
+# Editor and profile readback
+
+2026-12-13. Paired IAB viewports 320, 390, 768 and 1440 by 900 against 4d1fcf6. Synthetic Simple Pattern account, 90-character name. Local measurements and logs in z/work/u09-u10-editor-*.
+
+U09. Explicit 54/32/24 and date 111 read back as 32/24/13 and 111 before. All four now survive reload and saving a gradient over a pattern. Legacy defaults retained. Automated invalid 97 preserves stored settings. Select and save heights now 48 through tablet, desktop unchanged at 36 and 29.63. Dark text on white and white on blue, 13px.
+
+U10. Duplicate name shows one inline error. Correcting it persisted the blog title and tagline. Menu intentionally overlays the form through tablet. Profile desktop overflow 128 and password form/done tablet 610/595 and desktop 143/128 all became zero. No document or local excess or other control overlaps. Long names intentionally ellipsize including desktop. Password controls intentionally 48 high including desktop, one working eye per field verified by count and first empty toggle both ways. Black 16px on white. Done layout by direct GET only. No password submitted.
+
+The 768 password and 320 navigation crops were inspected in the browser. The open dropdown overlaps one form control by design and Escape dismissed it. On the dashboard the trigger measured 45 high, with menu entries 48 high through tablet and 32 on desktop. The profile field widths remained 248/318/696/840 with the menu open. At desktop the normal profile field and submit retained height 37.33. Password field widths are now 176.33/246.33/199.71/311.66 after removing the nested wrapper. Sampled desktop foreground, backing and font matched on both password routes and editor panels. Profile error markup and element counts changed, so no whole-profile style equality claim.
+
+Local evidence includes u09-u10-editor-paired.json and u09-u10-editor-samples.json (transcribed browser samples), fixture metadata, node and final-{suite,check,migrations}.txt. No screenshot files retained. No credential change, real email or media operation.
+
+300 Django (92.735 seconds) and 12 Node passed, check and migration dry run clean. Logged out, viewport reset, temporary account removed. Remaining variants and full matrix stay open.
