@@ -12,7 +12,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, Sum, Value, When
@@ -1944,6 +1944,13 @@ def design_live_editor_titles(request):
         'current_simple_background_url': profile.simple_background_image.url if profile.simple_background_image else '',
     }
     return render(request, 'blog/design_live_editor.html', context)
+
+@login_required
+@require_GET
+def request_delete_account(request):
+    # No request handler exists for scheduling deletion. Never accept a POST here.
+    return render(request, "blog/account_delete_confirm.html")
+
 
 @login_required
 def deactivate_account(request):

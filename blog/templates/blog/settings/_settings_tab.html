@@ -300,6 +300,7 @@
 
         {% elif settings_tab == 'sigurnost' %}
             <div class="card p-4 mb-4 shadow-sm">
+                {% include 'blog/settings/_account_action_styles.html' %}
                 <h5 class="mb-1">Sigurnost i privatnost</h5>
                 <div class="text-muted small">Ovdje upravljaš blokiranim i ograničenim korisnicima.
 
@@ -307,11 +308,10 @@
     <div class="card-body">
         <h5 class="card-title mb-2">Izvoz mojih postova</h5>
         <p class="text-muted mb-3">
-            Preuzmi ZIP datoteku sa svojim postovima. U izvoz ulaze tvoji postovi,
-            HTML prikaz postova, JSON/CSV pregled i slike koje pripadaju postovima.
+            ZIP sadrži kazalo, tvoje postove u HTML formatu, dostupne lokalne slike i upute za pregled.
             Komentari drugih korisnika, lajkovi, notifikacije i sigurnosni zapisi nisu uključeni.
         </p>
-        <a href="{% url 'export_my_posts' %}" class="btn btn-outline-primary">
+        <a href="{% url 'export_my_posts' %}" class="account-action btn btn-outline-primary">
             Preuzmi moje postove
         </a>
     </div>
@@ -741,7 +741,7 @@
     <div class="mb-3">
         <h5 class="mb-1 text-danger">Deaktivacija/brisanje računa</h5>
         <div class="text-muted small">
-            Ovdje možeš privremeno deaktivirati račun ili zatražiti brisanje računa.
+            Prije deaktivacije možeš preuzeti svoje postove.
         </div>
     </div>
 
@@ -750,11 +750,11 @@
             <div>
                 <h6 class="mb-1">Deaktivacija računa</h6>
                 <div class="text-muted small">
-                    Račun se privremeno gasi. Možeš ga kasnije ponovno aktivirati preko emaila kada se pokušaš prijaviti.
+                    Račun se privremeno gasi. Za ponovnu aktivaciju obrati se podršci.
                 </div>
             </div>
 
-            <a href="{% url 'deactivate_account' %}" class="btn btn-outline-danger">
+            <a href="{% url 'deactivate_account' %}" class="account-action btn btn-outline-danger">
                 Deaktiviraj račun
             </a>
         </div>
@@ -765,12 +765,12 @@
             <div>
                 <h6 class="mb-1">Brisanje računa</h6>
                 <div class="text-muted small">
-                    Račun se odmah deaktivira i označi za brisanje. Ako se predomisliš, možeš otkazati brisanje preko emaila pri ponovnoj prijavi.
+                    Zahtjev za brisanje trenutačno nije dostupan putem postavki.
                 </div>
             </div>
 
-            <a href="{% url 'request_delete_account' %}" class="btn btn-danger">
-                Zatraži brisanje
+            <a href="{% url 'request_delete_account' %}" class="account-action btn btn-outline-secondary">
+                Informacije o brisanju
             </a>
         </div>
     </div>

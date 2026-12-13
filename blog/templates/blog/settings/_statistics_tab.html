@@ -1,6 +1,25 @@
 {% if request.GET.tab == "statistika" %}
 <div class="statistics-tab-wrap">
     <style>
+        /* Reserve the outer half-gutter in the dashboard's pe-0 column. */
+        .statistics-tab-wrap {
+            padding-right: .75rem;
+            overflow-wrap: anywhere;
+        }
+        .statistics-tab-wrap .badge {
+            max-width: 100%;
+            white-space: normal;
+        }
+        .statistics-table-wrap:focus-visible {
+            outline: 3px solid #174b84;
+            outline-offset: 3px;
+        }
+        .statistics-table-wrap th, .statistics-table-wrap td:not(:first-child) {
+            overflow-wrap: normal;
+        }
+        .statistics-table-wrap td:first-child:not([colspan]) {
+            min-width: 7rem;
+        }
         .statistics-card {
             border: 1px solid #e9ecef;
             border-radius: 18px;
@@ -17,7 +36,7 @@
         }
         .statistics-kpi-label {
             font-size: 0.85rem;
-            color: #6c757d;
+            color: #49596b;
             margin-bottom: 0.35rem;
         }
         .statistics-kpi-value {
@@ -29,7 +48,7 @@
         }
         .statistics-kpi-help {
             font-size: 0.83rem;
-            color: #6c757d;
+            color: #49596b;
         }
         .statistics-chart-box {
             position: relative;
@@ -56,7 +75,7 @@
             position: absolute;
             transform: translateX(-50%);
             font-size: 0.74rem;
-            color: #6c757d;
+            color: #49596b;
             white-space: nowrap;
         }
         .statistics-mini-list {
@@ -85,7 +104,7 @@
         }
         .statistics-note {
             font-size: 0.84rem;
-            color: #6c757d;
+            color: #49596b;
         }
         .statistics-live-section {
             margin-top: 2rem;
@@ -111,7 +130,7 @@
         }
         .statistics-live-header-text {
             font-size: 0.88rem;
-            color: #64748b;
+            color: #49596b;
         }
     </style>
 
@@ -281,7 +300,7 @@
                     <h5 class="mb-0">Najuspješnije kategorije</h5>
                     <span class="badge bg-light text-dark border">Top 5</span>
                 </div>
-                <div class="statistics-table-wrap">
+                <div class="statistics-table-wrap" role="region" aria-label="Najuspješnije kategorije" tabindex="0">
                     <table class="table align-middle">
                         <thead>
                             <tr>
@@ -318,7 +337,7 @@
                     <h5 class="mb-0">Najgledaniji postovi</h5>
                     <span class="badge bg-light text-dark border">Top 5</span>
                 </div>
-                <div class="statistics-table-wrap">
+                <div class="statistics-table-wrap" role="region" aria-label="Najgledaniji postovi" tabindex="0">
                     <table class="table align-middle">
                         <thead>
                             <tr>

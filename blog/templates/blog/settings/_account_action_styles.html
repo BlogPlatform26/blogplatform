@@ -1,0 +1,24 @@
+<style>
+    .account-action.btn, .account-confirm .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        max-width: 100%;
+    }
+    .account-action.btn-outline-primary {
+        --bs-btn-color: #084da6;
+        --bs-btn-hover-bg: #084da6;
+        --bs-btn-active-bg: #084da6;
+    }
+    .account-confirm .form-control {
+        min-height: 48px;
+    }
+    .account-confirm .password-toggle-btn {
+        min-width: 48px;
+    }
+    .account-action:focus-visible, .account-confirm :is(input, .btn):focus-visible {
+        outline: 3px solid #174b84;
+        outline-offset: 3px;
+    }
+</style>
