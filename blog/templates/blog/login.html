@@ -5,6 +5,7 @@
 
 {% block title %}Prijava{% endblock %}
 
+{% block page_messages %}{% endblock %}
 {% block content %}
 
 <style>
@@ -21,7 +22,6 @@
     .login-card .form-control:focus {
         border-color: #86b7fe;
         box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-        outline: none;
     }
 
     .login-card .form-label {
@@ -44,7 +44,7 @@
 
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
+                        <div role="alert" class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
                             {{ message }}
                         </div>
                     {% endfor %}

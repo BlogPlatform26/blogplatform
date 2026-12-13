@@ -30,6 +30,16 @@ class PublicPasswordResetTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'blog/password_reset_form.html')
         self.assertTrue(response.context['form'].errors.get('email'))
+        self.assertContains(response, 'aria-describedby="id_email_error"', count=1)
+        self.assertContains(response, 'id="id_email_error"', count=1)
+
+    def test_login_failure_has_a_single_in_card_alert(self):
+        response = self.client.post(reverse('login'), {
+            'username': 'qa_missing_login_notice', 'password': 'invalid',
+        })
+        self.assertTemplateUsed(response, 'blog/login.html')
+        self.assertContains(response, 'Podaci za prijavu nisu ispravni.', count=1)
+        self.assertContains(response, 'role="alert" class="alert alert-danger"', count=1)
 
     def test_valid_token_shows_two_password_fields_without_manual_toggles(self):
         from django.contrib.auth import get_user_model

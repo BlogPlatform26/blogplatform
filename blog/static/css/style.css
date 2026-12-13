@@ -2840,6 +2840,7 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     margin-top: 6px;
 }
 
+.password-reset-card .errorlist,
 .password-reset-confirm-card .errorlist,
 .registration-card .errorlist {
     margin: .25rem 0 0;
@@ -2853,6 +2854,7 @@ body.bp-banner-modal-open { overflow: hidden !important; }
 .reactivation-card .btn,
 .activation-card-wrapper .btn,
 .activation-card-wrapper a,
+.login-card .login-links a,
 .registration-card p a {
     display: inline-flex;
     align-items: center;
@@ -2860,6 +2862,7 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     min-height: 48px;
 }
 
+:is(.login-card, .password-reset-card) :is(input, button, a):focus-visible,
 :is(.activation-card-wrapper, .reactivation-card, .registration-card) :is(input, button, a):focus-visible {
     outline: 3px solid #144782;
     outline-offset: 2px;
