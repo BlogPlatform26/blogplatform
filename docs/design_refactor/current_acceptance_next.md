@@ -138,3 +138,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-13 [U09 editor and U10 profile readback](editor_profile_readback.md). Four widths, synthetic save and retry, password layout only. Continue with U02 and U03 account entry and recovery, retaining the open design and interaction checks.
 
 2026-12-14 [U02 registration and U03 account recovery](registration_activation_recovery.md). Registration retry, activation resend, activation to onboarding, invalid link layouts, reset expiry, mismatch, success, reuse rejection and login covered on a synthetic account. Continue with pending email confirmation and reactivation. Other journey and design checks remain open.
+
+2026-12-14 [U03 and U10 pending email and reactivation](account_mail_confirmation.md). Public and dashboard resend actions fit at 320/390/768/1440. Server tests cover change confirmation, expiry, resend, reactivation and failure. Continue with remaining authentication and discovery checks, keeping native interactions separate from template measurements. The full 37-design and U01-U12 scope remains open.

@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="shortcut icon" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=activation-wrap-3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=pending-email-4">
     <title>{% block title %}BlogPlatform{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}BlogPlatform je platforma za dijeljenje znanja, ideja i iskustava kroz blogove, komentare i zajednicu autora.{% endblock %}">
     <meta property="og:title" content="{% block og_title %}BlogPlatform{% endblock %}">
@@ -1214,51 +1214,6 @@
 </div>
 {% endif %}
 
-{% if request.user.is_authenticated and request.user.profile.pending_email %}
-<div style="
-    position: fixed;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    max-width: 900px;
-    z-index: 9999;
-
-    background: rgba(255, 120, 120, 0.45);
-    backdrop-filter: blur(5px);
-
-    color: #d9480f;
-    border: 1px solid rgb(154, 35, 35);
-    border-radius: 10px;
-    padding: 12px 16px;
-
-    font-size: 14px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.135);
-
-    pointer-events: none;
-">
-    <i class="bi bi-exclamation-triangle-fill"></i>
-
-    <span>
-        Email adresa ({{ request.user.profile.pending_email }}) nije potvrđena.
-        Provjerite inbox ili
-    </span>
-
-    <form method="POST" action="{% url 'resend_confirmation_email' %}" style="display:inline; margin:0; pointer-events:auto;">
-        {% csrf_token %}
-        <button type="submit"
-                style="background:none; border:0; padding:0; color:#d9480f; font-weight:600; text-decoration:underline; cursor:pointer;">
-            ponovno pošaljite mail.
-        </button>
-    </form>
-</div>
-{% endif %}
-
 <nav id="globalNavbar" class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid position-relative">
 
@@ -1369,6 +1324,8 @@
 
     </div>
 </nav>
+
+{% include "blog/partials/_pending_email.html" %}
 
 <div class="container-fluid mt-3">
     {% if messages and request.resolver_match.url_name != 'activation_sent' and request.resolver_match.url_name != 'register' %}

@@ -1,6 +1,7 @@
 from blog.models import AccountStatus
 import hashlib
 import json
+import logging
 import time
 import urllib.error
 import urllib.parse
@@ -11,10 +12,11 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.tokens import PasswordResetTokenGenerator, default_token_generator
 from django.contrib.sites.shortcuts import get_current_site
 from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives, send_mail
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes, force_str
@@ -776,6 +778,16 @@ def author_onboarding(request):
     })
 
 
+class _EmailChangeTokenGenerator(PasswordResetTokenGenerator):
+    key_salt = "blog.email_change"
+
+    def _make_hash_value(self, user, timestamp):
+        return f"{super()._make_hash_value(user, timestamp)}:{user.profile.pending_email}"
+
+
+_email_change_tokens = _EmailChangeTokenGenerator()
+
+
 @login_required
 def edit_profile(request):
     if request.method == 'POST':
@@ -786,8 +798,9 @@ def edit_profile(request):
             old_email = User.objects.get(pk=request.user.pk).email
             new_email = user_form.cleaned_data['email']
 
-            request.user.username = user_form.cleaned_data['username']
-            request.user.save()
+            # ModelForm validation assigned the proposed email to the instance.
+            request.user.email = old_email
+            request.user.save(update_fields=["username"])
 
             profile = profile_form.save(commit=False)
             if old_email != new_email:
@@ -799,7 +812,7 @@ def edit_profile(request):
                     'user': request.user,
                     'domain': current_site.domain,
                     'uid': urlsafe_base64_encode(force_bytes(request.user.pk)),
-                    'token': default_token_generator.make_token(request.user),
+                    'token': _email_change_tokens.make_token(request.user),
                 })
                 EmailMultiAlternatives(
                     'Potvrdite promjenu email adrese',
@@ -852,13 +865,19 @@ def confirm_email_change(request, uidb64, token):
     except Exception:
         user = None
 
-    if user is not None and default_token_generator.check_token(user, token):
+    if user is not None and user.profile.pending_email:
         profile = user.profile
-        if profile.pending_email:
+        # Older requests already stored the proposed address on the user.
+        legacy = user.email == profile.pending_email and default_token_generator.check_token(user, token)
+        if legacy or _email_change_tokens.check_token(user, token):
+            if User.objects.filter(email__iexact=profile.pending_email).exclude(pk=user.pk).exists():
+                messages.error(request, 'Korisnik s ovom email adresom već postoji.')
+                return redirect('edit_profile')
             user.email = profile.pending_email
             profile.pending_email = None
-            user.save()
-            profile.save()
+            with transaction.atomic():
+                user.save(update_fields=["email"])
+                profile.save(update_fields=["pending_email"])
             log_security_event(
                 request,
                 event_type='email_change_confirmed',
@@ -868,7 +887,7 @@ def confirm_email_change(request, uidb64, token):
                 metadata={'email': user.email},
             )
             messages.success(request, 'Email adresa je uspješno potvrđena.')
-        return redirect('profile')
+            return redirect('profile')
 
     messages.error(request, 'Link nije valjan ili je istekao.')
     return redirect('profile')
@@ -899,7 +918,7 @@ def resend_confirmation_email(request):
         return redirect('home')
 
     current_site = get_current_site(request)
-    confirmation_link = f"http://{current_site.domain}/confirm-email/{urlsafe_base64_encode(force_bytes(user.pk))}/{default_token_generator.make_token(user)}/"
+    confirmation_link = f"http://{current_site.domain}/confirm-email/{urlsafe_base64_encode(force_bytes(user.pk))}/{_email_change_tokens.make_token(user)}/"
     send_mail(
         subject='Potvrda email adrese',
         message=f'Kliknite na link za potvrdu: {confirmation_link}',
@@ -968,6 +987,20 @@ def _send_account_reactivation_email(request, user):
     email.attach_alternative(html_body, "text/html")
 
     return email.send(fail_silently=False)
+
+
+def _reactivation_notice(request, user, state):
+    try:
+        sent = _send_account_reactivation_email(request, user)
+    except Exception:
+        logging.getLogger(__name__).exception("Account reactivation mail failed")
+        sent = False
+
+    return render(request, "blog/account_reactivation_sent.html", {
+        "email_sent": bool(sent),
+        "email": user.email,
+        "account_status": state.status,
+    })
 
 
 def reactivate_account(request, uidb64, token):
@@ -1043,26 +1076,6 @@ def custom_login(request):
             }:
                 _clear_failed_login_attempts(request, login_identifier)
 
-                try:
-                    _send_account_reactivation_email(request, user)
-
-                    if state.status == AccountStatus.STATUS_DELETE_REQUESTED:
-                        messages.warning(
-                            request,
-                            "Tvoj račun je u postupku brisanja. Poslali smo ti email kojim možeš otkazati brisanje i ponovno aktivirati račun."
-                        )
-                    else:
-                        messages.warning(
-                            request,
-                            "Tvoj račun je deaktiviran. Poslali smo ti email za ponovno aktiviranje računa."
-                        )
-
-                except Exception as exc:
-                    messages.error(
-                        request,
-                        f"Nismo mogli poslati email za ponovno aktiviranje računa: {exc}"
-                    )
-
                 log_security_event(
                     request,
                     event_type="login_failed",
@@ -1075,14 +1088,7 @@ def custom_login(request):
                     },
                 )
 
-                return render(
-                    request,
-                    "blog/account_reactivation_sent.html",
-                    {
-                        "email": user.email,
-                        "account_status": state.status,
-                    },
-                )
+                return _reactivation_notice(request, user, state)
 
             _clear_failed_login_attempts(request, login_identifier)
             login(request, user)
@@ -1108,34 +1114,7 @@ def custom_login(request):
                 }:
                     _clear_failed_login_attempts(request, login_identifier)
 
-                    try:
-                        _send_account_reactivation_email(request, user_obj)
-
-                        if state.status == AccountStatus.STATUS_DELETE_REQUESTED:
-                            messages.warning(
-                                request,
-                                "Tvoj račun je u postupku brisanja. Poslali smo ti email kojim možeš otkazati brisanje i ponovno aktivirati račun."
-                            )
-                        else:
-                            messages.warning(
-                                request,
-                                "Tvoj račun je deaktiviran. Poslali smo ti email za ponovno aktiviranje računa."
-                            )
-
-                    except Exception as exc:
-                        messages.error(
-                            request,
-                            f"Nismo mogli poslati email za ponovno aktiviranje računa: {exc}"
-                        )
-
-                    return render(
-                        request,
-                        "blog/account_reactivation_sent.html",
-                        {
-                            "email": user_obj.email,
-                            "account_status": state.status,
-                        },
-                    )
+                    return _reactivation_notice(request, user_obj, state)
 
             except Exception:
                 pass

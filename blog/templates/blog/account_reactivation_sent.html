@@ -1,32 +1,25 @@
 {% extends "blog/base.html" %}
 
-{% block title %}Provjeri email{% endblock %}
+{% block title %}{% if email_sent %}Provjeri email{% else %}Slanje nije uspjelo{% endif %}{% endblock %}
 
 {% block left_sidebar %}{% endblock %}
 {% block right_sidebar %}{% endblock %}
 
 {% block content %}
-<div class="container py-4" style="max-width: 720px;">
+<div class="container py-4 reactivation-card" style="max-width: 720px;">
     <div class="card shadow-sm">
         <div class="card-body">
-            <h3 class="mb-3">Provjeri email</h3>
-
-            {% if account_status == "delete_requested" %}
-                <p>
-                    Tvoj račun je u postupku brisanja.
-                    Poslali smo ti email s linkom kojim možeš otkazati brisanje i ponovno aktivirati račun.
-                </p>
+            {% if email_sent %}
+                <h3 class="mb-3">Provjeri email</h3>
+                {% if account_status == "delete_requested" %}
+                    <p>Tvoj račun je u postupku brisanja. Poveznicom iz poruke možeš otkazati brisanje i ponovno aktivirati račun.</p>
+                {% else %}
+                    <p>Tvoj račun je deaktiviran. Poveznicom iz poruke možeš ga ponovno aktivirati.</p>
+                {% endif %}
+                <p class="text-muted text-break">Email je poslan na <strong>{{ email }}</strong></p>
             {% else %}
-                <p>
-                    Tvoj račun je deaktiviran.
-                    Poslali smo ti email s linkom za ponovno aktiviranje računa.
-                </p>
-            {% endif %}
-
-            {% if email %}
-                <p class="text-muted">
-                    Email je poslan na: <strong>{{ email }}</strong>
-                </p>
+                <h3 class="mb-3">Slanje nije uspjelo</h3>
+                <p role="alert">Nismo mogli poslati poveznicu za ponovno aktiviranje računa. Pokušaj se ponovno prijaviti malo kasnije.</p>
             {% endif %}
 
             <a href="{% url 'login' %}" class="btn btn-primary">

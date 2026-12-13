@@ -2781,6 +2781,51 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     }
 }
 
+.bp-pending-email {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem 1rem;
+    max-width: 900px;
+    margin: .75rem auto;
+    padding: .5rem 1rem;
+    background: #fff3cd;
+    color: #664d03;
+    border: 1px solid #e6c576;
+    border-radius: .5rem;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.bp-pending-email form {
+    flex: none;
+    max-width: 100%;
+    margin: 0;
+}
+
+.bp-pending-email button {
+    min-height: 48px;
+    padding: .5rem;
+    border: 0;
+    background: transparent;
+    color: #144782;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.bp-pending-email button:focus-visible {
+    outline: 3px solid #144782;
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .bp-pending-email {
+        flex-direction: column;
+        margin-inline: .75rem;
+        text-align: center;
+    }
+}
+
 /* Account activation and registration */
 .row > .activation-card-wrapper,
 .container.activation-card-wrapper {
@@ -2805,6 +2850,7 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     overflow-wrap: anywhere;
 }
 
+.reactivation-card .btn,
 .activation-card-wrapper .btn,
 .activation-card-wrapper a,
 .registration-card p a {
@@ -2814,7 +2860,7 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     min-height: 48px;
 }
 
-:is(.activation-card-wrapper, .registration-card) :is(input, button, a):focus-visible {
+:is(.activation-card-wrapper, .reactivation-card, .registration-card) :is(input, button, a):focus-visible {
     outline: 3px solid #144782;
     outline-offset: 2px;
     z-index: 4;
