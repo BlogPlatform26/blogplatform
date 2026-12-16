@@ -285,3 +285,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-16 [U05 night-theme comment fields](night_comment_fields.md). Seven reader fields and the Neon and Polar like states checked on four widths. Verify native focus scrolling on Svemirski at 768. Other themes, desktop targets and remaining 37-design and U01-U12 checks stay open.
 
 2026-12-16 [U05 reader Tab follow-up](night_comment_fields.md#reader-tab-follow-up). Confirmed and fixed partial field visibility on Svemirski at 768. Seven designs paired at four widths. Svemirski Tab and Shift+Tab between field and submit passed. Device keyboards, other themes, desktop targets and remaining 37-design and U01-U12 checks stay open.
+
+2026-12-16 [U05 inline editing](inline_comment_card_width.md). Nine designs paired across four widths. Five gained 54 px of editing width at 320 and 390. Three gained opaque fields including desktop. Other themes, custom settings, desktop targets and remaining 37-design and U01-U12 checks stay open.

@@ -960,6 +960,13 @@ html body .comment-item .comment-body {
     padding-right: 62px !important;
 }
 
+{% if blog.profile.template == 'svemirski_horizont' or blog.profile.template == 'polarna_svjetlost' or blog.profile.template == 'neonski_grad' %}
+.blog-post-entry .comment-edit-form textarea.form-control {
+    background: #171323 !important;
+    border-color: currentColor !important;
+}
+{% endif %}
+
 /* The cancel label needs a predictable backing even on tinted comment cards. */
 .comment-edit-form .btn-outline-secondary:not(:hover, :active) {
     color: #374151;
@@ -992,6 +999,15 @@ html body .comment-item .comment-body {
 }
 
 @media (max-width: 576px) {
+    /* Let a narrow card move below its avatar before the controls run out of room. */
+    html body .comment-item.bp-modern-comment-item {
+        flex-wrap: wrap;
+    }
+
+    html body .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body {
+        min-width: min(196px, 100%) !important;
+    }
+
     /* Tint from the design's foreground instead of forcing a light card on dark themes. */
     html body .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body {
         background: color-mix(in srgb, currentColor 8%, transparent) !important;
