@@ -11,3 +11,9 @@ The 768 password and 320 navigation crops were inspected in the browser. The ope
 Local evidence includes u09-u10-editor-paired.json and u09-u10-editor-samples.json (transcribed browser samples), fixture metadata, node and final-{suite,check,migrations}.txt. No screenshot files retained. No credential change, real email or media operation.
 
 300 Django (92.735 seconds) and 12 Node passed, check and migration dry run clean. Logged out, viewport reset, temporary account removed. Remaining variants and full matrix stay open.
+
+## Password change submission
+
+2026-12-16 on cee8045. Django client with CSRF checks enabled and locmem mail. A disposable account existed only in an in-memory copy of the read-only QA snapshot. Guest requests for the form and completion page both redirected. An incorrect current password and mismatched confirmation each returned 200 with one rendered message for the corresponding field. The original password remained valid after both failures. The POST responses did not echo the generated values.
+
+A corrected submission redirected to /password_change/done/ and displayed the success heading. The new password verified and the old one no longer did. The same account could reopen the form without signing in again. After logout the form redirected. Local evidence is z/work/u10-password-change.json. This covers server behavior only. Earlier viewport checks remain separate and the invalid states still need browser verification.
