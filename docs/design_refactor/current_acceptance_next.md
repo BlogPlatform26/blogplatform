@@ -148,3 +148,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-16 [U01 filter navigation](discovery_filter_navigation.md). Combined category and tag layout verified on four widths. Django requests cover guest, reader and empty owner destinations. Native keyboard and hover, premium contrast and the remaining 37-design and U01-U12 checks stay open.
 
 2026-12-16 [U05 photo comment fields and restricted likes](photo_comment_fields_and_likes.md). Dimni and Kraljevska reader and owner states paired at four widths. Shared focus checked on both and Default. Continue with other dark-theme restricted labels and comment forms, native focus and desktop targets within the full 37-design and U01-U12 matrix.
+
+2026-12-16 [U05 night-theme comment fields](night_comment_fields.md). Seven reader fields and the Neon and Polar like states checked on four widths. Verify native focus scrolling on Svemirski at 768. Other themes, desktop targets and remaining 37-design and U01-U12 checks stay open.

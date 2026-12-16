@@ -128,6 +128,18 @@
     margin-top: 18px !important;
 }
 
+{% if blog.profile.template == 'asfaltni_plamen' or blog.profile.template == 'mjesecev_ples' or blog.profile.template == 'sjene_ulice' or blog.profile.template == 'carobna_ljubicasta' or blog.profile.template == 'neonski_grad' or blog.profile.template == 'polarna_svjetlost' or blog.profile.template == 'svemirski_horizont' %}
+/* Preserve light theme ink on an opaque surface while writing. */
+.blog-post-entry .comment-row.bp-modern-comment-form-row textarea.form-control {
+    background: #171323 !important;
+    border-color: currentColor !important;
+}
+.blog-post-entry .comment-row.bp-modern-comment-form-row textarea.form-control::placeholder {
+    color: inherit !important;
+    opacity: .8;
+}
+{% endif %}
+
 .comment-row.bp-modern-comment-form-row textarea,
 .comment-row.bp-modern-comment-form-row .form-control {
     flex: 1 1 auto !important;
