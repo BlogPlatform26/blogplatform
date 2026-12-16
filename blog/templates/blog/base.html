@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="shortcut icon" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=account-entry-5">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=discovery-cards-6">
     <title>{% block title %}BlogPlatform{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}BlogPlatform je platforma za dijeljenje znanja, ideja i iskustava kroz blogove, komentare i zajednicu autora.{% endblock %}">
     <meta property="og:title" content="{% block og_title %}BlogPlatform{% endblock %}">
@@ -1445,6 +1445,16 @@ html body .comment-body .comment-text .bp-comment-word {
 {% endif %}
 {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'search' %}
 <style>
+.discovery-layout-row .date-box :is(.date-day, .date-month) {
+    background-image: linear-gradient(90deg, #6d28b0, #755600);
+}
+:is(.home-pagination, .featured-nav-row, .search-pagination) .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 48px;
+}
 .discovery-layout-row .filter-link:not(.active):not(:hover) {
     color: #595959;
     -webkit-text-fill-color: #595959;

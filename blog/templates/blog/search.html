@@ -7,7 +7,7 @@
 .search-query, .search-user-result { overflow-wrap: anywhere; }
 @media (max-width: 767.98px) {
     .search-scope { display: flex; flex-wrap: wrap; gap: 8px; }
-    .search-scope .filter-link, .search-pagination .btn {
+    .search-scope .filter-link {
         display: inline-flex; align-items: center; justify-content: center;
         min-width: 44px; min-height: 44px;
     }
@@ -106,7 +106,7 @@
             {% endif %}
             <span class="align-self-center small">Stranica {{ posts.number }} / {{ posts.paginator.num_pages }}</span>
             {% if posts.has_next %}
-            <a class="btn btn-sm btn-outline-secondary" rel="next" href="?q={{ q|urlencode }}&scope={{ scope|urlencode }}&page={{ posts.next_page_number }}">Sljedeca</a>
+            <a class="btn btn-sm btn-outline-secondary" rel="next" href="?q={{ q|urlencode }}&scope={{ scope|urlencode }}&page={{ posts.next_page_number }}">Sljedeća</a>
             {% endif %}
         </nav>
         {% endif %}

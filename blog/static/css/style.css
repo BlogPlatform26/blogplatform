@@ -2115,15 +2115,6 @@ body {
     z-index: 2;
 }
 
-/* postojeći 48h/time badge ostaje gore desno kao prije */
-.post-card.premium-post .featured-time-badge{
-    position: absolute !important;
-    top: 10px !important;
-    right: 12px !important;
-    left: auto !important;
-    z-index: 5 !important;
-}
-
 @keyframes premiumPostBorderColorFlow{
     0%{ --premium-border-angle: 0deg; }
     100%{ --premium-border-angle: 360deg; }
