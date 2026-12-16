@@ -189,3 +189,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-14 [U02 login and reset request](registration_activation_recovery.md#login-and-reset-request-follow-up). Single alert, linked email errors, contrast and reachability checked on four widths. Continue U01 discovery and pending native interactions within the full design and journey matrix.
 
 2026-12-16 [U05 seven dark comment fields and two like states](night_comment_fields.md). Native interaction and other design checks remain open.
+
+2026-12-16 [U05 reader Tab follow-up](night_comment_fields.md#reader-tab-follow-up). Confirmed and fixed partial field visibility on Svemirski at 768. Seven designs paired at four widths. Svemirski Tab and Shift+Tab between field and submit passed. Device keyboards, other themes, desktop targets and remaining 37-design and U01-U12 checks stay open.
