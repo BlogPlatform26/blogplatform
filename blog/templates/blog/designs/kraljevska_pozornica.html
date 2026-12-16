@@ -571,6 +571,25 @@ html body .blog-post-entry .comment-item.bp-modern-comment-item .comment-author 
     background: rgba(255, 255, 255, 0.03);
 }
 
+/* Keep the new comment legible over the post, including while typing. */
+.blog-post-entry .comment-row.bp-modern-comment-form-row textarea.form-control {
+    background: #fff0e2 !important;
+    border-color: #bc7c62 !important;
+    color: #212529 !important;
+    -webkit-text-fill-color: currentColor;
+}
+
+.blog-post-entry .comment-row.bp-modern-comment-form-row textarea.form-control::placeholder {
+    color: #644148 !important;
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+}
+
+/* Restricted readers see a status instead of the like button. */
+.blog-post-entry .post-actions > span.text-muted {
+    color: #fff0e2 !important;
+}
+
 /* Phase 91b: local, photo-independent guest and like controls. */
 .post-actions button.btn-link {
     padding: 4px 8px;

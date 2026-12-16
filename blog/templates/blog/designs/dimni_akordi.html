@@ -355,6 +355,20 @@ input.form-control::placeholder {
     color: rgba(245, 228, 214, 0.56) !important;
 }
 
+/* Keep the new comment legible over the post, including while typing. */
+.blog-post-entry .comment-row.bp-modern-comment-form-row textarea.form-control {
+    background: #281711 !important;
+    border-color: #d0976c !important;
+    color: #f5e4d6 !important;
+    -webkit-text-fill-color: currentColor;
+}
+
+.blog-post-entry .comment-row.bp-modern-comment-form-row textarea.form-control::placeholder {
+    color: #e4c4aa !important;
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+}
+
 /* Phase 92c: stable amber-on-smoke contrast over every photo crop. */
 html body .blog-post-entry .post-actions form > button.btn.btn-link {
     color: #ffe0be !important;
