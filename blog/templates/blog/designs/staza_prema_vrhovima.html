@@ -387,7 +387,8 @@ nav.navbar .dropdown-menu {
 .comment-row textarea,
 .comment-row .form-control {
     flex: 1;
-    background: rgba(255,255,255,0.05) !important;
+    --bp-comment-field-bg: #2a2119;
+    background: var(--bp-comment-field-bg) !important;
     color: #f2e3ce !important;
     border: 1px solid rgba(255,225,185,0.16) !important;
     border-radius: 10px;
@@ -522,7 +523,10 @@ html body .spv-theme .comment-item.bp-modern-comment-item .comment-body.bp-moder
     border: 1px solid #8c704e !important;
 }
 
-html body .spv-theme .comment-body,
+html body .spv-theme .comment-body {
+    color: #f5e7d3 !important;
+}
+
 html body .spv-theme .comment-body .comment-text,
 html body .spv-theme .comment-body .comment-time {
     color: #f5e7d3 !important;

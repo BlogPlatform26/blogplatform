@@ -1,0 +1,22 @@
+.{{ post_class }} .post-author-line,
+.{{ post_class }} .post-actions,
+.{{ post_class }} [id^="comments-"] > h6 {
+    background: {{ surface }};
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px {{ surface }};
+}
+
+html body .{{ post_class }} .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body {
+    background: {{ surface }} !important;
+}
+
+.{{ post_class }} .post-author-link a:not(.premium-user-link),
+.{{ post_class }} .post-actions :is(button, a, .text-muted) {
+    color: {{ accent }} !important;
+}
+
+.{{ post_class }} .post-author-link a:not(.premium-user-link):is(:hover, :focus-visible),
+.{{ post_class }} .post-actions :is(button, a):is(:hover, :focus-visible) {
+    color: #fff !important;
+    text-decoration: underline !important;
+}

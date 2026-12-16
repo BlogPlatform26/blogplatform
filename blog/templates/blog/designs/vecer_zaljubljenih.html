@@ -433,7 +433,8 @@ nav.navbar .dropdown-menu {
 .comment-row textarea,
 .comment-row .form-control {
     flex: 1;
-    background: rgba(255,255,255,0.06) !important;
+    --bp-comment-field-bg: #240a08;
+    background: var(--bp-comment-field-bg) !important;
     color: #f6ddd2 !important;
     border: 1px solid rgba(255, 225, 205, 0.14) !important;
     border-radius: 10px;
@@ -451,6 +452,8 @@ nav.navbar .dropdown-menu {
 .comment-row .form-control::placeholder {
     color: #e0af99 !important;
 }
+
+{% include "blog/components/special_designs/evening_comment_styles.html" with post_class="vz-post" surface="#240a08" accent="#ffbf96" only %}
 
 .comment-item {
     align-items: flex-start;

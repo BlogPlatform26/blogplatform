@@ -289,3 +289,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-16 [U05 inline editing](inline_comment_card_width.md). Nine designs paired across four widths. Five gained 54 px of editing width at 320 and 390. Three gained opaque fields including desktop. Other themes, custom settings, desktop targets and remaining 37-design and U01-U12 checks stay open.
 
 2026-12-17 [U10 password change](editor_profile_readback.md#password-change-in-the-browser). Linked error messages and confirmation help. Both invalid states matched at four widths and a corrected submission succeeded. Other profile variants and the remaining U01-U12 and design checks stay open.
+
+2026-12-17 [U05 photo comments and likes](photo_comment_contrast.md). Six opaque fields, two evening action panels, Staza editing and Jedro primary labels verified across four widths. Other theme differences, pointer states, desktop targets and remaining 37-design and U01-U12 checks stay open.

@@ -458,7 +458,8 @@ nav.navbar .dropdown-menu {
 .comment-row textarea,
 .comment-row .form-control {
     flex: 1;
-    background: rgba(255, 244, 229, 0.10) !important;
+    --bp-comment-field-bg: #251d18;
+    background: var(--bp-comment-field-bg) !important;
     color: #fff2e2 !important;
     border: 1px solid rgba(255, 229, 198, 0.16) !important;
     border-radius: 10px;
@@ -470,6 +471,10 @@ nav.navbar .dropdown-menu {
 .comment-row .form-control:focus {
     border-color: rgba(255, 211, 154, 0.42) !important;
     box-shadow: 0 0 0 0.2rem rgba(255, 211, 154, 0.10) !important;
+}
+
+.comment-row textarea.comment-textarea::placeholder {
+    color: #ead6bf !important;
 }
 
 .comment-item {

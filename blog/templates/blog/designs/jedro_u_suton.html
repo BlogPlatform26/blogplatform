@@ -599,6 +599,14 @@ nav.navbar .dropdown-menu {
     text-shadow: none !important;
 }
 
+/* Keep the dark prose fill off primary actions and the inverted cancel button. */
+.jus-post .bp-modern-comment-submit,
+.jus-post .comment-edit-form .btn-primary,
+.jus-post .comment-edit-form .btn-outline-secondary:is(:hover, :active) {
+    color: #fff !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
 .jus-post h1,
 .jus-post h2,
 .jus-post h3,
