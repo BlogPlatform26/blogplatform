@@ -138,6 +138,19 @@
     color: inherit !important;
     opacity: .8;
 }
+{% elif blog.profile.template == 'litica_noci' or blog.profile.template == 'podvodna_tisina' or blog.profile.template == 'zlatni_horizont' %}
+.comment-row .comment-textarea {
+    --bp-comment-field-bg: {% if blog.profile.template == 'zlatni_horizont' %}#281a11{% else %}#111c31{% endif %};
+}
+.comment-row textarea.comment-textarea::placeholder {
+    color: inherit !important;
+    opacity: .8;
+}
+{% elif blog.profile.template == 'vodopad_u_magli' or blog.profile.template == 'planine_u_magli' or blog.profile.template == 'nebeski_mir' or blog.profile.template == 'iznad_oblaka' or blog.profile.template == 'sumska_svjetlost' or blog.profile.template == 'zlatno_polje' or blog.profile.template == 'polje_lavande' %}
+.comment-row textarea.comment-textarea::placeholder {
+    color: inherit !important;
+    opacity: .95;
+}
 {% endif %}
 
 .comment-row.bp-modern-comment-form-row textarea,
@@ -153,6 +166,16 @@
     border: 1px solid rgba(0, 0, 0, 0.13) !important;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035) !important;
 }
+
+{% if blog.profile.template == 'zlatni_horizont' or blog.profile.template == 'iznad_oblaka' %}
+/* In the tablet half-column the submit button crowds out the field. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .blog-post-entry .comment-row.bp-modern-comment-form-row {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+}
+{% endif %}
 
 /* Reserve space below the caret for the rest of the comment field and focus ring. */
 html:has(.bp-modern-comment-form-row textarea:focus) {

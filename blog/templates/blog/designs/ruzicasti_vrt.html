@@ -424,7 +424,8 @@ nav.navbar .dropdown-menu {
 .comment-row textarea,
 .comment-row .form-control {
     flex: 1;
-    background: rgba(255,255,255,0.22) !important;
+    --bp-comment-field-bg: #fff1f4;
+    background: var(--bp-comment-field-bg) !important;
     color: #66575a !important;
     border: 1px solid rgba(255,255,255,0.30) !important;
     border-radius: 10px;
@@ -440,7 +441,7 @@ nav.navbar .dropdown-menu {
 
 .comment-row textarea::placeholder,
 .comment-row .form-control::placeholder {
-    color: #9f8587 !important;
+    color: #785563 !important;
 }
 
 .comment-item {
@@ -539,6 +540,13 @@ nav.navbar .dropdown-menu {
     border-color: #d7aeba !important;
 }
 
+.rv-post [id^="comments-"] > .small.text-muted {
+    color: #66575a !important;
+    background: #fff1f4;
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px #fff1f4;
+}
+
 .rv-post .post-author-line,
 .rv-post .post-actions {
     width: fit-content;
@@ -569,7 +577,10 @@ html body .rv-theme .comment-item.bp-modern-comment-item .comment-body.bp-modern
     border: 1px solid #d39aab !important;
 }
 
-html body .rv-theme .comment-body,
+html body .rv-theme .comment-body {
+    color: #4d303b !important;
+}
+
 html body .rv-theme .comment-body .comment-text,
 html body .rv-theme .comment-body .comment-time {
     color: #4d303b !important;

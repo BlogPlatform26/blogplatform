@@ -391,7 +391,8 @@ nav.navbar .dropdown-menu {
 .comment-row textarea,
 .comment-row .form-control {
     flex: 1;
-    background: rgba(255,255,255,0.70) !important;
+    --bp-comment-field-bg: #f8f5ee;
+    background: var(--bp-comment-field-bg) !important;
     color: #554a44 !important;
     border: 1px solid rgba(194,181,165,0.48) !important;
     border-radius: 10px;
@@ -506,6 +507,13 @@ nav.navbar .dropdown-menu {
 .nk-theme .calendar-month-nav-link {
     background: #f8f5ee;
     border: 1px solid #aeb9ca;
+}
+
+.nk-post [id^="comments-"] > .small.text-muted {
+    color: #554a44 !important;
+    background: #f8f5ee;
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px #f8f5ee;
 }
 
 .nk-post .post-author-line,

@@ -4249,6 +4249,10 @@ html body .blog-header-main .blog-page-subtitle {
 }
 {% endif %}
 {% if blog.profile.template == 'litica_noci' or blog.profile.template == 'podvodna_tisina' %}
+.blog-post-entry .post-actions > span.text-muted {
+    color: #b8c9e5 !important;
+}
+
 /* Phase 100q: isolate small timestamps from translucent/photo surfaces. */
 @media (min-width: 768px) {
     .comment-item.bp-modern-comment-item .comment-body .comment-time {
