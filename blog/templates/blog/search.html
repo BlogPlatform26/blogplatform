@@ -7,10 +7,6 @@
 .search-query, .search-user-result { overflow-wrap: anywhere; }
 @media (max-width: 767.98px) {
     .search-scope { display: flex; flex-wrap: wrap; gap: 8px; }
-    .search-scope .filter-link {
-        display: inline-flex; align-items: center; justify-content: center;
-        min-width: 44px; min-height: 44px;
-    }
 }
 </style>
 
@@ -29,22 +25,22 @@
 
     <div class="post-filter search-scope mb-4">
         <a href="{% url 'search' %}?q={{ q|urlencode }}&scope=all"
-        class="filter-link {% if scope == 'all' %}active{% endif %}">
+        class="filter-link {% if scope == 'all' %}active{% endif %}"{% if scope == 'all' %} aria-current="page"{% endif %}>
             Sve
         </a>
 
         <a href="{% url 'search' %}?q={{ q|urlencode }}&scope=posts"
-        class="filter-link {% if scope == 'posts' %}active{% endif %}">
+        class="filter-link {% if scope == 'posts' %}active{% endif %}"{% if scope == 'posts' %} aria-current="page"{% endif %}>
             Postovi
         </a>
 
         <a href="{% url 'search' %}?q={{ q|urlencode }}&scope=users"
-        class="filter-link {% if scope == 'users' %}active{% endif %}">
+        class="filter-link {% if scope == 'users' %}active{% endif %}"{% if scope == 'users' %} aria-current="page"{% endif %}>
             Korisnici
         </a>
 
         <a href="{% url 'search' %}?q={{ q|urlencode }}&scope=tags"
-        class="filter-link {% if scope == 'tags' %}active{% endif %}">
+        class="filter-link {% if scope == 'tags' %}active{% endif %}"{% if scope == 'tags' %} aria-current="page"{% endif %}>
             Tagovi
         </a>
     </div>
@@ -131,8 +127,8 @@
 
         <div class="d-flex flex-wrap gap-2">
             {% for t in tags_found %}
-                <a class="btn btn-sm btn-outline-secondary"
-                   href="{% url 'home' %}?tag={{ t.name|urlencode }}">
+                <a class="btn btn-sm btn-outline-secondary search-tag"
+                   href="{% url 'home' %}?filter=all&amp;tag={{ t.name|urlencode }}">
                     #{{ t.name }} ({{ t.published_posts }})
                 </a>
             {% empty %}

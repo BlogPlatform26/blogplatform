@@ -1,0 +1,14 @@
+<div class="home-post-meta">
+    {% if post.category %}
+        <a class="home-post-meta-category"
+           href="?filter={{ filter_type }}&amp;category={{ post.category.slug|urlencode }}{% if active_tag %}&amp;tag={{ active_tag|urlencode }}{% endif %}">
+            {{ post.category.name }}
+        </a>
+    {% endif %}
+    {% for tag in post.tags.all %}
+        <a class="home-post-meta-tag"
+           href="?filter={{ filter_type }}&amp;tag={{ tag.name|urlencode }}{% if active_category %}&amp;category={{ active_category|urlencode }}{% endif %}">
+            #{{ tag.name }}
+        </a>
+    {% endfor %}
+</div>

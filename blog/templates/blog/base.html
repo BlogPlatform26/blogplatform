@@ -1448,12 +1448,26 @@ html body .comment-body .comment-text .bp-comment-word {
 .discovery-layout-row .date-box :is(.date-day, .date-month) {
     background-image: linear-gradient(90deg, #6d28b0, #755600);
 }
+.discovery-layout-row .post-filter {
+    flex-wrap: wrap;
+    row-gap: 12px;
+}
+.discovery-layout-row .filter-link,
+.discovery-layout-row .search-tag,
 :is(.home-pagination, .featured-nav-row, .search-pagination) .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 44px;
     min-height: 48px;
+}
+.discovery-layout-row .search-tag {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.discovery-layout-row :is(.filter-link, .filter-x, .home-post-meta a, .search-tag):focus-visible {
+    outline: 3px solid #562585;
+    outline-offset: 2px;
 }
 .discovery-layout-row .filter-link:not(.active):not(:hover) {
     color: #595959;
@@ -1482,19 +1496,19 @@ html body .comment-body .comment-text .bp-comment-word {
 
          {% if request.resolver_match.url_name == "home" %}
             <div class="post-filter post-filter-home mb-4">
-                <a href="{% url 'home' %}?filter=featured{% if active_category %}&category={{ active_category }}{% endif %}{% if active_tag %}&tag={{ active_tag|urlencode }}{% endif %}"
-                   class="filter-link {% if filter_type == 'featured' %}active{% endif %}">
+                <a href="{% url 'home' %}?filter=featured{% if active_category %}&category={{ active_category|urlencode }}{% endif %}{% if active_tag %}&tag={{ active_tag|urlencode }}{% endif %}"
+                   class="filter-link {% if filter_type == 'featured' %}active{% endif %}"{% if filter_type == 'featured' %} aria-current="page"{% endif %}>
                     Istaknuti postovi
                 </a>
 
-                <a href="{% url 'home' %}?filter=all{% if active_category %}&category={{ active_category }}{% endif %}{% if active_tag %}&tag={{ active_tag|urlencode }}{% endif %}"
-                   class="filter-link {% if filter_type == 'all' %}active{% endif %}">
+                <a href="{% url 'home' %}?filter=all{% if active_category %}&category={{ active_category|urlencode }}{% endif %}{% if active_tag %}&tag={{ active_tag|urlencode }}{% endif %}"
+                   class="filter-link {% if filter_type == 'all' %}active{% endif %}"{% if filter_type == 'all' %} aria-current="page"{% endif %}>
                     Svi postovi
                 </a>
 
                 {% if user.is_authenticated %}
-                <a href="{% url 'home' %}?filter=following{% if active_category %}&category={{ active_category }}{% endif %}{% if active_tag %}&tag={{ active_tag|urlencode }}{% endif %}"
-                   class="filter-link {% if filter_type == 'following' %}active{% endif %}">
+                <a href="{% url 'home' %}?filter=following{% if active_category %}&category={{ active_category|urlencode }}{% endif %}{% if active_tag %}&tag={{ active_tag|urlencode }}{% endif %}"
+                   class="filter-link {% if filter_type == 'following' %}active{% endif %}"{% if filter_type == 'following' %} aria-current="page"{% endif %}>
                     Samo oni koje pratim
                 </a>
                 {% endif %}

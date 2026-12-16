@@ -144,3 +144,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-14 [U02 login and reset request](registration_activation_recovery.md#login-and-reset-request-follow-up). Single alert, linked email errors, contrast and reachability checked on four widths. Continue U01 discovery and pending native interactions within the full design and journey matrix.
 
 2026-12-16 [U01 discovery cards](featured_card_readability.md). Verified full secondary names, separate post times, date contrast and paging at 320/390/768/1440. Continue with hover, premium contrast and navigation by role. The full 37-design and U01-U12 matrix remains open.
+
+2026-12-16 [U01 filter navigation](discovery_filter_navigation.md). Combined category and tag layout verified on four widths. Django requests cover guest, reader and empty owner destinations. Native keyboard and hover, premium contrast and the remaining 37-design and U01-U12 checks stay open.
