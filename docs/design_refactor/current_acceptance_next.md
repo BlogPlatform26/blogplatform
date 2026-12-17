@@ -162,3 +162,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-17 [U05 twelve catalog designs](photo_comment_contrast.md#twelve-catalog-designs). Comment hints, focused text, active and inactive likes, restricted counts and notices measured. Two tablet forms widened. Remaining core themes, pointer states, custom colors, desktop targets and wider U01-U12 checks stay open.
 
 2026-12-17 [U05 eleven core designs](core_comment_contrast.md). Dark text and restricted likes, Classic hints, Studio profile containment and four narrow composers verified at four widths. Pointer states, custom colors, desktop targets and the broader U01-U12 and 37-design matrix remain open.
+
+2026-12-17 [Account keyboard checks](account_keyboard.md). U02 core form requirements covered for the recorded fixtures. U03 deactivated-account recovery, resend and email change verified through the browser. U10 edit focus strengthened. Remaining browser expiry and account variants, U01 discovery, the other route checks and the full design matrix stay open.

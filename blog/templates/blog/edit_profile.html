@@ -3,6 +3,12 @@
 
 {% block content %}
 <style>
+    .bp-profile-edit-form :is(.form-control, .bp-profile-save):focus-visible {
+        outline: 3px solid #144782;
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
     @media (max-width: 991.98px) {
         .bp-profile-edit-form .form-control,
         .bp-profile-edit-form .bp-profile-save {

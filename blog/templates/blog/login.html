@@ -24,6 +24,17 @@
         box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
     }
 
+    /* Swap icon and background together so the eye stays visible during focus. */
+    .login-card .password-toggle-btn {
+        transition: none;
+    }
+
+    @media (max-width: 991.98px) {
+        .login-card .password-toggle-btn {
+            min-width: 48px;
+        }
+    }
+
     .login-card .form-label {
         margin-bottom: 8px;
     }
