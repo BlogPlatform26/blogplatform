@@ -2772,6 +2772,16 @@ body.bp-banner-modal-open { overflow: hidden !important; }
     }
 }
 
+.bp-page-message {
+    overflow-wrap: anywhere;
+}
+
+.bp-page-message .btn-close:focus-visible {
+    outline: 3px solid #144782;
+    outline-offset: -5px;
+    box-shadow: none;
+}
+
 .bp-pending-email {
     display: flex;
     align-items: center;

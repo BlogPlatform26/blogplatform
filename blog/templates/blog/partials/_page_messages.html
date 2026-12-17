@@ -1,0 +1,26 @@
+{% for message in messages %}
+    <div class="bp-page-message alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %} alert-dismissible fade show{% if message.extra_tags %} {{ message.extra_tags }}{% endif %}" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zatvori obavijest"></button>
+    </div>
+{% endfor %}
+
+<script>
+    // Bootstrap removes the alert before firing closed.bs.alert.
+    document.querySelectorAll(".bp-page-message").forEach(function (message) {
+        const container = message.parentElement;
+        message.addEventListener("close.bs.alert", function () {
+            if (!message.querySelector(".btn-close:focus-visible")) return;
+
+            message.addEventListener("closed.bs.alert", function () {
+                if (document.activeElement !== document.body) return;
+                const remaining = container.querySelector(".bp-page-message.show .btn-close");
+                const resend = document.querySelector(".bp-pending-email button");
+                const target = remaining || resend || Array.from(container.querySelectorAll(
+                    'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
+                )).find(el => el.tabIndex >= 0 && el.getClientRects().length && !el.closest("[inert]"));
+                if (target) target.focus();
+            }, { once: true });
+        });
+    });
+</script>

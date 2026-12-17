@@ -48,6 +48,8 @@ class AccountMailTests(TestCase):
         with self.settings(PASSWORD_RESET_TIMEOUT=-1):
             expired = self.client.get(self.mail_path(0), follow=True)
         self.assertContains(expired, "Link nije valjan ili je istekao.")
+        self.assertContains(expired, "bp-page-message alert alert-danger", count=1)
+        self.assertContains(expired, 'aria-label="Zatvori obavijest"', count=1)
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, self.original)
         resent = self.client.post(reverse("resend_confirmation_email"), follow=True)
@@ -91,9 +93,15 @@ class AccountMailTests(TestCase):
     def test_address_taken_while_waiting_for_confirmation(self):
         self.client.force_login(self.user)
         self.request_change(self.new)
+        # Follow the initial edit redirect before opening the confirmation email.
+        sent = self.client.get(reverse("profile"), follow=True)
+        self.assertContains(sent, "Poslan je email za potvrdu nove adrese.", count=1)
         User.objects.create_user("other_user", email=self.new)
         response = self.client.get(self.mail_path(0))
-        self.assertRedirects(response, reverse("edit_profile"))
+        self.assertRedirects(response, reverse("edit_profile"), fetch_redirect_response=False)
+        dashboard = self.client.get(response.url)
+        self.assertContains(dashboard, 'bp-page-message alert alert-danger alert-dismissible fade show" role="alert"')
+        self.assertContains(dashboard, 'aria-label="Zatvori obavijest"', count=1)
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, self.original)
 
