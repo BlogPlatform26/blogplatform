@@ -167,10 +167,20 @@
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035) !important;
 }
 
-{% if blog.profile.template == 'zlatni_horizont' or blog.profile.template == 'iznad_oblaka' %}
+{% if blog.profile.template == 'zlatni_horizont' or blog.profile.template == 'iznad_oblaka' or blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' %}
 /* In the tablet half-column the submit button crowds out the field. */
 @media (min-width: 768px) and (max-width: 991.98px) {
     .blog-post-entry .comment-row.bp-modern-comment-form-row {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+}
+{% endif %}
+
+{% if blog.profile.template == 'soho' or blog.profile.template == 'magazin' %}
+/* Leave room for typing above the submit button on small phones. */
+@media (max-width: 479.98px) {
+    .comment-row.bp-modern-comment-form-row {
         flex-direction: column;
         align-items: stretch !important;
     }

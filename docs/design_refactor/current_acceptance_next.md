@@ -160,3 +160,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-17 [U05 photo comments and likes](photo_comment_contrast.md). Six opaque fields, two evening action panels, Staza editing and Jedro primary labels verified across four widths. Other theme differences, pointer states, desktop targets and remaining 37-design and U01-U12 checks stay open.
 
 2026-12-17 [U05 twelve catalog designs](photo_comment_contrast.md#twelve-catalog-designs). Comment hints, focused text, active and inactive likes, restricted counts and notices measured. Two tablet forms widened. Remaining core themes, pointer states, custom colors, desktop targets and wider U01-U12 checks stay open.
+
+2026-12-17 [U05 eleven core designs](core_comment_contrast.md). Dark text and restricted likes, Classic hints, Studio profile containment and four narrow composers verified at four widths. Pointer states, custom colors, desktop targets and the broader U01-U12 and 37-design matrix remain open.

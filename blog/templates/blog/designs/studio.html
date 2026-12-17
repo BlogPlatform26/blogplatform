@@ -199,6 +199,8 @@ body {
 }
 
 .soho-profile-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--soho-box-title);
     font-family: var(--soho-box-font);
     font-size: 1rem;
@@ -235,6 +237,7 @@ body {
 }
 
 .soho-profile-actions {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -252,6 +255,14 @@ body {
     height: 34px;
     color: var(--soho-box-title);
     text-decoration: none;
+}
+
+@media (max-width: 991.98px) {
+    .soho-profile-actions .btn,
+    .soho-profile-dropdown-toggle {
+        min-width: 48px;
+        min-height: 48px;
+    }
 }
 
 .soho-profile-dropdown-toggle::after {
