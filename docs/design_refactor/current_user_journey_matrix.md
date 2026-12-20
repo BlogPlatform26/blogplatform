@@ -199,3 +199,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-17 [U05 twelve catalog designs](photo_comment_contrast.md#twelve-catalog-designs). Comment hints, focused text, active and inactive likes, restricted counts and notices measured. Two tablet forms widened. Remaining core themes, pointer states, custom colors, desktop targets and wider U01-U12 checks stay open.
 
 2026-12-20 [U07 and U05 deletion confirmations](post_delete_confirmation.md). Long titles and comments wrap on four widths. Cancel returns to the matching post list, public post or comment. Continue direct authoring, autosave timing, cross-tab and offline recovery, reader interaction states and outstanding U01-U12 and design checks.
+
+2026-12-20 U07 [Unconfirmed draft loss](post_unconfirmed_draft_loss.md) reproduced at 390 on 11d5d15. Prioritize preserving the submitted revision until successful persistence and protecting newer work in another tab. The fix and verification remain open.

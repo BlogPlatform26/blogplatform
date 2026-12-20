@@ -172,3 +172,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-20 [U01 signed-in discovery and shared header](signed_discovery_header.md). Core discovery fixtures covered. Both headers expose the unread count and have 48 px bell targets through tablet. Dashboard search restores keyboard focus. Remaining work includes U04 custom content, U05 pointer and custom colors, U07 editor and recovery, U08-U10 variants, U12 and outstanding design checks.
 
 2026-12-20 [U07 and U05 deletion confirmations](post_delete_confirmation.md). Long titles and comments wrap on four widths. Cancel returns to the matching post list, public post or comment. Continue direct authoring, autosave timing, cross-tab and offline recovery, reader interaction states and outstanding U01-U12 and design checks.
+
+2026-12-20 U07 [Unconfirmed draft loss](post_unconfirmed_draft_loss.md) reproduced at 390 on 11d5d15. Prioritize preserving the submitted revision until successful persistence and protecting newer work in another tab. The fix and verification remain open.
