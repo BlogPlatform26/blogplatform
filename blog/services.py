@@ -2,6 +2,7 @@ import base64
 import calendar
 import io
 import json
+import logging
 import math
 import os
 import random
@@ -2955,31 +2956,53 @@ def _delete_unused_post_image(storage, name):
     storage.delete(name)
 
 
-@transaction.atomic
+def _store_post_image(field, upload, written):
+    # File storage is outside the database transaction. Track the final name
+    # returned by storage, which may have changed to avoid a collision.
+    field.save(upload.name, upload, save=False)
+    written.append((field.storage, field.name))
+
+
 def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
-    """Save a validated post and its gallery before removing old files."""
+    """Save a validated post and compensate for failed database writes."""
+    written = []
     removed = []
     original = form.initial.get("image")
-    if remove_main and original:
+    replacement = form.cleaned_data.get("image") if "image" in form.changed_data else None
+    if original and (replacement or remove_main):
         removed.append(original)
-        if "image" not in form.files:
-            post.image = None
+    if remove_main:
+        post.image = None
 
-    if remove_ids:
-        images = PostImage.objects.filter(post=post, pk__in=remove_ids)
-        removed.extend(item.image for item in images if item.image)
-        images.delete()
+    try:
+        with transaction.atomic():
+            if remove_ids:
+                images = PostImage.objects.filter(post=post, pk__in=remove_ids)
+                removed.extend(item.image for item in images if item.image)
+                images.delete()
 
-    post.save()
-    apply_tags_to_post(post, form.cleaned_data.get("tags_list", []))
-    for upload in form.cleaned_data["images"]:
-        PostImage.objects.create(post=post, image=upload)
+            if replacement:
+                _store_post_image(post.image, replacement, written)
+            post.save()
+            apply_tags_to_post(post, form.cleaned_data.get("tags_list", []))
+            for upload in form.cleaned_data.get("images", ()):
+                item = PostImage(post=post)
+                _store_post_image(item.image, upload, written)
+                item.save()
 
-    for image in removed:
-        transaction.on_commit(
-            lambda storage=image.storage, name=image.name: _delete_unused_post_image(storage, name),
-            robust=True,
-        )
+            for image in removed:
+                transaction.on_commit(
+                    lambda storage=image.storage, name=image.name: _delete_unused_post_image(storage, name),
+                    robust=True,
+                )
+    except Exception:
+        # Check references after rollback. Never hide the original save error.
+        for storage, name in written:
+            try:
+                _delete_unused_post_image(storage, name)
+            except Exception:
+                logging.getLogger(__name__).exception("Could not clean up an interrupted post upload")
+        raise
 
 
 def publish_due_posts(author=None):

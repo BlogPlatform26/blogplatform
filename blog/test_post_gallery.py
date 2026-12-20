@@ -100,7 +100,86 @@ class GalleryTests(TestCase):
                     self.assertEqual(rows[0].pk, self.old.pk)
 
     def test_gallery_failure_rolls_back_dashboard_creation(self):
-        with patch("blog.services.PostImage.objects.create", side_effect=RuntimeError("storage unavailable")):
+        with patch("blog.models.PostImage.save", side_effect=RuntimeError("storage unavailable")):
             with self.assertRaisesRegex(RuntimeError, "storage unavailable"):
                 self.submit(self.new, [photo(2)])
         self.assertEqual(Post.objects.count(), 1)
+
+    def test_editors_offer_replacement_and_keep_original_preview_after_rejection(self):
+        for url in (self.direct, self.edit):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'for="id_image"', count=1)
+                self.assertContains(response, 'name="image"', count=1)
+                rejected = self.submit(url, [], image=photo(2), video_url="https://invalid.example/video")
+                self.assertContains(rejected, self.main)
+                self.assertNotContains(rejected, 'photo2.png')
+                self.assertContains(rejected, "Ponovno odaberi")
+                self.assertFalse(default_storage.exists("post_images/photo2.png"))
+
+    def test_replacement_and_deletion_cannot_conflict(self):
+        for url in (self.direct, self.edit):
+            with self.subTest(url=url):
+                response = self.submit(url, [], image=photo(2), delete_image="on")
+                self.assertContains(response, 'aria-describedby="mainImageError"')
+                self.post.refresh_from_db()
+                self.assertEqual(self.post.image.name, self.main)
+                self.assertTrue(default_storage.exists(self.main))
+
+    def test_replacement_retires_only_unshared_image_after_commit(self):
+        current = self.main
+        for url in (self.direct, self.edit):
+            with self.subTest(url=url):
+                with self.captureOnCommitCallbacks(execute=True):
+                    response = self.submit(url, [], image=photo(2))
+                    self.assertRedirects(response, self.settings + "draft", fetch_redirect_response=False)
+                    self.assertTrue(default_storage.exists(current))
+                self.post.refresh_from_db()
+                self.assertEqual(self.post.image.read(), photo(2).read())
+                self.assertNotEqual(self.post.image.name, current)
+                self.assertFalse(default_storage.exists(current))
+                self.assertTrue(default_storage.exists(self.old.image.name))
+                current = self.post.image.name
+
+    def test_shared_main_image_remains_available_to_another_post(self):
+        other = Post.objects.create(author=self.user, title="Other", content="Other", image=self.main)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.submit(self.edit, [], image=photo(2)).status_code, 302)
+        self.post.refresh_from_db()
+        self.assertNotEqual(self.post.image.name, self.main)
+        self.assertEqual(other.image.read(), photo(0).read())
+
+    def test_tag_failure_reverts_direct_creation_and_removes_only_new_uploads(self):
+        before = default_storage.listdir("post_images")
+        for url in (reverse("create_post"), self.new, self.direct, self.edit):
+            with self.subTest(url=url):
+                with patch("blog.services.Tag.objects.get_or_create", side_effect=RuntimeError("tag error")):
+                    with self.assertRaisesRegex(RuntimeError, "tag error"):
+                        self.submit(url, [], image=photo(1), tags_input="example")
+                self.assertEqual(Post.objects.count(), 1)
+                self.assertEqual(default_storage.listdir("post_images"), before)
+                with default_storage.open(self.old.image.name) as old:
+                    self.assertEqual(old.read(), photo(1).read())
+                self.assertTrue(default_storage.exists(self.main))
+
+    def test_gallery_failure_after_two_writes_preserves_original_files(self):
+        before = default_storage.listdir("post_images")
+        original_save = PostImage.save
+        calls = 0
+
+        def fail_second(item, *args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise RuntimeError("interrupted")
+            return original_save(item, *args, **kwargs)
+
+        with patch.object(PostImage, "save", fail_second):
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                self.submit(self.direct, [photo(2), photo(3)], image=photo(4),
+                            delete_post_image_ids=[self.old.pk])
+        self.assertEqual(default_storage.listdir("post_images"), before)
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.image.name, self.main)
+        self.assertTrue(default_storage.exists(self.main))
+        self.assertEqual(list(self.post.images.values_list("pk", flat=True)), [self.old.pk])

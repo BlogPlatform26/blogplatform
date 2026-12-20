@@ -12,6 +12,29 @@
         box-shadow: none !important;
     }
 
+    .post-authoring-form .main-image-controls {
+        container: main-image / inline-size;
+    }
+
+    .post-authoring-form .main-replace {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .post-authoring-form .replace-error {
+        color: #842029;
+        font-size: .875rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    /* Use the spare columns when at least three 90px thumbnails fit. */
+    @container main-image (min-width: 286px) {
+        .post-authoring-form .main-replace {
+            grid-column: 2 / -1;
+        }
+    }
+
     /* Make room for the radio focus ring inside the scrolling panel. */
     .post-authoring-form .post-category-scroll {
         padding-left: 5px;

@@ -480,15 +480,15 @@
                                         </div>
                                     </div>
 
-                                    {% if edit_post.image %}
+                                    {% if post_form.initial.image %}
                                         <div class="settings-edit-field">
                                             <label class="form-label d-block">
                                                 Glavna slika
                                             </label>
 
-                                            <div class="settings-edit-image-grid">
+                                            <div class="settings-edit-image-grid main-image-controls">
                                                 <div class="settings-edit-image-card">
-                                                    <img src="{{ edit_post.image.url }}" alt="">
+                                                    <img src="{{ post_form.initial.image.url }}" alt="">
                                                     <div class="form-check">
                                                         <input class="form-check-input"
                                                                type="checkbox"
@@ -499,6 +499,7 @@
                                                         </label>
                                                     </div>
                                                 </div>
+                                                {% include "blog/components/post_main_replacement.html" with form=post_form only %}
                                             </div>
                                         </div>
                                     {% endif %}

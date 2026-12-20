@@ -1,0 +1,12 @@
+<div class="main-replace">
+    <label class="form-label d-block" for="id_image">Zamijeni glavnu sliku</label>
+    <input id="id_image" name="image" type="file" accept="image/*" class="form-control"
+           {% if form.image.errors %}aria-invalid="true"{% endif %}
+           {% if form.image.errors or form.files.image %}aria-describedby="mainImageError"{% endif %}>
+    {% if form.image.errors or form.files.image %}
+        <div id="mainImageError" class="replace-error mt-1" {% if direct %}role="alert"{% endif %}>
+            {% for error in form.image.errors %}{{ error }} {% endfor %}
+            Ponovno odaberi sliku za zamjenu.
+        </div>
+    {% endif %}
+</div>

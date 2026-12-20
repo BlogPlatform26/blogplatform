@@ -16,7 +16,6 @@ from blog.services import (
     ANONYMOUS_COMMENT_USERNAME,
     are_users_blocked,
     apply_blog_preferences_to_profile,
-    apply_tags_to_post,
     save_post_with_gallery,
     build_archives_for_user,
     build_calendar_for_user,
@@ -317,8 +316,7 @@ def create_post(request):
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
             else:
-                post.save()
-                apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
+                save_post_with_gallery(post, form)
                 if post.status in ('draft', 'scheduled'):
                     return redirect(f"{reverse('blog_settings')}?tab=postovi&post_filter={post.status}")
                 return redirect('home')

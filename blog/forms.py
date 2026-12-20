@@ -124,6 +124,7 @@ class PostForm(forms.ModelForm):
         self.fields["title"].widget.attrs.update({"class": "form-control"})
         self.fields["category"].widget.attrs.update({"class": "form-select"})
         self.fields["image"].widget.attrs.update({"class": "form-control"})
+        self.fields["image"].error_messages["invalid_image"] = "Datoteka nije ispravna slika."
         self.fields["video_url"].widget.attrs.update({"class": "form-control"})
         self.fields["allow_comments"].widget.attrs.update({"class": "form-check-input"})
 
@@ -261,6 +262,11 @@ class GalleryField(forms.Field):
 
 class PostGalleryForm(PostForm):
     images = GalleryField(required=False)
+
+    def clean_image(self):
+        if self.data.get("delete_image") and self.cleaned_data["image"]:
+            raise forms.ValidationError("Odaberi zamjenu ili brisanje glavne slike.")
+        return self.cleaned_data["image"]
 
 
 class CommentForm(forms.ModelForm):
