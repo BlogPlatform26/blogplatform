@@ -351,12 +351,11 @@ def edit_post(request, post_id):
 
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
-            else:
-                save_post_with_gallery(
-                    post, form,
-                    remove_main=request.POST.get('delete_image'),
-                    remove_ids=request.POST.getlist('delete_post_image_ids'),
-                )
+            elif save_post_with_gallery(
+                post, form,
+                remove_main=request.POST.get('delete_image'),
+                remove_ids=request.POST.getlist('delete_post_image_ids'),
+            ):
                 acknowledge_editor_save(request)
 
                 if post.status == 'published':

@@ -11,6 +11,7 @@ import re
 from html import unescape
 
 from .html_sanitizer import sanitize_post_html
+from .post_revisions import post_edit_version
 from .models import Category, Post, Comment, Profile, UserBox, BugReport, AuthorQuestion, extract_youtube_video_id, validate_image_size
 
 
@@ -262,6 +263,16 @@ class GalleryField(forms.Field):
 
 class PostGalleryForm(PostForm):
     images = GalleryField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Keep the original version through errors. Older clients without a
+        # version can only be checked for writes during this request.
+        version = self.data.get("edit_version")
+        if version is not None:
+            self.edit_version = version if re.fullmatch(r"[a-f0-9]{64}", version) else ""
+        elif self.instance.pk:
+            self.edit_version = post_edit_version(self.instance)
 
     def clean_image(self):
         if self.data.get("delete_image") and self.cleaned_data["image"]:

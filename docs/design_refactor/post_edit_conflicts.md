@@ -1,0 +1,7 @@
+# U07 conflicting edits
+
+2026-12-20 against e122916. Two tabs overwrote the latest draft in both orders. Both editors now compare the submitted version with locked author data before touching files or rows. Five pairs of simultaneous writes on separate temporary SQLite connections each returned one success and one conflict with consistent body, tags and gallery. Versioned autosave rejects stale updates with 409. Legacy requests lacking a version only detect changes during the request. Other database engines and simultaneous creation remain unverified.
+
+Hidden browser at 320/390/768/1440 by 900. All 152 regular rectangles, fonts, child fills and backings matched. Zero sampled document or local excess and overlap. Warning text 16 px #664d03 on #fff3cd. Intentional conflict panel and focus at all widths including desktop. Tab reached the dark link with 2 px #084298 outline. Enter opened the saved version. Dashboard 390 discard and standalone 320 explicit restore and save confirmed. A rejected HTTP 503 before processing on standalone new and both edits preserved text and video for retry. Synthetic memory storage, locmem mail, logged out, viewport reset, tabs closed and servers stopped.
+
+41 targeted, 351 Django (91.184s), 19 Node passed. Check and migration dry run clean. Local z/work/u07-conflict- files include before, after (503), verified JSONL, race and comparison JSON and verified-{targeted,check,migrations,node,suite}.txt.

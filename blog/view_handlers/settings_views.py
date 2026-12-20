@@ -70,6 +70,7 @@ from blog.services import (
     set_blog_preferences,
 )
 from blog.security import log_security_event
+from blog.post_revisions import lock_post_version, post_edit_version
 
 
 MAX_BLOG_BANNER_SIZE = 8 * 1024 * 1024
@@ -904,8 +905,13 @@ def autosave_post_draft(request):
             post_type='post',
         ).first()
 
+    expected = request.POST.get("edit_version")
     if post is None:
+        if draft_id and expected is not None:
+            return JsonResponse({"ok": False, "saved": False, "conflict": True}, status=409)
         post = Post(author=request.user, post_type='post', status='draft')
+    elif expected is None:
+        expected = post_edit_version(post)
 
     post.title = title or 'Skica bez naslova'
 
@@ -923,15 +929,19 @@ def autosave_post_draft(request):
     post.category = Category.objects.filter(id=category_id).first() if category_id else None
     post.publish_at = _normalize_publish_at(publish_at_raw) if publish_at_raw else None
     post.status = 'draft'
-    post.save()
-
     tags_list = [tag.strip() for tag in tags_raw.split(',') if tag.strip()]
-    apply_tags_to_post(post, tags_list)
+    with transaction.atomic():
+        if post.pk and not lock_post_version(post, expected):
+            return JsonResponse({"ok": False, "saved": False, "conflict": True}, status=409)
+        post.save()
+        apply_tags_to_post(post, tags_list)
+        version = post_edit_version(Post.objects.get(pk=post.pk))
 
     return JsonResponse({
         'ok': True,
         'saved': True,
         'draft_id': post.id,
+        'edit_version': version,
         'message': 'Automatski spremljeno u skice.',
         'saved_at': timezone.localtime(timezone.now()).strftime('%H:%M:%S'),
     })
@@ -1303,14 +1313,15 @@ def blog_settings(request):
                     _apply_submit_action_to_post(post, submit_action, publish_at)
                     if post.status == 'published':
                         assign_home_image(post)
-                    save_post_with_gallery(
+                    if save_post_with_gallery(
                         post, form,
                         remove_main=request.POST.get('delete_image'),
                         remove_ids=request.POST.getlist('delete_post_images'),
-                    )
-                    acknowledge_editor_save(request)
-                    return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
-                messages.error(request, _first_form_error(form))
+                    ):
+                        acknowledge_editor_save(request)
+                        return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
+                else:
+                    messages.error(request, _first_form_error(form))
                 post_filter = 'edit'
                 edit_post = post
                 post_form = form
@@ -1326,7 +1337,12 @@ def blog_settings(request):
                     post_type='post',
                 ).first()
             form = PostGalleryForm(request.POST, request.FILES, instance=autosave_draft)
-            if form.is_valid():
+            if autosave_draft_id and 'edit_version' in request.POST and autosave_draft is None:
+                # A published or removed draft must not silently become a new post.
+                form.unavailable_draft_id = autosave_draft_id
+                post_filter = 'new'
+                post_form = form
+            elif form.is_valid():
                 post = form.save(commit=False)
                 post.author = request.user
                 post.post_type = 'post'
@@ -1344,27 +1360,29 @@ def blog_settings(request):
                 else:
                     if post.status == 'published':
                         assign_home_image(post)
-                    save_post_with_gallery(post, form)
+                    if not save_post_with_gallery(post, form):
+                        post_filter = 'new'
+                        post_form = form
+                    else:
+                        next_url = request.POST.get('next_url', '').strip()
 
-                    next_url = request.POST.get('next_url', '').strip()
+                        # A lost redirect must not resurrect a draft on the next settings visit.
+                        revision = request.POST.get('local_draft_revision', '')
+                        if re.fullmatch(r'[0-9a-f]{32}', revision):
+                            request.session['saved_post_revision'] = revision
 
-                    # A lost redirect must not resurrect a draft on the next settings visit.
-                    revision = request.POST.get('local_draft_revision', '')
-                    if re.fullmatch(r'[0-9a-f]{32}', revision):
-                        request.session['saved_post_revision'] = revision
+                        if (
+                            submit_action == 'draft'
+                            and next_url
+                            and url_has_allowed_host_and_scheme(
+                                next_url,
+                                allowed_hosts={request.get_host()},
+                                require_https=request.is_secure()
+                            )
+                        ):
+                            return redirect(next_url)
 
-                    if (
-                        submit_action == 'draft'
-                        and next_url
-                        and url_has_allowed_host_and_scheme(
-                            next_url,
-                            allowed_hosts={request.get_host()},
-                            require_https=request.is_secure()
-                        )
-                    ):
-                        return redirect(next_url)
-
-                    return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
+                        return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
             else:
                 messages.error(request, _first_form_error(form))
                 post_filter = 'new'

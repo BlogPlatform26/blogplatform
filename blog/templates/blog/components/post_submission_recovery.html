@@ -73,5 +73,9 @@
         fields.title.focus();
     });
     panel.hidden = false;
+    if (form.id === "settingsEditPostForm") {
+        panel.tabIndex = -1;
+        panel.focus();
+    }
 })();
 </script>

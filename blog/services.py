@@ -31,6 +31,7 @@ except Exception:
 from .analytics import build_live_analytics_context, build_tracking_context
 from .constants import CATEGORY_FOLDER_MAP, MONTHS_HR
 from .forms import CommentForm
+from .post_revisions import lock_post_version
 from .music_library import get_ambient_music_track
 from .models import (
     Category,
@@ -2972,7 +2973,7 @@ def acknowledge_editor_save(request):
 
 
 def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
-    """Save a validated post and compensate for failed database writes."""
+    """Return False for a stale edit. Compensate for failed database writes."""
     written = []
     removed = []
     original = form.initial.get("image")
@@ -2984,6 +2985,9 @@ def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
 
     try:
         with transaction.atomic():
+            if post.pk and not lock_post_version(post, form.edit_version):
+                form.edit_conflict = True
+                return False
             if remove_ids:
                 images = PostImage.objects.filter(post=post, pk__in=remove_ids)
                 removed.extend(item.image for item in images if item.image)
@@ -3011,6 +3015,7 @@ def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
             except Exception:
                 logging.getLogger(__name__).exception("Could not clean up an interrupted post upload")
         raise
+    return True
 
 
 def publish_due_posts(author=None):
