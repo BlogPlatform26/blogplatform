@@ -267,6 +267,12 @@
         line-height: 1.2 !important;
         margin-top: 2px !important;
     }
+    @media (max-width: 991.98px) {
+        .navbar .bp-final-notification-dropdown > .nav-icon {
+            min-height: 48px;
+        }
+    }
+
     @media (max-width: 600px) {
         html body nav.navbar .bp-final-notification-dropdown {
             position: static !important;
@@ -305,8 +311,9 @@
        role="button"
        data-bs-toggle="dropdown"
        aria-expanded="false"
-       title="Notifikacije">
-        <span class="position-relative d-inline-flex align-items-center">
+       aria-label="Obavijesti{% if unread_notifications_count > 0 %}, nepročitano {{ unread_notifications_count }}{% endif %}"
+       title="Obavijesti">
+        <span class="position-relative d-inline-flex align-items-center" aria-hidden="true">
             <i class="bi bi-bell fs-5"></i>
 
             {% if unread_notifications_count > 0 %}

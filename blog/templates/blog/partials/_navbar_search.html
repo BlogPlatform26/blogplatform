@@ -1,0 +1,60 @@
+<button id="searchToggleBtn"
+        class="btn btn-outline-light btn-sm ms-2"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarSearchInline"
+        aria-expanded="false"
+        aria-controls="navbarSearchInline"
+        aria-label="Pretraga"
+        title="Pretraga">
+    <i class="bi bi-search" aria-hidden="true"></i>
+</button>
+
+<!-- ✅ Pretraga unutar navbara (inline) -->
+<div class="collapse ms-2" id="navbarSearchInline">
+    <form class="d-flex align-items-center"
+          method="GET"
+          action="{% url 'search' %}">
+        <div class="input-group input-group-sm flex-nowrap" style="width: 320px;">
+            <input id="navbarSearchInput"
+                   class="form-control"
+                   type="search"
+                   name="q"
+                   aria-label="Pojam za pretragu"
+                   placeholder="Pretraži..."
+                   value="{{ request.GET.q|default:'' }}">
+
+            <button id="navbarSearchSubmitBtn" class="btn btn-outline-light navbar-search-submit" type="submit"
+                    aria-label="Pretraži" title="Pretraži">
+                <i class="bi bi-search" aria-hidden="true"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchCollapseEl = document.getElementById("navbarSearchInline");
+    const input = document.getElementById("navbarSearchInput");
+    const toggleBtn = document.getElementById("searchToggleBtn");
+
+    if (!searchCollapseEl || !input || !toggleBtn) return;
+
+    const collapse = bootstrap.Collapse.getOrCreateInstance(searchCollapseEl, { toggle: false });
+
+    searchCollapseEl.addEventListener("shown.bs.collapse", function () {
+        input.focus();
+    });
+
+    document.addEventListener("keydown", function (e) {
+        const isOpen = searchCollapseEl.classList.contains("show");
+        if (isOpen && e.key === "Escape") {
+            if (searchCollapseEl.contains(e.target)) {
+                e.preventDefault();
+                toggleBtn.focus();
+            }
+            collapse.hide();
+        }
+    });
+});
+</script>
