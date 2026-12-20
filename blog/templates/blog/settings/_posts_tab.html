@@ -402,17 +402,17 @@
                         <div class="settings-edit-post-top">
 
                             <div class="settings-edit-title-box mb-3">
-                                <label class="form-label d-block">
+                                <label class="form-label d-block" for="id_title">
                                     Naslov
                                 </label>
                                 <input type="text"
-                                       name="title"
+                                       id="id_title" name="title"
                                        value="{{ post_form.title.value|default_if_none:'' }}"
                                        class="form-control">
                             </div>
 
                             <div class="settings-edit-content-box">
-                                <label class="form-label d-block">
+                                <label class="form-label d-block" for="id_content">
                                     Sadržaj
                                 </label>
                                 {{ post_form.content }}
@@ -447,12 +447,12 @@
 
                                     <div class="settings-edit-inline-row">
                                         <div class="settings-edit-field">
-                                            <label class="form-label d-block">
+                                            <label class="form-label d-block" for="editImages">
                                                 Dodaj nove slike
                                             </label>
 
                                             <div id="settingsEditImagesWrapper">
-                                                <input type="file" name="images" class="form-control" accept="image/*" multiple>
+                                                <input id="editImages" type="file" name="images" class="form-control" accept="image/*" multiple>
                                             </div>
 
                                             <button type="button"
@@ -467,7 +467,7 @@
                                         </div>
 
                                         <div class="settings-edit-field narrow">
-                                            <label class="form-label d-block">
+                                            <label class="form-label d-block" for="id_publish_at">
                                                 Datum objave
                                             </label>
                                             {{ post_form.publish_at }}
@@ -495,7 +495,7 @@
                                                                name="delete_image"
                                                                id="deleteMainImage">
                                                         <label class="form-check-label" for="deleteMainImage">
-                                                            Izbriši
+                                                            Izbriši<span class="visually-hidden"> glavnu sliku</span>
                                                         </label>
                                                     </div>
                                                 </div>
@@ -520,7 +520,7 @@
                                                                value="{{ img.id }}"
                                                                id="delimg{{ img.id }}">
                                                         <label class="form-check-label" for="delimg{{ img.id }}">
-                                                            Izbriši
+                                                            Izbriši<span class="visually-hidden"> dodatnu sliku {{ forloop.counter }}</span>
                                                         </label>
                                                     </div>
                                                 </div>
@@ -533,7 +533,7 @@
                                     </div>
 
                                     <div class="settings-edit-field">
-                                        <label class="form-label d-block">
+                                        <label class="form-label d-block" for="id_tags_input">
                                             Tagovi
                                         </label>
                                         {{ post_form.tags_input }}
@@ -650,6 +650,7 @@
                         const input = document.createElement("input");
                         input.type = "file";
                         input.name = "images";
+                        input.setAttribute("aria-label", "Dodaj nove slike " + (currentInputs.length + 1));
                         input.accept = "image/*";
                         input.className = "form-control mt-2";
 

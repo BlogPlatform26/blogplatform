@@ -11,12 +11,13 @@ from django.utils.text import slugify
 
 from blog.forms import CommentForm, PostForm
 from blog.analytics import build_live_analytics_context, build_tracking_context
-from blog.models import Category, Comment, Notification, Post, PostImage, UserBox
+from blog.models import Category, Comment, Notification, Post, UserBox
 from blog.services import (
     ANONYMOUS_COMMENT_USERNAME,
     are_users_blocked,
     apply_blog_preferences_to_profile,
     apply_tags_to_post,
+    save_edited_post,
     build_archives_for_user,
     build_calendar_for_user,
     build_month_navigation_urls,
@@ -318,6 +319,8 @@ def create_post(request):
             else:
                 post.save()
                 apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
+                if post.status in ('draft', 'scheduled'):
+                    return redirect(f"{reverse('blog_settings')}?tab=postovi&post_filter={post.status}")
                 return redirect('home')
     else:
         form = PostForm(initial={'allow_comments': True})
@@ -332,22 +335,11 @@ def edit_post(request, post_id):
         author=request.user
     )
 
+    original_status = post.status
     categories = Category.objects.all().order_by('group', 'name', 'id')
 
     if request.method == 'POST':
         form = PostForm(request.POST, request.FILES, instance=post)
-
-        if request.POST.get('delete_image') and post.image:
-            post.image.delete(save=False)
-            post.image = None
-            post.save(update_fields=['image'])
-
-        for image_id in request.POST.getlist('delete_post_image_ids'):
-            post_image = post.images.filter(id=image_id).first()
-
-            if post_image:
-                post_image.image.delete(save=False)
-                post_image.delete()
 
         if form.is_valid():
             post = form.save(commit=False)
@@ -360,11 +352,12 @@ def edit_post(request, post_id):
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
             else:
-                post.save()
-                apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
-
-                for upload in request.FILES.getlist('images'):
-                    PostImage.objects.create(post=post, image=upload)
+                save_edited_post(
+                    post, form,
+                    remove_main=request.POST.get('delete_image'),
+                    remove_ids=request.POST.getlist('delete_post_image_ids'),
+                    uploads=request.FILES.getlist('images'),
+                )
 
                 if post.status == 'published':
                     return redirect(_bp_post_public_url(post))
@@ -383,6 +376,7 @@ def edit_post(request, post_id):
             'form': form,
             'post': post,
             'categories': categories,
+            'return_filter': original_status,
         }
     )
 

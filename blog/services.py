@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.shortcuts import render
 from django.conf import settings
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, F, Q
 from django.db.models.functions import Coalesce, TruncMonth
 from django.urls import reverse
@@ -36,6 +37,7 @@ from .models import (
     Follow,
     PollVote,
     Post,
+    PostImage,
     QuizAnswer,
     Tag,
     UserBlock,
@@ -2945,6 +2947,39 @@ def apply_tags_to_post(post, tag_names):
         tag, _ = Tag.objects.get_or_create(name=name)
         tags.append(tag)
     post.tags.set(tags)
+
+
+def _delete_unused_post_image(storage, name):
+    if Post.objects.filter(image=name).exists() or PostImage.objects.filter(image=name).exists():
+        return
+    storage.delete(name)
+
+
+@transaction.atomic
+def save_edited_post(post, form, *, remove_main, remove_ids, uploads):
+    """Persist a validated edit before removing any of its stored files."""
+    removed = []
+    original = form.initial.get("image")
+    if remove_main and original:
+        removed.append(original)
+        if "image" not in form.files:
+            post.image = None
+
+    if remove_ids:
+        images = PostImage.objects.filter(post=post, pk__in=remove_ids)
+        removed.extend(item.image for item in images if item.image)
+        images.delete()
+
+    post.save()
+    apply_tags_to_post(post, form.cleaned_data.get("tags_list", []))
+    for upload in uploads:
+        PostImage.objects.create(post=post, image=upload)
+
+    for image in removed:
+        transaction.on_commit(
+            lambda storage=image.storage, name=image.name: _delete_unused_post_image(storage, name),
+            robust=True,
+        )
 
 
 def publish_due_posts(author=None):

@@ -48,6 +48,7 @@ from blog.models import (
 from blog.services import (
     apply_blog_preferences_to_profile,
     apply_tags_to_post,
+    save_edited_post,
     annotate_publication_datetime,
     assign_home_image,
     get_allow_anonymous_comments,
@@ -1299,23 +1300,15 @@ def blog_settings(request):
                     post = form.save(commit=False)
                     post.allow_comments = form.cleaned_data.get('allow_comments', True)
                     publish_at = form.cleaned_data.get('publish_at') if submit_action == 'publish' else None
-                    if request.POST.get('delete_image') and post.image:
-                        post.image.delete(save=False)
-                        post.image = None
                     _apply_submit_action_to_post(post, submit_action, publish_at)
                     if post.status == 'published':
                         assign_home_image(post)
-                    delete_ids = request.POST.getlist('delete_post_images')
-                    if delete_ids:
-                        imgs = PostImage.objects.filter(id__in=delete_ids, post=post)
-                        for img in imgs:
-                            if img.image:
-                                img.image.delete(save=False)
-                            img.delete()
-                    post.save()
-                    apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
-                    for upload in request.FILES.getlist('images'):
-                        PostImage.objects.create(post=post, image=upload)
+                    save_edited_post(
+                        post, form,
+                        remove_main=request.POST.get('delete_image'),
+                        remove_ids=request.POST.getlist('delete_post_images'),
+                        uploads=request.FILES.getlist('images'),
+                    )
                     return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
                 messages.error(request, _first_form_error(form))
                 post_filter = 'edit'

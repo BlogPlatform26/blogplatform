@@ -128,6 +128,11 @@ class PostForm(forms.ModelForm):
         self.fields["allow_comments"].widget.attrs.update({"class": "form-check-input"})
 
         if self.instance and getattr(self.instance, "pk", None):
+            # Existing files are displayed separately. Only validate a new upload
+            # so a missing stored file cannot prevent edits or its removal.
+            if self.is_bound and self.add_prefix("image") not in self.files:
+                self.fields.pop("image")
+
             try:
                 existing = list(self.instance.tags.all().values_list("name", flat=True))
                 if existing:
