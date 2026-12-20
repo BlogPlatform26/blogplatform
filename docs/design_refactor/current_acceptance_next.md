@@ -174,3 +174,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-20 [U07 and U05 deletion confirmations](post_delete_confirmation.md). Long titles and comments wrap on four widths. Cancel returns to the matching post list, public post or comment. Continue direct authoring, autosave timing, cross-tab and offline recovery, reader interaction states and outstanding U01-U12 and design checks.
 
 2026-12-20 U07 [Unconfirmed draft loss](post_unconfirmed_draft_loss.md) reproduced at 390 on 11d5d15. Prioritize preserving the submitted revision until successful persistence and protecting newer work in another tab. The fix and verification remain open.
+
+2026-12-20 U07 [Recovery after failed saves](post_unconfirmed_draft_loss.md#verified-repair). Confirmed manual and link-triggered HTTP 503 recovery, immediate editing after Back, two tabs, video validation and a suppressed successful redirect. Next verify direct new and edit actions. Simultaneous writes, uploads, session loss, remaining reader interactions and wider U01-U12 and design checks stay open.

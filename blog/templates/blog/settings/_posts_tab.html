@@ -47,6 +47,7 @@
                 }
             }
         };
+        document.dispatchEvent(new Event("postEditorReady"));
     }
 
     function tryInstall(id) {
@@ -935,6 +936,7 @@
 
                         <input type="hidden" name="autosave_draft_id" id="autosavedraftId" value="{{ post_form.instance.pk|default_if_none:'' }}">
                         <input type="hidden" name="next_url" id="newPostNextUrl" value="">
+                        <input type="hidden" name="local_draft_revision" id="newPostRevision" value="{{ request.POST.local_draft_revision|default:'' }}">
 
                         <div class="new-post-top">
 
@@ -1135,7 +1137,9 @@
                     const hasBoundForm = form.dataset.bound === "true";
                     // Legacy shared drafts have no reliable owner; never restore them into another account.
                     const storageKey = form.dataset.localDraftKey;
-                    const clearFlagKey = storageKey + "_clear_after_autodraft";
+                    const revisionInput = document.getElementById("newPostRevision");
+                    let localRevision = revisionInput.value;
+                    let lastSnapshot = "";
                     let isSubmitting = false;
                     let isRestoring = false;
 
@@ -1224,27 +1228,47 @@
                         return title.length > 0 || text.length > 0 || (data.video_url || "").trim().length > 0;
                     }
 
-                    function saveLocalDraft() {
-                        if (isRestoring || isSubmitting) {
-                            return;
-                        }
-
-                        const data = getFormDataForStorage();
-
-                        if (!hasUsefulContent(data)) {
-                            localStorage.removeItem(storageKey);
-                            return;
-                        }
-
-                        localStorage.setItem(storageKey, JSON.stringify(data));
+                    function wasSaved(revision) {
+                        return revision && sessionStorage.getItem(storageKey + "_saved") === revision;
                     }
 
-                    function clearLocalDraft() {
-                        localStorage.removeItem(storageKey);
+                    function saveLocalDraft() {
+                        if (isRestoring) return;
+                        const data = getFormDataForStorage();
+                        const snapshot = JSON.stringify(data);
+                        // A blur or submit in an older tab must not rewrite a newer edit.
+                        if (snapshot === lastSnapshot) return;
+                        lastSnapshot = snapshot;
+                        if (!hasUsefulContent(data)) {
+                            removeRevision(localRevision);
+                            localRevision = "";
+                            return;
+                        }
+                        localRevision = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                            byte => byte.toString(16).padStart(2, "0")).join("");
+                        localStorage.setItem(storageKey, JSON.stringify({ ...data, revision: localRevision }));
+                    }
+
+                    function removeRevision(revision) {
+                        if (!revision) return;
+                        const raw = localStorage.getItem(storageKey);
+                        if (!raw) return;
+                        try {
+                            if (JSON.parse(raw)?.revision === revision && localStorage.getItem(storageKey) === raw) {
+                                localStorage.removeItem(storageKey);
+                            }
+                        } catch (error) {
+                            // A malformed copy cannot be identified as this revision.
+                        }
+                    }
+
+                    function prepareSubmission() {
+                        // Keep the recovery copy until the server confirms this revision.
+                        revisionInput.value = localRevision;
+                        isSubmitting = true;
                     }
 
                     function clearForm() {
-                        if (hasBoundForm) return;
                         const titleInput = getField("id_title");
                         const videoInput = getField("id_video_url");
                         const tagsInput = getField("id_tags_input");
@@ -1285,11 +1309,12 @@
                             return;
                         }
 
-                        if (!hasUsefulContent(data)) {
-                            localStorage.removeItem(storageKey);
+                        if (!data || !hasUsefulContent(data)) {
+                            if (localStorage.getItem(storageKey) === raw) localStorage.removeItem(storageKey);
                             return;
                         }
 
+                        localRevision = data.revision || "";
                         isRestoring = true;
 
                         const titleInput = getField("id_title");
@@ -1307,28 +1332,26 @@
                         setSelectedCategory(data.category || "");
                         setContentHtml(data.content || "");
 
-                        setTimeout(function () {
-                            isRestoring = false;
-                        }, 300);
+                        isRestoring = false;
+                        if (localRevision) {
+                            lastSnapshot = JSON.stringify(getFormDataForStorage());
+                        } else {
+                            // Upgrade a draft written by the previous version of this form.
+                            saveLocalDraft();
+                        }
                     }
 
                     function attachLocalSaveListeners() {
+                        restoreLocalDraft();
                         form.addEventListener("input", saveLocalDraft);
                         form.addEventListener("change", saveLocalDraft);
-
                         const editor = getEditor();
                         if (editor) {
-                            editor.on("instanceReady", function () {
-                                restoreLocalDraft();
-                                editor.on("change", saveLocalDraft);
-                            });
-
-                            if (editor.status === "ready") {
-                                restoreLocalDraft();
-                                editor.on("change", saveLocalDraft);
-                            }
+                            editor.on("change", saveLocalDraft);
                         } else {
-                            restoreLocalDraft();
+                            document.addEventListener("postEditorReady", function () {
+                                getEditor().on("change", saveLocalDraft);
+                            }, { once: true });
                         }
                     }
 
@@ -1345,10 +1368,6 @@
                         }
 
                         if (!form.reportValidity()) return;
-                        isSubmitting = true;
-
-                        clearLocalDraft();
-                        sessionStorage.setItem(clearFlagKey, "1");
 
                         nextUrlInput.value = url;
 
@@ -1360,30 +1379,29 @@
                             hidden.name = "save_draft";
                             hidden.value = "1";
                             form.appendChild(hidden);
+                            prepareSubmission();
                             form.submit();
                         }
                     }
 
-                    if (sessionStorage.getItem(clearFlagKey) === "1") {
-                        clearLocalDraft();
-                        clearForm();
-                        sessionStorage.removeItem(clearFlagKey);
-                    }
-
                     attachLocalSaveListeners();
 
-                    window.addEventListener("pageshow", function () {
-                        if (sessionStorage.getItem(clearFlagKey) === "1") {
-                            clearLocalDraft();
+                    window.addEventListener("pageshow", function (event) {
+                        if (!event.persisted || !isSubmitting) return;
+                        isSubmitting = false;
+                        nextUrlInput.value = "";
+                        if (wasSaved(localRevision)) {
+                            removeRevision(localRevision);
+                            isRestoring = true;
                             clearForm();
-                            sessionStorage.removeItem(clearFlagKey);
+                            localRevision = "";
+                            lastSnapshot = "";
+                            isRestoring = false;
+                            restoreLocalDraft();
                         }
                     });
 
-                    form.addEventListener("submit", function () {
-                        isSubmitting = true;
-                        clearLocalDraft();
-                    });
+                    form.addEventListener("submit", prepareSubmission);
 
                     document.addEventListener("click", function (event) {
                         const link = event.target.closest("a[href]");

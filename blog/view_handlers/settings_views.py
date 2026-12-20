@@ -4,6 +4,7 @@ from django.contrib.auth import logout
 import base64
 import json
 import os
+import re
 import uuid
 from collections import defaultdict
 from datetime import timedelta
@@ -1356,6 +1357,11 @@ def blog_settings(request):
                         PostImage.objects.create(post=post, image=upload)
 
                     next_url = request.POST.get('next_url', '').strip()
+
+                    # A lost redirect must not resurrect a draft on the next settings visit.
+                    revision = request.POST.get('local_draft_revision', '')
+                    if re.fullmatch(r'[0-9a-f]{32}', revision):
+                        request.session['saved_post_revision'] = revision
 
                     if (
                         submit_action == 'draft'

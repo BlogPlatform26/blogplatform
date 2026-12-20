@@ -2,6 +2,26 @@
 {% load static %}
 
 {% block content %}
+{% if request.session.saved_post_revision %}
+<script id="savedPostRevision">
+(function () {
+    const key = "blogplatform_new_post_draft_{{ request.user.id }}";
+    const saved = "{{ request.session.saved_post_revision|escapejs }}";
+    // Back may restore an editor without requesting a fresh page.
+    sessionStorage.setItem(key + "_saved", saved);
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    try {
+        if (JSON.parse(raw)?.revision === saved && localStorage.getItem(key) === raw) {
+            localStorage.removeItem(key);
+        }
+    } catch (error) {
+        // Leave unrecognized data alone.
+    }
+})();
+</script>
+{% endif %}
+
 <link rel="stylesheet" href="{% static 'blog/css/blog_settings.css' %}?v=preferences-1">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet"/>
 

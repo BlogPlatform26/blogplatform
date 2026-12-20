@@ -56,6 +56,35 @@ class PostAuthoringWorkflowTests(TestCase):
         self.assertContains(self.client.get(edit), long_category.name)
         self.assertEqual(Post.objects.count(), 1)
 
+    def test_local_revision_acknowledged_only_on_success(self):
+        revision = "ab" * 16
+        data = self.data(category="", publish_post="1", local_draft_revision=revision)
+        invalid = self.client.post(self.dashboard, data)
+        self.assertNotIn("saved_post_revision", self.client.session)
+        self.assertContains(invalid, f'id="newPostRevision" value="{revision}"')
+        self.assertFalse(Post.objects.exists())
+
+        actions = ({"save_draft": "1"}, {"save_draft": "1", "next_url": "/"}, {"publish_post": "1"})
+        for index, action in enumerate(actions):
+            with self.subTest(action=action):
+                revision = str(index) * 32
+                response = self.client.post(self.dashboard, self.data(local_draft_revision=revision, **action))
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(self.client.session["saved_post_revision"], revision)
+                # Reopen directly, as if the browser never received the redirect.
+                reopened = self.client.get(self.dashboard)
+                self.assertContains(reopened, f'const saved = "{revision}"')
+                self.assertContains(reopened, f'const key = "blogplatform_new_post_draft_{self.owner.pk}"')
+                if "next_url" in action:
+                    self.assertEqual(response.url, "/")
+
+    def test_invalid_revision_does_not_prevent_save_or_create_receipt(self):
+        data = self.data(save_draft="1", local_draft_revision="unexpected value")
+        response = self.client.post(self.dashboard, data)
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("saved_post_revision", self.client.session)
+        self.assertEqual(Post.objects.filter(author=self.owner, status="draft").count(), 1)
+
     def test_empty_autosave_does_not_create_post(self):
         response = self.client.post(reverse("autosave_post_draft"), {"content": "<p>&nbsp;</p>"})
         self.assertEqual(response.status_code, 200)

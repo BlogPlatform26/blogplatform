@@ -3,20 +3,30 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 const { test } = require('node:test');
+const { webcrypto } = require('node:crypto');
 
 // Run the actual template script with lightweight form/storage adapters.
 const template = readFileSync(join(__dirname, 'templates/blog/settings/_posts_tab.html'), 'utf8');
 const source = template.match(/<script id="newPostAutoDraftScript">([\s\S]*?)<\/script>/)[1];
+const settings = readFileSync(join(__dirname, 'templates/blog/blog_settings.html'), 'utf8');
+const receipt = settings.match(/<script id="savedPostRevision">([\s\S]*?)<\/script>/)[1];
+function acknowledge(owner, local, session, saved) {
+    if (!saved) return;
+    runInNewContext(receipt.replace('{{ request.user.id }}', owner)
+        .replace('{{ request.session.saved_post_revision|escapejs }}', saved),
+        { localStorage: local, sessionStorage: session });
+}
 function storage() {
     const values = new Map();
     return { getItem: key => values.get(key) ?? null,
         setItem: (key, value) => values.set(key, String(value)),
         removeItem: key => values.delete(key) };
 }
-function page(owner, local, session, { bound = false, title = '', content = '', video = '' } = {}) {
-    const events = {}, documentEvents = {}, editorEvents = {};
+function page(owner, local, session, { bound = false, title = '', content = '', video = '', saved = '' } = {}) {
+    acknowledge(owner, local, session, saved);
+    const events = {}, documentEvents = {}, editorEvents = {}, windowEvents = {};
     const fields = Object.fromEntries(['id_title', 'id_content', 'id_video_url', 'id_tags_input',
-        'id_publish_at', 'id_allow_comments', 'newPostNextUrl'].map(id => [id, { value: '', checked: true }]));
+        'id_publish_at', 'id_allow_comments', 'newPostNextUrl', 'newPostRevision'].map(id => [id, { value: '', checked: true }]));
     fields.id_title.value = title;
     fields.id_content.value = content;
     fields.id_video_url.value = video;
@@ -38,11 +48,17 @@ function page(owner, local, session, { bound = false, title = '', content = '', 
         createElement: () => ({ set innerHTML(value) { this.textContent = value.replace(/<[^>]*>/g, ''); } })
     };
     const CKEDITOR = { instances: { id_content: editor } };
-    runInNewContext(source, { document, window: { CKEDITOR, addEventListener() {}, location: {} },
+    runInNewContext(source, { document, crypto: webcrypto,
+        window: { CKEDITOR, addEventListener(name, callback) { windowEvents[name] = callback; }, location: {} },
         CKEDITOR, localStorage: local, sessionStorage: session, CSS: { escape: value => value },
         setTimeout: callback => callback() });
     documentEvents.DOMContentLoaded();
     return { form, fields, html: () => html,
+        back(revision = '') {
+            acknowledge(owner, local, session, revision);
+            windowEvents.pageshow({ persisted: true });
+        },
+        blur() { events.change(); },
         typeVideo(value) { fields.id_video_url.value = value; events.input(); },
         type(newTitle, newContent) { fields.id_title.value = newTitle; html = newContent; events.input(); },
         navigate() { const link = { href: '/blog/settings/?tab=postovi&post_filter=draft',
@@ -73,15 +89,17 @@ test('legacy unowned data is never attributed to a newly signed-in author', () =
     assert.notEqual(local.getItem('blogplatform_new_post_form'), null);
 });
 
-test('an automatic-save clear flag affects only its own author', () => {
+test('a successful automatic save clears only its matching draft', () => {
     const local = storage(), session = storage();
     const a = page('A', local, session); a.type('A title', '<p>A content</p>'); a.navigate();
     page('B', local, session).type('B title', '<p>B content</p>');
-    assert.equal(page('A', local, session).fields.id_title.value, '');
+    const saved = a.fields.newPostRevision.value;
+    assert.match(saved, /^[0-9a-f]{32}$/);
+    assert.equal(page('A', local, session, { saved }).fields.id_title.value, '');
     assert.equal(page('B', local, session).fields.id_title.value, 'B title');
 });
 
-test('server-bound retry wins over saved local values and automatic-save clearing', () => {
+test('server-bound retry wins over saved local values', () => {
     const local = storage(), session = storage();
     const a = page('A', local, session); a.type('Old', '<p>Old</p>'); a.navigate();
     const retry = page('A', local, session, { bound: true, title: ' ', content: '<p>Keep invalid submission</p>' });
@@ -118,4 +136,67 @@ test('bound video retry takes precedence and removing video persists', () => {
     const emptyLocal = storage();
     page('A', emptyLocal, storage()).typeVideo('   ');
     assert.equal(emptyLocal.getItem('blogplatform_new_post_draft_A'), null);
+});
+
+test('manual submit and navigation retain content and video without acknowledgement', () => {
+    for (const manual of [true, false]) {
+        const local = storage(), session = storage();
+        const a = page('A', local, session);
+        a.type('First', '<p>Unsent</p>');
+        a.typeVideo('https://youtu.be/abcdefghijk');
+        if (manual) a.form.requestSubmit();
+        else a.navigate();
+        assert.equal(a.form.submissions, 1);
+        const retry = page('A', local, session);
+        assert.equal(retry.fields.id_title.value, 'First');
+        assert.equal(retry.html(), '<p>Unsent</p>');
+        assert.equal(retry.fields.id_video_url.value, 'https://youtu.be/abcdefghijk');
+        retry.form.requestSubmit();
+        const saved = retry.fields.newPostRevision.value;
+        assert.equal(page('A', local, session, { saved }).html(), '');
+    }
+});
+
+test('older tab blur, navigation, delayed acknowledgement and Back preserve the newer draft', () => {
+    for (const late of [false, true]) {
+        const local = storage(), session = storage();
+        const a = page('A', local, session);
+        a.type('Old', '<p>Old</p>');
+        const b = page('A', local, storage());
+        if (!late) b.type('New', '<p>New</p>');
+        a.blur();
+        a.navigate();
+        const saved = a.fields.newPostRevision.value;
+        if (late) b.type('New', '<p>New</p>');
+        a.back(saved);
+        assert.equal(a.html(), '<p>New</p>');
+        assert.equal(page('A', local, session, { saved }).fields.id_title.value, 'New');
+    }
+});
+
+test('Back after failure releases navigation and tracks immediate edits', () => {
+    const local = storage(), session = storage();
+    const a = page('A', local, session);
+    a.type('First', '<p>First</p>');
+    a.navigate();
+    a.back();
+    assert.equal(a.fields.newPostNextUrl.value, '');
+    a.type('Corrected', '<p>Second</p>');
+    assert.equal(page('A', local, session).html(), '<p>Second</p>');
+    a.navigate();
+    assert.equal(a.form.submissions, 2);
+    a.back(a.fields.newPostRevision.value);
+    assert.equal(a.html(), '');
+    assert.equal(page('A', local, session).fields.id_title.value, '');
+});
+
+test('a per-author draft predating revisions can be recovered and acknowledged', () => {
+    const local = storage(), session = storage();
+    local.setItem('blogplatform_new_post_draft_A', JSON.stringify({ title: 'Older format', content: '<p>Safe</p>' }));
+    const a = page('A', local, session);
+    assert.equal(a.html(), '<p>Safe</p>');
+    a.navigate();
+    const saved = a.fields.newPostRevision.value;
+    assert.match(saved, /^[0-9a-f]{32}$/);
+    assert.equal(page('A', local, session, { saved }).html(), '');
 });
