@@ -1231,8 +1231,9 @@
                 data-bs-target="#navbarSearchInline"
                 aria-expanded="false"
                 aria-controls="navbarSearchInline"
+                aria-label="Pretraga"
                 title="Pretraga">
-            <i class="bi bi-search"></i>
+            <i class="bi bi-search" aria-hidden="true"></i>
         </button>
 
         <!-- ✅ Pretraga unutar navbara (inline) -->
@@ -1240,16 +1241,18 @@
             <form class="d-flex align-items-center"
                   method="GET"
                   action="{% url 'search' %}">
-                <div class="input-group input-group-sm" style="width: 320px;">
+                <div class="input-group input-group-sm flex-nowrap" style="width: 320px;">
                     <input id="navbarSearchInput"
                            class="form-control"
                            type="search"
                            name="q"
+                           aria-label="Pojam za pretragu"
                            placeholder="Pretraži..."
                            value="{{ request.GET.q|default:'' }}">
 
-                    <button id="navbarSearchSubmitBtn" class="btn btn-outline-light navbar-search-submit" type="submit" title="Pretraži">
-                        <i class="bi bi-search"></i>
+                    <button id="navbarSearchSubmitBtn" class="btn btn-outline-light navbar-search-submit" type="submit"
+                            aria-label="Pretraži" title="Pretraži">
+                        <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
                 </div>
             </form>
@@ -1797,12 +1800,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const collapse = bootstrap.Collapse.getOrCreateInstance(searchCollapseEl, { toggle: false });
 
     searchCollapseEl.addEventListener("shown.bs.collapse", function () {
-        setTimeout(() => input.focus(), 50);
+        input.focus();
     });
 
     document.addEventListener("keydown", function (e) {
         const isOpen = searchCollapseEl.classList.contains("show");
         if (isOpen && e.key === "Escape") {
+            if (searchCollapseEl.contains(e.target)) {
+                e.preventDefault();
+                toggleBtn.focus();
+            }
             collapse.hide();
         }
     });
@@ -3820,6 +3827,11 @@ html body #globalNavbar #navbarSearchInput:focus {
     outline: 0 !important;
     box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25) !important;
     text-shadow: none !important;
+}
+
+html body #globalNavbar #navbarSearchInput.form-control:focus-visible {
+    outline: 3px solid #084298 !important;
+    outline-offset: -3px;
 }
 
 #globalNavbar #navbarSearchInput::placeholder,

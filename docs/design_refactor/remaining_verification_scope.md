@@ -299,3 +299,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-17 [Account keyboard checks](account_keyboard.md). U02 core form requirements covered for the recorded fixtures. U03 deactivated-account recovery, resend and email change verified through the browser. U10 edit focus strengthened. Remaining browser expiry and account variants, U01 discovery, the other route checks and the full design matrix stay open.
 
 2026-12-17 [U03 expiry and account notices](account_expiry.md). Expired signup, reactivation and email change verified with fresh-link recovery and synthetic cancellation of pending deletion. The core U03 fixtures are covered. Continue U01 discovery, remaining journeys and the full 37-design matrix.
+
+2026-12-20 [U01 guest discovery](discovery_search_keyboard.md). Search field and submit stay together on six widths. Escape restores focus. Guest search scopes and featured tag clearing covered at four widths. Premium CSS contrast bounded. Continue signed-in navigation, pointer states and remaining 37-design and U01-U12 checks.

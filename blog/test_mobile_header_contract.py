@@ -42,6 +42,21 @@ class MobileHeaderContractTests(TestCase):
                 self.assertIn("width: 100% !important;", content)
                 self.assertIn("min-width: 44px !important;", content)
 
+    def test_guest_search_controls_are_named_and_stay_in_one_group(self):
+        for route in ("home", "search"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                html = response.content.decode(response.charset)
+                toggle, rest = html.split('id="searchToggleBtn"', 1)[1].split("</button>", 1)
+                form = rest.split("</form>", 1)[0]
+                self.assertIn('aria-label="Pretraga"', toggle)
+                self.assertIn('aria-controls="navbarSearchInline"', toggle)
+                self.assertIn('class="input-group input-group-sm flex-nowrap"', form)
+                self.assertIn('aria-label="Pojam za pretragu"', form)
+                self.assertIn('aria-label="Pretraži"', form)
+                self.assertIn('type="submit"', form)
+                self.assertIn('name="q"', form)
+
     def test_direct_post_forms_keep_mobile_profile_menu_and_guest_login_links(self):
         guest = self.client.get(reverse("home"))
         self.assertContains(guest, 'href="/login/"')
