@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ heading }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 1rem; color: #172033; background: white; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 36rem; margin: 2rem auto; overflow-wrap: anywhere; }
+        h1 { font-size: 1.5rem; }
+        blockquote { margin: 1rem 0; padding: .75rem; background: #f1f5f9; white-space: pre-wrap; }
+        form { display: flex; flex-wrap: wrap; gap: .75rem; }
+        button, a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+            padding: .5rem .875rem; border-radius: .5rem; font: inherit; font-weight: 600; cursor: pointer; }
+        a { color: #184bb4; }
+        button { border: 0; color: white; background: #a71d2a; }
+        :focus-visible { outline: 3px solid #163b76; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>{{ heading }}</h1>
+    <p>{{ prompt }}</p>
+    <blockquote>{{ preview }}</blockquote>
+    <form method="post">
+        {% csrf_token %}
+        <a href="{{ cancel_url }}">Odustani</a>
+        <button type="submit">Trajno obriši</button>
+    </form>
+</main>
+</body>
+</html>

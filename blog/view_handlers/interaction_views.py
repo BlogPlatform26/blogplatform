@@ -153,11 +153,11 @@ def create_comment(request, pk):
 def delete_comment(request, comment_id):
     comment = get_object_or_404(Comment, id=comment_id, author=request.user)
     post = comment.post
-    post_id = post.id
     if request.method == 'POST':
         comment.delete()
         return redirect(_bp_post_public_url(post))
-    return render(request, 'blog/delete_comment.html', {'comment': comment})
+    cancel_url = _bp_comment_public_url(comment) if post.status == 'published' else reverse('home')
+    return render(request, 'blog/delete_comment.html', {'comment': comment, 'cancel_url': cancel_url})
 
 
 @login_required

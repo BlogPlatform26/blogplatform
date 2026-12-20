@@ -402,4 +402,8 @@ def delete_post(request, post_id):
             metadata={'post_id': post_id_value, 'post_title': post_title},
         )
         return redirect('home')
-    return render(request, 'blog/delete_post.html', {'post': post})
+    if post.status == 'published':
+        cancel_url = _bp_post_public_url(post)
+    else:
+        cancel_url = f"{reverse('blog_settings')}?tab=postovi&post_filter={post.status}"
+    return render(request, 'blog/delete_post.html', {'post': post, 'cancel_url': cancel_url})
