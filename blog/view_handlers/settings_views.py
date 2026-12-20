@@ -47,6 +47,7 @@ from blog.models import (
 from blog.services import (
     apply_blog_preferences_to_profile,
     apply_tags_to_post,
+    acknowledge_editor_save,
     save_post_with_gallery,
     annotate_publication_datetime,
     assign_home_image,
@@ -1307,6 +1308,7 @@ def blog_settings(request):
                         remove_main=request.POST.get('delete_image'),
                         remove_ids=request.POST.getlist('delete_post_images'),
                     )
+                    acknowledge_editor_save(request)
                     return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
                 messages.error(request, _first_form_error(form))
                 post_filter = 'edit'

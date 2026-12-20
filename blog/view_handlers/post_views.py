@@ -16,6 +16,7 @@ from blog.services import (
     ANONYMOUS_COMMENT_USERNAME,
     are_users_blocked,
     apply_blog_preferences_to_profile,
+    acknowledge_editor_save,
     save_post_with_gallery,
     build_archives_for_user,
     build_calendar_for_user,
@@ -317,6 +318,7 @@ def create_post(request):
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
             else:
                 save_post_with_gallery(post, form)
+                acknowledge_editor_save(request)
                 if post.status in ('draft', 'scheduled'):
                     return redirect(f"{reverse('blog_settings')}?tab=postovi&post_filter={post.status}")
                 return redirect('home')
@@ -355,6 +357,7 @@ def edit_post(request, post_id):
                     remove_main=request.POST.get('delete_image'),
                     remove_ids=request.POST.getlist('delete_post_image_ids'),
                 )
+                acknowledge_editor_save(request)
 
                 if post.status == 'published':
                     return redirect(_bp_post_public_url(post))

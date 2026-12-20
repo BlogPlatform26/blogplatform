@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block content %}
+{% include "blog/components/post_submission_receipts.html" %}
 {% if request.session.saved_post_revision %}
 <script id="savedPostRevision">
 (function () {

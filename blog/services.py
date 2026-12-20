@@ -2963,6 +2963,14 @@ def _store_post_image(field, upload, written):
     written.append((field.storage, field.name))
 
 
+def acknowledge_editor_save(request):
+    """Keep recent receipts across tabs without storing any draft text."""
+    revision = request.POST.get("editor_revision", "")
+    if re.fullmatch(r"[0-9a-f]{32}", revision):
+        recent = request.session.get("saved_editor_revisions", [])
+        request.session["saved_editor_revisions"] = [*recent[-7:], revision]
+
+
 def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
     """Save a validated post and compensate for failed database writes."""
     written = []

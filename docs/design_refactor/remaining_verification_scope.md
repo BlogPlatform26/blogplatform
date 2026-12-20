@@ -313,3 +313,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-20 U07 [Gallery upload and retry](post_gallery_validation.md). Dashboard new and both edit forms reject invalid batches before persistence. Continue main image replacement, interrupted writes, session recovery, remaining reader states and the full U01–U12 and 37-design matrix.
 
 2026-12-20 U07 [Main image replacement and interrupted writes](post_main_image_replacement.md). Both editors retain saved previews on rejection. Tested tag and gallery failures roll back rows and clean unreferenced uploads. Desktop gains the replacement control. Continue session loss, simultaneous writes, direct recovery, narrow height variability and remaining U01–U12 and design checks.
+
+2026-12-20 U07 [Recovery after session expiry](post_session_recovery.md). All four editor returns and retries verified. The spacing selector resolves the transient height difference in settled measurements. Continue simultaneous writes and direct recovery beyond session expiry, remaining reader states and the full U01–U12 and 37-design matrix.

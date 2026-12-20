@@ -293,6 +293,7 @@
 <div class="edit-post-card">
     <form method="POST" enctype="multipart/form-data" id="editPostForm" class="post-authoring-form">
         {% include "blog/components/post_form_controls.html" %}
+        {% include "blog/components/post_submission_recovery.html" with request=request form=form post_id=post.pk only %}
         {% csrf_token %}
 
         {% if form.non_field_errors %}

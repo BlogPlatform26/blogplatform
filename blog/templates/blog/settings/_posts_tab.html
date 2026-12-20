@@ -396,6 +396,7 @@
                 <div class="settings-edit-post-card">
                     <form method="POST" enctype="multipart/form-data" id="settingsEditPostForm" class="post-authoring-form">
                         {% include "blog/components/post_form_controls.html" %}
+                        {% include "blog/components/post_submission_recovery.html" with request=request form=post_form post_id=edit_post.pk only %}
                         {% csrf_token %}
                         <input type="hidden" name="update_post_id" value="{{ edit_post.id }}">
 

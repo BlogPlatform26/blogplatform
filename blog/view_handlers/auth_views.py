@@ -1,7 +1,8 @@
-from blog.models import AccountStatus
+from blog.models import AccountStatus, Post
 import hashlib
 import json
 import logging
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -19,6 +20,7 @@ from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
@@ -1037,6 +1039,31 @@ def reactivate_account(request, uidb64, token):
 
 _blogplatform_original_custom_login = custom_login
 
+
+def _post_editor_return(request):
+    """Rebuild only local editor URLs after login. Never forward a submitted POST."""
+    target = request.GET.get("next", "")
+    dashboard = reverse("blog_settings") + "?tab=postovi&post_filter="
+    if target == reverse("create_post"):
+        return reverse("create_post")
+    if target == dashboard + "new":
+        return dashboard + "new"
+
+    match = re.fullmatch(r"/post/([0-9]{1,18})/edit/", target)
+    if match:
+        post_id = int(match[1])
+        destination = reverse("edit_post", args=[post_id])
+    else:
+        match = re.fullmatch(re.escape(dashboard) + r"edit&post_id=([0-9]{1,18})", target)
+        if not match:
+            return None
+        post_id = int(match[1])
+        destination = f"{dashboard}edit&post_id={post_id}"
+    if Post.objects.filter(pk=post_id, author=request.user).exists():
+        return destination
+    return None
+
+
 def custom_login(request):
     if request.method == "POST":
         login_identifier = (request.POST.get("username") or "").strip()
@@ -1102,7 +1129,7 @@ def custom_login(request):
                 metadata={"login_identifier": login_identifier},
             )
 
-            return redirect("home")
+            return redirect(_post_editor_return(request) or "home")
 
         if user_obj and user_obj.check_password(password):
             try:

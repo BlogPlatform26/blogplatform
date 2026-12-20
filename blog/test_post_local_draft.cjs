@@ -200,3 +200,78 @@ test('a per-author draft predating revisions can be recovered and acknowledged',
     assert.match(saved, /^[0-9a-f]{32}$/);
     assert.equal(page('A', local, session, { saved }).html(), '');
 });
+
+// Submission recovery uses only this tab, the current account and the exact editor.
+const recoveryTemplate = readFileSync(join(__dirname, 'templates/blog/components/post_submission_recovery.html'), 'utf8');
+const recoverySource = recoveryTemplate.match(/<script id="postSubmissionRecovery">([\s\S]*?)<\/script>/)[1];
+const receiptTemplate = readFileSync(join(__dirname, 'templates/blog/components/post_submission_receipts.html'), 'utf8');
+const cleanupSource = receiptTemplate.match(/<script id="clearSavedEditorCopies">([\s\S]*?)<\/script>/)[1];
+
+function submission(sessionStorage, owner = '1', post = '42', bound = 'false') {
+    const events = {};
+    const panel = {
+        hidden: true, dataset: { owner, post, bound },
+        querySelectorAll: () => ['restore', 'discard'].map(key => ({
+            addEventListener(name, fn) { events[key] = fn; }
+        }))
+    };
+    const elements = {};
+    for (const key of ['title', 'content', 'tags_input', 'video_url', 'publish_at', 'category',
+        'allow_comments', 'editor_revision', 'delete_image', 'image', 'csrfmiddlewaretoken']) {
+        elements[key] = { value: '', focus() {} };
+    }
+    const form = {
+        elements, id: 'editPostForm',
+        addEventListener(name, fn) { events[name] = fn; },
+        querySelector: name => name === '.post-recovery' ? panel : null,
+        querySelectorAll: () => []
+    };
+    const document = { currentScript: { closest: () => form } };
+    runInNewContext(recoverySource, { window: {}, crypto: webcrypto, document, sessionStorage });
+    return { events, elements, panel };
+}
+
+test('recovery requires the same author and editor, leaves bound errors intact and excludes sensitive fields', () => {
+    const tab = storage();
+    const first = submission(tab);
+    first.elements.title.value = 'Draft';
+    first.elements.content.value = '<p>Draft text</p>';
+    first.elements.allow_comments.checked = true;
+    first.elements.video_url.value = 'https://youtu.be/abcdefghijk';
+    for (const name of ['csrfmiddlewaretoken', 'delete_image', 'image']) first.elements[name].value = 'excluded';
+    first.events.submit({});
+    assert.doesNotMatch(tab.getItem('post_submission:1:editPostForm:42'), /excluded/);
+    assert.ok(submission(tab, '2').panel.hidden);
+    assert.ok(submission(tab, '1', '43').panel.hidden);
+    assert.ok(submission(tab, '1', '42', 'true').panel.hidden);
+    const returned = submission(tab);
+    assert.equal(returned.panel.hidden, false);
+    assert.equal(returned.elements.title.value, '');
+    returned.events.restore();
+    for (const name of ['title', 'content', 'video_url']) {
+        assert.equal(returned.elements[name].value, first.elements[name].value);
+    }
+    assert.ok(returned.elements.allow_comments.checked);
+    submission(tab).events.discard();
+    assert.ok(submission(tab).panel.hidden);
+});
+
+test('a receipt removes only matching copies of the signed-in author', () => {
+    const tab = storage();
+    const keys = ['1:editPostForm:42', '1:editPostForm:43', '2:editPostForm:42'].map(k => 'post_submission:' + k);
+    keys.forEach((key, index) => tab.setItem(key, JSON.stringify({ revision: index === 1 ? 'other' : 'saved' })));
+    const document = { getElementById: () => ({ textContent: '["saved"]' }) };
+    runInNewContext(cleanupSource.replace('{{ request.user.pk }}', '1'),
+        { document, sessionStorage: { ...tab, length: keys.length, key: i => keys[i] } });
+    assert.equal(tab.getItem(keys[0]), null);
+    assert.ok(tab.getItem(keys[1]));
+    assert.ok(tab.getItem(keys[2]));
+});
+
+test('unavailable tab storage does not prevent submit or send a false receipt', () => {
+    const fail = () => { throw new Error('unavailable'); };
+    const page = submission({ getItem: fail, setItem: fail });
+    page.events.submit({});
+    assert.equal(page.elements.editor_revision.value, '');
+    assert.ok(page.panel.hidden);
+});

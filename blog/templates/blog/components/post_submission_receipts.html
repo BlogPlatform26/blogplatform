@@ -1,0 +1,23 @@
+{% if request.session.saved_editor_revisions %}
+{{ request.session.saved_editor_revisions|json_script:"savedEditorRevisions" }}
+<script id="clearSavedEditorCopies">
+(() => {
+    const saved = JSON.parse(document.getElementById("savedEditorRevisions").textContent);
+    const prefix = "post_submission:{{ request.user.pk }}:";
+    try {
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+            const key = sessionStorage.key(i);
+            if (!key?.startsWith(prefix)) continue;
+            try {
+                const copy = JSON.parse(sessionStorage.getItem(key));
+                if (saved.includes(copy?.revision)) sessionStorage.removeItem(key);
+            } catch {
+                // Leave unrecognized copies alone.
+            }
+        }
+    } catch {
+        // Session storage is optional.
+    }
+})();
+</script>
+{% endif %}

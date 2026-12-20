@@ -1,0 +1,77 @@
+<aside hidden class="post-recovery alert alert-light border" aria-label="Oporavak teksta"
+       data-owner="{{ request.user.pk }}" data-post="{{ post_id|default:'new' }}"
+       data-bound="{{ form.is_bound|yesno:'true,false' }}">
+    <p>Spremanje nije potvrđeno. U ovoj kartici postoji kopija teksta. Vraćanje će zamijeniti trenutačni unos.</p>
+    <p>Slike po potrebi ponovno odaberi.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary">Vrati unos</button>
+        <button type="button" class="btn btn-outline-dark">Odbaci kopiju</button>
+    </div>
+</aside>
+<input type="hidden" name="editor_revision">
+<script id="postSubmissionRecovery">
+(() => {
+    const form = document.currentScript.closest("form");
+    const panel = form.querySelector(".post-recovery");
+    const { owner, post, bound } = panel.dataset;
+    const key = "post_submission:" + owner + ":" + form.id + ":" + post;
+    const editor = () => window.editors?.id_content || window.CKEDITOR?.instances?.id_content;
+    const fields = form.elements;
+    const names = ["title", "video_url", "tags_input", "publish_at"];
+
+    // Only keep the submitted text in this tab. Never replay a submit, file or deletion.
+    form.addEventListener("submit", event => {
+        if (event.defaultPrevented || event.submitter?.name === "restore_post") return;
+        fields.editor_revision.value = "";
+        try {
+            const revision = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                byte => byte.toString(16).padStart(2, "0")).join("");
+            const copy = {
+                revision,
+                content: editor()?.getData() ?? fields.content.value,
+                category: fields.category?.value || "",
+                allow_comments: fields.allow_comments.checked
+            };
+            for (const name of names) copy[name] = fields[name].value;
+            sessionStorage.setItem(key, JSON.stringify(copy));
+            fields.editor_revision.value = revision;
+        } catch {
+            // A restricted browser or a full tab store must not prevent a normal save.
+        }
+    });
+
+    let copy;
+    try {
+        copy = JSON.parse(sessionStorage.getItem(key));
+        if (!copy || !/^[0-9a-f]{32}$/.test(copy.revision)) return;
+    } catch {
+        return;
+    }
+    if (bound === "true") return;
+
+    const [restore, discard] = panel.querySelectorAll("button");
+    restore.addEventListener("click", () => {
+        for (const name of names) fields[name].value = copy[name] || "";
+        fields.allow_comments.checked = copy.allow_comments;
+        const select = form.querySelector("select[name=category]");
+        if (select) {
+            select.value = copy.category;
+            select.dispatchEvent(new Event("change"));
+        } else {
+            for (const radio of form.querySelectorAll("input[name=category]")) {
+                radio.checked = radio.value === copy.category;
+            }
+        }
+        fields.content.value = copy.content;
+        editor()?.setData(copy.content);
+        panel.hidden = true;
+        fields.title.focus();
+    });
+    discard.addEventListener("click", () => {
+        sessionStorage.removeItem(key);
+        panel.hidden = true;
+        fields.title.focus();
+    });
+    panel.hidden = false;
+})();
+</script>
