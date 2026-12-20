@@ -2956,8 +2956,8 @@ def _delete_unused_post_image(storage, name):
 
 
 @transaction.atomic
-def save_edited_post(post, form, *, remove_main, remove_ids, uploads):
-    """Persist a validated edit before removing any of its stored files."""
+def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
+    """Save a validated post and its gallery before removing old files."""
     removed = []
     original = form.initial.get("image")
     if remove_main and original:
@@ -2972,7 +2972,7 @@ def save_edited_post(post, form, *, remove_main, remove_ids, uploads):
 
     post.save()
     apply_tags_to_post(post, form.cleaned_data.get("tags_list", []))
-    for upload in uploads:
+    for upload in form.cleaned_data["images"]:
         PostImage.objects.create(post=post, image=upload)
 
     for image in removed:

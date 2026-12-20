@@ -357,7 +357,7 @@
                             </label>
 
                             <div id="editPostImagesWrapper">
-                                <input id="editImages" type="file" name="images" class="form-control" accept="image/*" multiple>
+                                {% include "blog/components/post_gallery_input.html" with field=form.images input_id="editImages" direct=True only %}
                             </div>
 
                             <button type="button" class="btn btn-outline-primary edit-post-image-add mt-2" id="addEditPostImageInput">
@@ -365,7 +365,7 @@
                             </button>
 
                             <div class="small text-muted mt-1">
-                                Možeš odabrati više slika odjednom ili dodati jednu po jednu.
+                                Možeš dodati do 5 slika odjednom ili jednu po jednu.
                             </div>
                         </div>
 

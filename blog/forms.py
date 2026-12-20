@@ -11,7 +11,7 @@ import re
 from html import unescape
 
 from .html_sanitizer import sanitize_post_html
-from .models import Category, Post, Comment, Profile, UserBox, BugReport, AuthorQuestion, extract_youtube_video_id
+from .models import Category, Post, Comment, Profile, UserBox, BugReport, AuthorQuestion, extract_youtube_video_id, validate_image_size
 
 
 class PostForm(forms.ModelForm):
@@ -228,6 +228,39 @@ class PostForm(forms.ModelForm):
             cleaned_data["publish_at"] = publish_at
 
         return cleaned_data
+
+
+class GalleryInput(forms.FileInput):
+    allow_multiple_selected = True
+
+
+class GalleryField(forms.Field):
+    widget = GalleryInput
+
+    def to_python(self, files):
+        if not files:
+            return []
+        if not isinstance(files, (list, tuple)):
+            files = [files]
+        if len(files) > 5:
+            raise forms.ValidationError("Odjednom možeš dodati najviše 5 slika. Ponovno odaberi slike.")
+
+        field = forms.ImageField(error_messages={"invalid_image": "Datoteka nije ispravna slika."})
+        images = []
+        for index, upload in enumerate(files, start=1):
+            try:
+                validate_image_size(upload)
+                images.append(field.clean(upload))
+            except forms.ValidationError as exc:
+                raise forms.ValidationError(
+                    "Slika %(index)s nije prihvaćena. %(reason)s Ponovno odaberi slike.",
+                    params={"index": index, "reason": exc.messages[0]},
+                ) from exc
+        return images
+
+
+class PostGalleryForm(PostForm):
+    images = GalleryField(required=False)
 
 
 class CommentForm(forms.ModelForm):

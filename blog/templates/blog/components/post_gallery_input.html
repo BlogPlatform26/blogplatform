@@ -1,0 +1,7 @@
+<input id="{{ input_id }}" type="file" name="images" class="form-control" accept="image/*" multiple
+       {% if field.errors %}aria-invalid="true" aria-describedby="galleryError"{% endif %}>
+{% if field.errors %}
+    <div id="galleryError" class="mt-1 text-break" {% if direct %}role="alert"{% endif %} style="color: #842029; font-size: .875rem; line-height: 1.4">
+        {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+{% endif %}

@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
-from blog.forms import CommentForm, PostForm
+from blog.forms import CommentForm, PostForm, PostGalleryForm
 from blog.analytics import build_live_analytics_context, build_tracking_context
 from blog.models import Category, Comment, Notification, Post, UserBox
 from blog.services import (
@@ -17,7 +17,7 @@ from blog.services import (
     are_users_blocked,
     apply_blog_preferences_to_profile,
     apply_tags_to_post,
-    save_edited_post,
+    save_post_with_gallery,
     build_archives_for_user,
     build_calendar_for_user,
     build_month_navigation_urls,
@@ -339,7 +339,7 @@ def edit_post(request, post_id):
     categories = Category.objects.all().order_by('group', 'name', 'id')
 
     if request.method == 'POST':
-        form = PostForm(request.POST, request.FILES, instance=post)
+        form = PostGalleryForm(request.POST, request.FILES, instance=post)
 
         if form.is_valid():
             post = form.save(commit=False)
@@ -352,11 +352,10 @@ def edit_post(request, post_id):
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
             else:
-                save_edited_post(
+                save_post_with_gallery(
                     post, form,
                     remove_main=request.POST.get('delete_image'),
                     remove_ids=request.POST.getlist('delete_post_image_ids'),
-                    uploads=request.FILES.getlist('images'),
                 )
 
                 if post.status == 'published':
@@ -367,7 +366,7 @@ def edit_post(request, post_id):
 
                 return redirect('/blog/settings/?tab=postovi&post_filter=draft')
     else:
-        form = PostForm(instance=post)
+        form = PostGalleryForm(instance=post)
 
     return render(
         request,

@@ -25,7 +25,7 @@ from django.urls import reverse
 from PIL import Image, UnidentifiedImageError
 
 from blog.analytics import build_live_analytics_context
-from blog.forms import AuthorProfileForm, PostForm, UserBoxForm
+from blog.forms import AuthorProfileForm, PostGalleryForm, UserBoxForm
 from blog.music_library import get_ambient_music_categories, get_ambient_music_track, get_ambient_music_tracks
 from blog.models import (
     AuthorQuestion,
@@ -36,7 +36,6 @@ from blog.models import (
     PollOption,
     PollVote,
     Post,
-    PostImage,
     Profile,
     QuizAnswer,
     QuizOption,
@@ -48,7 +47,7 @@ from blog.models import (
 from blog.services import (
     apply_blog_preferences_to_profile,
     apply_tags_to_post,
-    save_edited_post,
+    save_post_with_gallery,
     annotate_publication_datetime,
     assign_home_image,
     get_allow_anonymous_comments,
@@ -970,7 +969,7 @@ def blog_settings(request):
     post_id = request.GET.get('post_id')
     edit_post = None
     user_posts = None
-    post_form = PostForm()
+    post_form = PostGalleryForm()
 
     settings_tab = request.GET.get('settings_tab', 'opcenito')
     design_tab = request.GET.get('design_tab', 'predlosci')
@@ -1291,7 +1290,7 @@ def blog_settings(request):
         if 'update_post_id' in request.POST:
             post = Post.objects.filter(id=request.POST.get('update_post_id'), author=request.user).first()
             if post:
-                form = PostForm(request.POST, request.FILES, instance=post)
+                form = PostGalleryForm(request.POST, request.FILES, instance=post)
                 submit_action = 'draft' if request.POST.get('save_as_draft') == '1' else 'publish'
                 if submit_action == 'publish':
                     form.fields['category'].required = True
@@ -1303,11 +1302,10 @@ def blog_settings(request):
                     _apply_submit_action_to_post(post, submit_action, publish_at)
                     if post.status == 'published':
                         assign_home_image(post)
-                    save_edited_post(
+                    save_post_with_gallery(
                         post, form,
                         remove_main=request.POST.get('delete_image'),
                         remove_ids=request.POST.getlist('delete_post_images'),
-                        uploads=request.FILES.getlist('images'),
                     )
                     return redirect(f'/blog/settings/?tab=postovi&post_filter={post.status}')
                 messages.error(request, _first_form_error(form))
@@ -1325,7 +1323,7 @@ def blog_settings(request):
                     status='draft',
                     post_type='post',
                 ).first()
-            form = PostForm(request.POST, request.FILES, instance=autosave_draft) if autosave_draft else PostForm(request.POST, request.FILES)
+            form = PostGalleryForm(request.POST, request.FILES, instance=autosave_draft)
             if form.is_valid():
                 post = form.save(commit=False)
                 post.author = request.user
@@ -1344,10 +1342,7 @@ def blog_settings(request):
                 else:
                     if post.status == 'published':
                         assign_home_image(post)
-                    post.save()
-                    apply_tags_to_post(post, form.cleaned_data.get('tags_list', []))
-                    for upload in request.FILES.getlist('images'):
-                        PostImage.objects.create(post=post, image=upload)
+                    save_post_with_gallery(post, form)
 
                     next_url = request.POST.get('next_url', '').strip()
 
@@ -1675,7 +1670,7 @@ def blog_settings(request):
     if post_filter == 'edit' and post_id and edit_post is None:
         edit_post = Post.objects.filter(id=post_id, author=request.user).first()
     if edit_post and not post_form.is_bound:
-        post_form = PostForm(instance=edit_post)
+        post_form = PostGalleryForm(instance=edit_post)
 
     if post_filter == 'published':
         user_posts = annotate_publication_datetime(Post.objects.filter(author=request.user, status='published')).order_by('-publication_datetime_db', '-created_at')
