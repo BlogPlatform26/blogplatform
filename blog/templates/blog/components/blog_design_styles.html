@@ -1,5 +1,14 @@
 {% load static %}
 <style>
+{% if blog.profile.template == 'default' or blog.profile.template == 'dark' or blog.profile.template == 'classic' %}
+/* Use spare outer space before reducing the reading column for a 260px sidebar. */
+@media (min-width: 992px) and (max-width: 1329.98px) {
+    .blog-main-layout-row { max-width: 1210px; }
+    .blog-main-layout-row > .blog-main-left-column { min-width: calc(260px + var(--bs-gutter-x)); }
+    .blog-main-layout-row > .blog-main-content-column { flex: 1 1 0; }
+}
+{% endif %}
+
 body {
     font-family: var(--body-font, Arial, Helvetica, sans-serif);
     color: var(--body-text-color, #1f2937);

@@ -190,3 +190,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-21 U05 [Long words, mentions and focus](comment_word_focus.md). All 52 paired samples fit after the shared fix. Continue pointer states, custom palettes and desktop targets alongside the remaining U01–U12 and design checks.
 
 2026-12-21 U05 [Wide touch controls and comment authors](wide_touch_comments.md). Studio names wrap, four factory gradients adjusted, 48 px controls in simulated touch CSS. At 1024 the Default detail and Dark list calendar and archive intrude about 35 px into posts. Check intermediate widths and related layout variants next. Remaining design and journey checks stay open.
+
+2026-12-21 [Calendar and archive clearance](calendar_column_clearance.md). Fixed the 1024 px finding on Default, Dark and Classic lists and details. Intentional column changes from 992 through 1329.98 px. No sidebar/post collisions in 126 paired samples after repair. Continue remaining reader pointer and custom states, simultaneous post creation and the remaining design and journey checks.
