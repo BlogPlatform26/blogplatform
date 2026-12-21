@@ -27,6 +27,10 @@ class MobilePostActionTargetsContractTests(TestCase):
                 content = response.content.decode(response.charset)
 
                 self.assertEqual(response.status_code, 200)
+                desktop = content.partition("(min-width: 992px) and (hover: hover) and (pointer: fine)")[2]
+                links = desktop.partition("html body .post-actions > a {")[2].partition("}")[0]
+                self.assertIn("padding-block: 2px;", links)
+                self.assertIn("margin-block: -2px;", links)
                 self.assertIn("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", content)
                 self.assertIn("@media (hover: none), (max-width: 991.98px), (pointer: coarse)", content)
                 self.assertIn("html body .post-actions > form > button", content)

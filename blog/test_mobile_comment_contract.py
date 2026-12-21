@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from blog.models import Comment, Post
+from blog.services import set_blog_preferences
 
 
 class MobileCommentContractTests(TestCase):
@@ -156,6 +157,23 @@ class MobileCommentContractTests(TestCase):
                     self.assertEqual(f"linear-gradient(90deg, {stop}" in html, value == factory)
                     self.assertIn(".comment-author .premium-name-wrap", html)
                     self.assertIn(".comment-header .comment-author", html)
+
+    def test_default_plus_time_respects_custom_body_color(self):
+        self.author.profile.template = "default_right"
+        self.author.profile.save(update_fields=["template"])
+        for color in ("#2f241c", "#456789"):
+            set_blog_preferences(self.author, {
+                "design_customizations": {"default_right": {"body_text_color": color}},
+            })
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(color=color, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, 'class="comment-time"')
+                    html = response.content.decode(response.charset)
+                    self.assertEqual("color: #604f40;" in html, color == "#2f241c")
 
     def test_static_comment_text_uses_readable_mobile_size(self):
         css = (

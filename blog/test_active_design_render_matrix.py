@@ -236,8 +236,6 @@ class ActiveDesignRenderMatrixTests(TestCase):
         )
 
     def test_default_date_contrast_guard_preserves_custom_colors_and_effects(self):
-        self.author.profile.template = "default"
-        self.author.profile.save(update_fields=["template"])
         url = reverse("user_blog", args=[self.author.username])
         marker = "--date-secondary: #755600;"
         cases = [
@@ -247,16 +245,19 @@ class ActiveDesignRenderMatrixTests(TestCase):
             ("#7a2cff", "#ffd200", "solid", False),
             ("#7a2cff", "#ffd200", "duo", False),
         ]
-        for primary, secondary, effect, guarded in cases:
-            with self.subTest(primary=primary, secondary=secondary, effect=effect):
-                set_blog_preferences(self.author, {"design_customizations": {"default": {
-                    "post_date_color_1": primary,
-                    "post_date_color_2": secondary,
-                    "post_date_effect": effect,
-                }}})
-                response = self.client.get(url)
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(marker in response.content.decode(), guarded)
+        for template in ("default", "default_right"):
+            self.author.profile.template = template
+            self.author.profile.save(update_fields=["template"])
+            for primary, secondary, effect, guarded in cases:
+                with self.subTest(template=template, primary=primary, secondary=secondary, effect=effect):
+                    set_blog_preferences(self.author, {"design_customizations": {template: {
+                        "post_date_color_1": primary,
+                        "post_date_color_2": secondary,
+                        "post_date_effect": effect,
+                    }}})
+                    response = self.client.get(url)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(marker in response.content.decode(), guarded)
 
     def test_cloud_factory_reading_surfaces_preserve_custom_palette(self):
         self.author.profile.template = "iznad_oblaka"
