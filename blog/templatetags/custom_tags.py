@@ -20,6 +20,37 @@ MONTHS_HR = {
 }
 
 
+# Day and small date text on the original post surfaces. Keep the accent
+# variables used to paint borders and backgrounds independent of text ink.
+_POST_DATE_INK = {
+    "classic": ("#7a2cff", "#755600"),
+    "classic_right": ("#7a2cff", "#755600"),
+    "dark": ("#ff3b3b", "#ff3b3b"),
+    "dark_right": ("#ff3b3b", "#ff3b3b"),
+    "simple_pattern": ("#914c0b", "#465d69"),
+    "simple_image": ("#914c0b", "#465d69"),
+    "simple_retro": ("#495f63", "#435965"),
+    "soho": ("#825319", "#825319"),
+    "magazin": ("#724e30", "#724e30"),
+}
+
+
+@register.simple_tag
+def factory_post_date_ink(theme, palette):
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if theme not in _POST_DATE_INK or not isinstance(palette, dict):
+        return None
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    fields = (
+        "post_date_style", "post_date_effect", "post_date_color_1",
+        "post_date_color_2", "content_background_color", "body_text_color",
+    )
+    if any(palette.get(key) != defaults.get(key) for key in fields):
+        return None
+    return _POST_DATE_INK[theme]
+
+
 def _is_premium_user(user):
     try:
         return bool(user.profile.has_active_premium)

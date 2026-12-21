@@ -235,6 +235,61 @@ class ActiveDesignRenderMatrixTests(TestCase):
             content,
         )
 
+    def test_core_post_date_ink_only_applies_to_factory_settings(self):
+        from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+        from blog.templatetags.custom_tags import factory_post_date_ink
+
+        themes = (
+            "classic", "classic_right", "dark", "dark_right", "simple_pattern",
+            "simple_image", "simple_retro", "soho", "magazin",
+        )
+        for theme in themes:
+            factory = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+            with self.subTest(theme=theme):
+                self.assertIsNotNone(factory_post_date_ink(theme, factory))
+            for field, value in (
+                ("post_date_style", "ribbon"),
+                ("post_date_effect", "gradient"),
+                ("post_date_color_1", "#123456"),
+                ("post_date_color_2", "#234567"),
+                ("content_background_color", "#345678"),
+                ("body_text_color", "#456789"),
+            ):
+                with self.subTest(theme=theme, field=field):
+                    palette = {**factory, field: value}
+                    self.assertIsNone(factory_post_date_ink(theme, palette))
+        self.assertIsNone(factory_post_date_ink("default", DEFAULT_DESIGN_CUSTOMIZATIONS["default"]))
+
+    def test_post_date_and_title_styles_on_list_and_detail(self):
+        from blog.services import get_default_design_customizations
+
+        for theme, background, use_ink in (
+            ("simple_pattern", "#fffefb", True),
+            ("simple_pattern", "#fbe9b1", False),
+            ("soho", "#fbf8f3", True),
+            ("dark_right", None, True),
+            ("default", None, False),
+        ):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            designs = get_default_design_customizations()
+            if background:
+                designs[theme]["content_background_color"] = background
+            set_blog_preferences(self.author, {"design_customizations": designs})
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(theme=theme, background=background, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertEqual(response.status_code, 200)
+                    html = response.content.decode(response.charset)
+                    self.assertEqual("html:not(:has(#blogplatform-live-date-override-style))" in html, use_ink)
+                    self.assertEqual(
+                        "flex-basis: min(9rem, 100%)" in html,
+                        theme in ("simple_pattern", "dark_right"),
+                    )
+
     def test_default_date_contrast_guard_preserves_custom_colors_and_effects(self):
         url = reverse("user_blog", args=[self.author.username])
         marker = "--date-secondary: #755600;"

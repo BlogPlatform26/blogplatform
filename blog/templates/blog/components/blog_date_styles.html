@@ -1,3 +1,4 @@
+{% load custom_tags %}
 <style id="blogplatform-date-style-contract">
 .blog-date-shell{
     --date-primary: var(--post-date-color-1, var(--post-date-color, #d97706));
@@ -296,4 +297,30 @@
         justify-content:center !important;
     }
 }
+
+{% factory_post_date_ink blog.profile.template blog_preferences.active_design_customization as date_ink %}
+{% if date_ink %}
+/* Let the live editor take over when its preview stylesheet is installed. */
+html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(.blog-date-day, .blog-date-inline-day) {
+    color: {{ date_ink.0 }} !important;
+}
+html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(
+    .blog-date-month, .blog-date-year, .blog-date-inline-month, .blog-date-inline-year, .blog-date-inline-sep
+) {
+    color: {{ date_ink.1 }} !important;
+    opacity: 1 !important;
+}
+{% endif %}
+
+{% if blog.profile.template == 'classic' or blog.profile.template == 'classic_right' or blog.profile.template == 'dark' or blog.profile.template == 'dark_right' or blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %}
+.blog-post-header .blog-post-title {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+    /* Let the date wrap as one unit before the title becomes a narrow strip. */
+    .blog-post-header { flex-wrap: wrap; }
+    .blog-post-header > :first-child { flex-basis: min(9rem, 100%) !important; }
+    .blog-post-header > .blog-date-shell { margin-left: 0 !important; }
+}
+{% endif %}
 </style>
