@@ -335,22 +335,6 @@ html:has(.bp-modern-comment-form-row textarea:focus) {
     font-weight: 700;
     color: #6f2cff;
 }
-
-.bp-mention-link {
-    color: #6f2cff !important;
-    font-weight: 700 !important;
-    text-decoration: none !important;
-}
-
-.bp-mention-link:hover {
-    text-decoration: underline !important;
-}
-
-.bp-comment-word {
-    display: inline-block !important;
-    white-space: nowrap !important;
-    vertical-align: baseline !important;
-}
 </style>
 
 <script id="bp-mention-script">
@@ -560,20 +544,25 @@ html:has(.bp-modern-comment-form-row textarea:focus) {
     display: block !important;
 }
 
-.bp-comment-word {
+/* Keep short words together, but wrap a single word or mention wider than the card. */
+.comment-body .comment-text .bp-comment-word {
     display: inline-block !important;
-    white-space: nowrap !important;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
     vertical-align: baseline !important;
 }
 
 .bp-mention-link {
+    {% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %}
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    {% else %}
     color: #6f2cff !important;
+    {% endif %}
     font-weight: 700 !important;
-    text-decoration: none !important;
-}
-
-.bp-mention-link:hover {
     text-decoration: underline !important;
+    text-underline-offset: 0.12em;
 }
 </style>
 <div class="mt-5" id="comments-{% if is_detail %}detail{% else %}{{ post.id }}{% endif %}">

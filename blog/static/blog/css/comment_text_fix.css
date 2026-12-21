@@ -32,9 +32,12 @@
     display: block !important;
 }
 
-.bp-comment-word {
+/* Keep short words together, but wrap a single word or mention wider than the card. */
+.comment-body .comment-text .bp-comment-word {
     display: inline-block !important;
-    white-space: nowrap !important;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
     vertical-align: baseline !important;
 }
 

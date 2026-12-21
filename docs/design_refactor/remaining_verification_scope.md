@@ -317,3 +317,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-20 U07 [Recovery after session expiry](post_session_recovery.md). All four editor returns and retries verified. The spacing selector resolves the transient height difference in settled measurements. Continue simultaneous writes and direct recovery beyond session expiry, remaining reader states and the full U01–U12 and 37-design matrix.
 
 U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the saved version. Direct submission recovery after HTTP 503 verified. Continue reader interactions and outstanding design and U01-U12 checks.
+
+2026-12-21 U05 [Long words, mentions and focus](comment_word_focus.md). All 52 paired samples fit after the shared fix. Continue pointer states, custom palettes and desktop targets alongside the remaining U01–U12 and design checks.

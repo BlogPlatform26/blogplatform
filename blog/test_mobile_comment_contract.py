@@ -95,6 +95,40 @@ class MobileCommentContractTests(TestCase):
         self.client.force_login(self.author)
         self.assertEqual(self.client.post(url, {"content": "Other"}).status_code, 404)
 
+    def test_long_words_and_mentions_share_the_card_width_on_list_and_detail(self):
+        reader = User.objects.create_user(username="reader" * 17)
+        word = "abc" * 34
+        self.comment.content = f"Short {word} @{reader.username}"
+        self.comment.save(update_fields=["content"])
+        self.client.force_login(self.author)
+        for template in ("dark", "dark_right", "soho", "polarna_svjetlost", "default"):
+            self.author.profile.template = template
+            self.author.profile.save(update_fields=["template"])
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(template=template, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, f'<span class="bp-comment-word">{word}</span>')
+                    self.assertContains(response, 'class="bp-mention-link bp-comment-word"')
+                    self.assertContains(response, f'@{reader.username}</a>')
+                    html = response.content.decode(response.charset)
+                    selector = ".comment-body .comment-text .bp-comment-word {"
+                    self.assertIn(selector, html)
+                    rule = html.partition(selector)[2].partition("}")[0]
+                    self.assertIn("max-width: 100%", rule)
+                    self.assertIn("white-space: normal !important", rule)
+                    self.assertIn("overflow-wrap: anywhere !important", rule)
+                    self.assertIn(".bp-modern-comment-item .comment-action-btn:focus-visible", html)
+                    mention = html.partition('<style id="bp-mention-link-style">')[2]
+                    link_rule = mention.partition(".bp-mention-link {")[2].partition("}")[0]
+                    self.assertIn("text-decoration: underline", link_rule)
+                    if template in ("dark", "dark_right"):
+                        self.assertIn("color: inherit !important", link_rule)
+                    else:
+                        self.assertIn("color: #6f2cff !important", link_rule)
+
     def test_static_comment_text_uses_readable_mobile_size(self):
         css = (
             Path(settings.BASE_DIR) / "blog/static/blog/css/comment_text_fix.css"

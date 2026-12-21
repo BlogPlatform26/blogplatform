@@ -1362,11 +1362,6 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
         opacity: 1 !important;
     }
 }
-html body .comment-body .comment-text .bp-comment-word {
-    max-width: 100%;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-}
 @media (max-width: 991.98px) {
     .blog-main-layout-row .calendar-box { width: 100%; max-width: 100%; min-width: 0; }
     .blog-main-layout-row .calendar-scroll-region { max-width: 100%; overflow-x: auto; }
@@ -3966,7 +3961,8 @@ body #globalNavbar .notif-badge {
 /* BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_END */
 
 html body .post-actions :is(a, button):focus-visible,
-html body .comment-item :is(button, textarea):focus-visible,
+html body .comment-item :is(button, textarea, .bp-mention-link):focus-visible,
+html body .comment-item.bp-modern-comment-item .comment-action-btn:focus-visible,
 html body .comment-row :is(button, textarea):focus-visible,
 html body .comment-row.bp-modern-comment-form-row textarea.form-control:focus-visible,
 html body .blog-profile-panel__actions :is(button, a):focus-visible {
@@ -4066,12 +4062,6 @@ html body .blog-page-title a.blog-link {
 {% if blog.profile.template == 'vodopad_u_magli' or blog.profile.template == 'planine_u_magli' or blog.profile.template == 'nebeski_mir' or blog.profile.template == 'svemirski_horizont' or blog.profile.template == 'zlatni_horizont' or blog.profile.template == 'iznad_oblaka' or blog.profile.template == 'sumska_svjetlost' or blog.profile.template == 'polarna_svjetlost' or blog.profile.template == 'zlatno_polje' or blog.profile.template == 'neonski_grad' or blog.profile.template == 'polje_lavande' or blog.profile.template == 'carobna_ljubicasta' or blog.profile.template == 'kraljevska_pozornica' or blog.profile.template == 'dimni_akordi' %}
 /* Phase 100u/100z/101o/101s: give phone titles a full row above the date. */
 @media (max-width: 575.98px) {
-    /* Phase 100v: allow an individual long comment word to fit its column. */
-    .comment-body .comment-text .bp-comment-word {
-        max-width: 100%;
-        white-space: normal !important;
-        overflow-wrap: anywhere !important;
-    }
     .blog-post-header {
         flex-direction: column;
     }
