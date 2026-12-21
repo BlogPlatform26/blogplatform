@@ -60,6 +60,32 @@
     text-decoration: none !important;
 }
 
+.comment-header .comment-author,
+.comment-author .premium-name-wrap,
+.comment-author .premium-username {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Preserve the premium gradient and crown on known comment backings. */
+{% with palette=blog_preferences.active_design_customization %}
+{% if blog.profile.template == 'dark' and palette.body_text_color == '#f3f4f6' %}
+.comment-author .premium-username {
+    background-image: linear-gradient(90deg, #f1e6ff, #ffe2ff 45%, #ffedac);
+}
+{% elif blog.profile.template == 'default' and palette.body_text_color == '#2f241c' or blog.profile.template == 'simple_pattern' and palette.content_background_color == '#fffefb' or blog.profile.template == 'soho' and palette.content_background_color == '#fbf8f3' %}
+.comment-author .premium-username {
+    background-image: linear-gradient(90deg, #6420b3, #97207f 45%, #835000);
+}
+.comment-author .premium-crown-icon {
+    color: #835000;
+    filter: none;
+}
+{% endif %}
+{% endwith %}
+
+
 .comment-item.bp-modern-comment-item .comment-time {
     font-size: 0.92rem !important;
     opacity: 0.78 !important;
@@ -996,7 +1022,7 @@ html body .comment-item .comment-body {
 }
 
 /* On touch and narrow screens, actions must not depend on hover or a first tap. */
-@media (hover: none), (max-width: 991.98px) {
+@media (hover: none), (max-width: 991.98px), (pointer: coarse) {
     html body .comment-item.bp-modern-comment-item .comment-body > .comment-actions,
     html body .comment-item.bp-modern-comment-item .comment-actions.bp-modern-comment-actions {
         position: static !important;
@@ -1017,6 +1043,17 @@ html body .comment-item .comment-body {
         min-height: 48px !important;
         background: #fff !important;
         color: #242424 !important;
+    }
+
+    html body .comment-row.bp-modern-comment-form-row .bp-modern-comment-submit,
+    html body .comment-edit-form button {
+        min-height: 48px !important;
+    }
+
+    html body .comment-row textarea[name="content"],
+    html body .comment-edit-form textarea[name="content"] {
+        font-size: 16px !important;
+        line-height: 1.5 !important;
     }
 }
 
@@ -1049,18 +1086,6 @@ html body .comment-item .comment-body {
     }
 }
 
-@media (max-width: 991.98px) {
-    html body .comment-row.bp-modern-comment-form-row .bp-modern-comment-submit,
-    html body .comment-edit-form button {
-        min-height: 48px !important;
-    }
-
-    html body .comment-row textarea[name="content"],
-    html body .comment-edit-form textarea[name="content"] {
-        font-size: 16px !important;
-        line-height: 1.5 !important;
-    }
-}
 </style>
 {% if blog.profile.template == 'jedro_u_suton' %}
 <style>

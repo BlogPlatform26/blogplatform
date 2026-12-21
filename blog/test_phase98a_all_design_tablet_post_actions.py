@@ -28,9 +28,11 @@ class AllDesignTabletPostActionsTests(TestCase):
                     response = self.client.get(url, follow=True)
                     self.assertEqual(response.status_code, 200)
                     content = response.content.decode(response.charset)
-                    self.assertIn("Phase 98a: keep the same action hit areas", content)
-                    self.assertIn("@media (min-width: 576px) and (max-width: 991.98px)", content)
-                    self.assertIn("html body .post-actions > form > button", content)
-                    self.assertIn("html body .post-actions > a", content)
-                    tablet = content.split("Phase 98a: keep the same action hit areas", 1)[1]
-                    self.assertIn("min-height: 48px !important;", tablet.split("</style>", 1)[0])
+                    tablet = content.partition("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START")[2]
+                    tablet = tablet.partition("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_END")[0]
+                    self.assertIn("(max-width: 991.98px)", tablet)
+                    self.assertIn("(hover: none)", tablet)
+                    self.assertIn("(pointer: coarse)", tablet)
+                    self.assertIn("html body .post-actions > form > button", tablet)
+                    self.assertIn("html body .post-actions > a", tablet)
+                    self.assertIn("min-height: 48px !important;", tablet)

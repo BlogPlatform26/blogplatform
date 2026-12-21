@@ -28,7 +28,7 @@ class MobilePostActionTargetsContractTests(TestCase):
 
                 self.assertEqual(response.status_code, 200)
                 self.assertIn("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", content)
-                self.assertIn("@media (max-width: 575.98px)", content)
+                self.assertIn("@media (hover: none), (max-width: 991.98px), (pointer: coarse)", content)
                 self.assertIn("html body .post-actions > form > button", content)
                 self.assertIn("html body .post-actions > a", content)
                 actions = content.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", 1)[1]

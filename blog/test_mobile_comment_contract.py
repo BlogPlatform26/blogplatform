@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
@@ -48,7 +49,13 @@ class MobileCommentContractTests(TestCase):
                 content = response.content.decode(response.charset)
                 self.assertIn(f'data-edit-comment-toggle="{self.comment.pk}"', content)
                 self.assertIn(f'data-edit-comment-form="{self.comment.pk}"', content)
-                self.assertIn("@media (hover: none), (max-width: 991.98px)", content)
+                styles = content.partition("PHASE 26D FORCE COMMENT ACTIONS HOVER START")[2]
+                touch = styles.partition("@media (hover: none), (max-width: 991.98px), (pointer: coarse) {")[2]
+                touch = touch.partition("\n}")[0]
+                self.assertIn(".comment-edit-form button", touch)
+                self.assertIn(".bp-modern-comment-submit", touch)
+                self.assertIn("min-height: 48px !important;", touch)
+                self.assertIn("font-size: 16px !important;", touch)
                 self.assertIn("visibility: visible !important;", content)
                 self.assertIn("pointer-events: auto !important;", content)
                 self.assertIn("min-width: 48px !important;", content)
@@ -128,6 +135,27 @@ class MobileCommentContractTests(TestCase):
                         self.assertIn("color: inherit !important", link_rule)
                     else:
                         self.assertIn("color: #6f2cff !important", link_rule)
+
+    def test_premium_comment_colors_respect_custom_settings(self):
+        for theme, setting, factory, stop in (
+            ("default", "body_text_color", "#2f241c", "#6420b3"),
+            ("dark", "body_text_color", "#f3f4f6", "#f1e6ff"),
+            ("simple_pattern", "content_background_color", "#fffefb", "#6420b3"),
+            ("soho", "content_background_color", "#fbf8f3", "#6420b3"),
+        ):
+            self.author.profile.template = theme
+            for value in (factory, "#456789"):
+                with self.subTest(theme=theme, value=value):
+                    html = render_to_string("blog/components/post_comments.html", {
+                        "blog": self.author,
+                        "post": self.post,
+                        "is_detail": True,
+                        "is_restricted": True,
+                        "blog_preferences": {"active_design_customization": {setting: value}},
+                    })
+                    self.assertEqual(f"linear-gradient(90deg, {stop}" in html, value == factory)
+                    self.assertIn(".comment-author .premium-name-wrap", html)
+                    self.assertIn(".comment-header .comment-author", html)
 
     def test_static_comment_text_uses_readable_mobile_size(self):
         css = (

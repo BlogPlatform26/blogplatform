@@ -319,3 +319,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the saved version. Direct submission recovery after HTTP 503 verified. Continue reader interactions and outstanding design and U01-U12 checks.
 
 2026-12-21 U05 [Long words, mentions and focus](comment_word_focus.md). All 52 paired samples fit after the shared fix. Continue pointer states, custom palettes and desktop targets alongside the remaining U01–U12 and design checks.
+
+2026-12-21 U05 [Wide touch controls and comment authors](wide_touch_comments.md). Studio names wrap, four factory gradients adjusted, 48 px controls in simulated touch CSS. At 1024 the Default detail and Dark list calendar and archive intrude about 35 px into posts. Check intermediate widths and related layout variants next. Remaining design and journey checks stay open.

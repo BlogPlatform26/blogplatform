@@ -1,0 +1,19 @@
+# U05 wide touch screens and comment authors
+
+2026-12-21, compared with 7e468f1. A hidden 900 px high browser viewed an unliked detail on Default and Simple Pattern and a liked list on Dark and Studio. All had a reader's editable comment plus regular and premium authors with 103-character names.
+
+## What changed
+
+- Wide screens without hover already showed Edit and Delete at 48 px, but other actions still used mouse sizing. One post-action rule now covers phones, tablets up to 991.98 px, no hover and coarse primary pointers. The comment editor and composer use the same conditions. At 1024 and 1440 in the simulated touch branch, Like went from 25.33 to 48 px, Comments and Open from 21 to 48, Save and Cancel from 30.33 to 48 and Submit from 44 to 48. Both fields use 16 px instead of 12. The edit field grew from 70 to 85.33 px in Simple Pattern and Studio. Flex layout moved and narrowed the post buttons by about 4 px in these touch states.
+- Ordinary desktop controls retained their measured dimensions within 0.001 px, including 34 px edit and delete. The phone and 768 px control dimensions were unchanged. Desktop intentionally gains wrapped author names where needed and the same premium contrast changes as mobile. Studio's header excess reached 934 px at 320 and 495 at 1440. Even a 27-character name exceeded the 320 card by 68 px. Regular and premium names now fit, retaining the crown and avatar.
+- The premium name is gradient text with transparent fill. Scoped factory checks preserve the previous palette when the tested settings change. CSS calculations use the measured 8% foreground tint or 34% white over the observed opaque card backing. The weakest original stop gave 1.187 on Studio phones and 1.173 on wide Dark. In the light themes the new darkest-to-gold gradient gives at least 5.595. For opaque sRGB interpolation the maximum relative luminance on each segment occurs at an endpoint by convexity. For Dark a lower bound from the per-channel minima (241, 226, 172) gives at least 4.715. These are CSS bounds. Raster measurements remain open. Crown SVG fill was #835000 in Studio and #ffd34d in Dark with a 5 px gap.
+
+## Evidence and limits
+
+28 pairs, 322 paired elements. Standard 320, 390, 768, 1024 and 1440 plus 1024 and 1440 with the inline no-hover media query forced true in QA snapshots. The final simulation also matched the new coarse branch. A separate coarse-only simulation at 1024 in Dark matched the combined case. No hardware touch or native pointer claim. Measured widths, horizontal positions, heights, fonts, child fills including icon pseudo-elements, backing layers, local excess and control intersections. Final document and sampled local excess zero. No collisions between measured comment and post controls. Action colors and backings unchanged.
+
+Enter opened the reader's editor with visible field focus in each sample. Full Tab traversal from QA autofocus on Unlike through Comments, Open, regular and premium names, Edit, field, Save and Cancel, then Enter returning to Edit on Studio 320 and Dark coarse 1024. Inspected both scrolled viewports. No writes submitted. GET-only pages were rendered after restarting the QA server, with synthetic in-memory data, locmem mail, client logout and rollback. Viewport reset, tab closed and servers stopped.
+
+11 targeted, 353 Django in 125.472 seconds, 19 Node tests passed. Check and migration dry run clean. Test runner warned about absent collected staticfiles. Local z/work/u05-touch- files include before and after render JSON, transcribed comparison JSON and targeted, check, migration, Node and suite logs.
+
+**Separate layout finding.** At 1024 the 260 px calendar and archive intruded about 35 px into the Default detail and Dark list post column. Dark also reproduced without simulated touch. Track separately from control intersections. Other palettes, pointer states, physical hardware and remaining design and journey checks remain open.
