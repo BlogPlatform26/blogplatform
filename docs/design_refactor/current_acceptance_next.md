@@ -202,3 +202,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-22 [Simple profile, paging and empty notice](simple_reader_surfaces.md). The factory Image and Pattern profile and paging issue is resolved for the sampled states, including keyboard focus. 40 paired views, 359 Django and 19 Node tests. Continue simultaneous post creation, pointer and custom states and remaining design and U01–U12 checks.
 
 2026-12-22 U07 [Repeated creation and saved version recovery](post_creation_replay.md). Six same-key concurrent pairs now create one post each. Three independent pairs still create two. Both new forms checked on four widths. Legacy unkeyed retries and non-SQLite concurrency remain outside this evidence. Continue remaining reader pointer and custom states, journey and design checks.
+
+2026-12-22 U05 [Pointer and narrow comment actions](reader_pointer_actions.md). Six desktop hover targets and three narrow widths checked on Default and Studio detail, Dark and Simple Pattern list. Edit and Cancel returned focus in four fixtures. Continue custom palettes, remaining reader states and the design and U01–U12 matrix.
