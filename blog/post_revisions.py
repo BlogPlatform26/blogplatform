@@ -1,11 +1,35 @@
 """Version checks for post edits from multiple browser tabs."""
 import hashlib
 import json
+import re
 
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 from django.db.models import F
 
-from .models import Post
+from .models import Post, PostCreation
+
+
+def post_creation_key(data):
+    # A local dashboard revision follows its draft across tabs. Standalone
+    # forms and browsers without local storage carry a per-form key.
+    for field in ("local_draft_revision", "creation_key", "editor_revision"):
+        value = data.get(field) or ""
+        if re.fullmatch(r"[a-f0-9]{32}", value):
+            return value
+    return None
+
+
+def reserve_post_creation(author, key):
+    """Inside the post transaction, make the first statement a write on SQLite."""
+    try:
+        # Keep the outer transaction usable after a competing insert.
+        with transaction.atomic():
+            return PostCreation.objects.create(author=author, key=key)
+    except IntegrityError:
+        existing = PostCreation.objects.filter(author=author, key=key).first()
+        if existing is None or existing.post_id is None:
+            raise
+        return existing
 
 
 def post_edit_version(post):

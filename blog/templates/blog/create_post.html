@@ -11,6 +11,7 @@
     {% include "blog/components/post_form_controls.html" %}
     {% include "blog/components/post_submission_recovery.html" with request=request form=form post_id=None only %}
     {% csrf_token %}
+    {% include "blog/components/post_creation_key.html" with form=form only %}
 
     {{ form.media }}
 <script id="ckeditor5CompatibilityShim">

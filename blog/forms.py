@@ -9,9 +9,10 @@ from django.db.models import Case, When, Value, IntegerField
 
 import re
 from html import unescape
+from uuid import uuid4
 
 from .html_sanitizer import sanitize_post_html
-from .post_revisions import post_edit_version
+from .post_revisions import post_creation_key, post_edit_version
 from .models import Category, Post, Comment, Profile, UserBox, BugReport, AuthorQuestion, extract_youtube_video_id, validate_image_size
 
 
@@ -92,6 +93,8 @@ class PostForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if not self.instance.pk:
+            self.creation_key = post_creation_key(self.data) or uuid4().hex
 
         group_order = {
             "znanje": 1,

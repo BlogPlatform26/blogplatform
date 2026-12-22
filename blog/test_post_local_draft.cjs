@@ -217,7 +217,7 @@ function submission(sessionStorage, owner = '1', post = '42', bound = 'false') {
     };
     const elements = {};
     for (const key of ['title', 'content', 'tags_input', 'video_url', 'publish_at', 'category',
-        'allow_comments', 'editor_revision', 'delete_image', 'image', 'csrfmiddlewaretoken']) {
+        'allow_comments', 'creation_key', 'editor_revision', 'delete_image', 'image', 'csrfmiddlewaretoken']) {
         elements[key] = { value: '', focus() {} };
     }
     const form = {
@@ -274,4 +274,17 @@ test('unavailable tab storage does not prevent submit or send a false receipt', 
     page.events.submit({});
     assert.equal(page.elements.editor_revision.value, '');
     assert.ok(page.panel.hidden);
+});
+
+test('standalone retry keeps its creation key, even though its submission receipt is new', () => {
+    const tab = storage();
+    const first = submission(tab, '1', 'new');
+    first.elements.creation_key.value = 'a'.repeat(32);
+    first.events.submit({});
+    const retry = submission(tab, '1', 'new');
+    retry.elements.creation_key.value = 'b'.repeat(32);
+    retry.events.restore();
+    retry.events.submit({});
+    assert.equal(retry.elements.creation_key.value, first.elements.creation_key.value);
+    assert.notEqual(retry.elements.editor_revision.value, first.elements.editor_revision.value);
 });

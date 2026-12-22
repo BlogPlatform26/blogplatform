@@ -1,0 +1,9 @@
+<input type="hidden" name="creation_key" value="{{ form.creation_key }}">
+{% if form.creation_conflict_id %}
+    <div class="alert alert-warning post-edit-conflict post-creation-conflict" role="alert" tabindex="-1" autofocus>
+        <p>Ovaj je obrazac već spremljen. Drugi post nije stvoren.</p>
+        <p>Ako si promijenio tekst, kopiraj ga prije otvaranja spremljenog posta.</p>
+        <a class="btn btn-dark d-inline-flex align-items-center"
+           href="{% if dashboard %}?tab=postovi&amp;post_filter=edit&amp;post_id={{ form.creation_conflict_id }}{% else %}{% url 'edit_post' form.creation_conflict_id %}{% endif %}">Otvori spremljeni post</a>
+    </div>
+{% endif %}

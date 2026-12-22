@@ -28,6 +28,7 @@
                 byte => byte.toString(16).padStart(2, "0")).join("");
             const copy = {
                 revision,
+                creationKey: fields.creation_key?.value,
                 content: editor()?.getData() ?? fields.content.value,
                 category: fields.category?.value || "",
                 allow_comments: fields.allow_comments.checked
@@ -53,6 +54,9 @@
     restore.addEventListener("click", () => {
         for (const name of names) fields[name].value = copy[name] || "";
         fields.allow_comments.checked = copy.allow_comments;
+        if (fields.creation_key && /^[0-9a-f]{32}$/.test(copy.creationKey)) {
+            fields.creation_key.value = copy.creationKey;
+        }
         const select = form.querySelector("select[name=category]");
         if (select) {
             select.value = copy.category;

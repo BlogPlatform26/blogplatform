@@ -316,8 +316,7 @@ def create_post(request):
 
             if submit_action == 'publish' and not post.category:
                 form.add_error('category', 'Odaberi kategoriju prije objave posta.')
-            else:
-                save_post_with_gallery(post, form)
+            elif save_post_with_gallery(post, form):
                 acknowledge_editor_save(request)
                 if post.status in ('draft', 'scheduled'):
                     return redirect(f"{reverse('blog_settings')}?tab=postovi&post_filter={post.status}")

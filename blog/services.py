@@ -31,7 +31,7 @@ except Exception:
 from .analytics import build_live_analytics_context, build_tracking_context
 from .constants import CATEGORY_FOLDER_MAP, MONTHS_HR
 from .forms import CommentForm
-from .post_revisions import lock_post_version
+from .post_revisions import lock_post_version, reserve_post_creation
 from .music_library import get_ambient_music_track
 from .models import (
     Category,
@@ -2973,7 +2973,7 @@ def acknowledge_editor_save(request):
 
 
 def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
-    """Return False for a stale edit. Compensate for failed database writes."""
+    """Reject duplicate creation or stale edits before touching stored files."""
     written = []
     removed = []
     original = form.initial.get("image")
@@ -2988,6 +2988,12 @@ def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
             if post.pk and not lock_post_version(post, form.edit_version):
                 form.edit_conflict = True
                 return False
+            creation = None
+            if not post.pk:
+                creation = reserve_post_creation(post.author, form.creation_key)
+                if creation.post_id:
+                    form.creation_conflict_id = creation.post_id
+                    return False
             if remove_ids:
                 images = PostImage.objects.filter(post=post, pk__in=remove_ids)
                 removed.extend(item.image for item in images if item.image)
@@ -2996,6 +3002,9 @@ def save_post_with_gallery(post, form, *, remove_main=False, remove_ids=()):
             if replacement:
                 _store_post_image(post.image, replacement, written)
             post.save()
+            if creation:
+                creation.post = post
+                creation.save(update_fields=["post"])
             apply_tags_to_post(post, form.cleaned_data.get("tags_list", []))
             for upload in form.cleaned_data.get("images", ()):
                 item = PostImage(post=post)

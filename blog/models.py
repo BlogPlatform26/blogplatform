@@ -218,6 +218,18 @@ class Post(models.Model):
         return self.title
 
 
+class PostCreation(models.Model):
+    """Claim a form submission before writing its post or storing any uploads."""
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    key = models.CharField(max_length=32)
+    post = models.OneToOneField(Post, null=True, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["author", "key"], name="unique_author_post_creation"),
+        ]
+
+
 class Comment(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(User, on_delete=models.CASCADE)

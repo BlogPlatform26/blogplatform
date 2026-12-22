@@ -70,7 +70,7 @@ from blog.services import (
     set_blog_preferences,
 )
 from blog.security import log_security_event
-from blog.post_revisions import lock_post_version, post_edit_version
+from blog.post_revisions import lock_post_version, post_creation_key, post_edit_version, reserve_post_creation
 
 
 MAX_BLOG_BANNER_SIZE = 8 * 1024 * 1024
@@ -933,7 +933,17 @@ def autosave_post_draft(request):
     with transaction.atomic():
         if post.pk and not lock_post_version(post, expected):
             return JsonResponse({"ok": False, "saved": False, "conflict": True}, status=409)
+        creation = None
+        if not post.pk:
+            key = post_creation_key(request.POST)
+            if key:
+                creation = reserve_post_creation(request.user, key)
+                if creation.post_id:
+                    return JsonResponse({"ok": False, "saved": False, "conflict": True}, status=409)
         post.save()
+        if creation:
+            creation.post = post
+            creation.save(update_fields=["post"])
         apply_tags_to_post(post, tags_list)
         version = post_edit_version(Post.objects.get(pk=post.pk))
 
