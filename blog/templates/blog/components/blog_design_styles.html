@@ -927,6 +927,48 @@ hr {
     color: #fff;
 }
 
+{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' %}
+.calendar-box--simple .calendar-scroll-hint {
+    display: none;
+    color: #4c5961;
+    background: #fffefb;
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+}
+@media (max-width: 991.98px) {
+    .blog-main-layout-row > .blog-main-content-column { flex: 0 0 100%; order: -2; }
+    .blog-main-layout-row .page-top-align { margin-top: 24px !important; }
+    .blog-main-left-column .calendar-box--simple {
+        max-width: none;
+        container-type: inline-size;
+    }
+    @container (width < 352px) {
+        .calendar-box--simple .calendar-scroll-hint { display: block; }
+    }
+    .calendar-box--simple .calendar-scroll-region {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 4px;
+    }
+    .calendar-box--simple .calendar-weekdays,
+    .calendar-box--simple .calendar-grid {
+        min-width: 344px;
+        gap: 6px !important;
+    }
+    .calendar-box--simple .calendar-grid { grid-auto-rows: minmax(44px, auto); }
+    .calendar-box--simple .calendar-day-today { transform: none; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .blog-main-layout-row > .blog-main-left-column { flex: 0 0 60%; }
+    .blog-main-layout-row > .blog-main-right-column { flex: 0 0 40%; }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .calendar-box--simple .calendar-weekdays,
+    .calendar-box--simple .calendar-grid { column-gap: 3px !important; }
+    .calendar-box--simple { padding-inline: 8px; }
+}
+{% endif %}
+
 .comment-body {
     background: {{ blog_preferences.active_design_customization.content_background_color|default:'#fffefb' }};
     border: 1px solid {{ blog_preferences.active_design_customization.content_border_color|default:'#d9c8ad' }};

@@ -43,3 +43,24 @@ class CalendarColumnLayoutTests(TestCase):
                             ".blog-main-layout-row > .blog-main-content-column { flex: 1 1 0; }",
                             after.split("</style>", 1)[0],
                         )
+
+    def test_simple_calendar_shares_a_scroll_region_with_weekday_labels(self):
+        for theme in ("simple_pattern", "simple_image"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, 'aria-label="Dani kalendara" tabindex="0"')
+                    html = response.content.decode(response.charset)
+                    region = html.split('class="calendar-scroll-region"', 1)[1]
+                    self.assertLess(
+                        region.index('class="calendar-weekdays"'),
+                        region.index('class="calendar-grid"'),
+                    )
+                    self.assertIn("min-width: 344px", html)
+                    self.assertIn("flex: 0 0 100%; order: -2;", html)
+                    self.assertIn(".calendar-box--simple .calendar-day-today { transform: none; }", html)

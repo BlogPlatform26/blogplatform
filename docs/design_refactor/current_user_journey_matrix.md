@@ -203,3 +203,5 @@ U07 post editor menus (2026-12-12) - [Popup and keyboard checks](post_editor_pop
 2026-12-20 U07 [Unconfirmed draft loss](post_unconfirmed_draft_loss.md) reproduced at 390 on 11d5d15. Prioritize preserving the submitted revision until successful persistence and protecting newer work in another tab. The fix and verification remain open.
 
 2026-12-20 U07 [Recovery after failed saves](post_unconfirmed_draft_loss.md#verified-repair). Confirmed manual and link-triggered HTTP 503 recovery, immediate editing after Back, two tabs, video validation and a suppressed successful redirect. Next verify direct new and edit actions. Simultaneous writes, uploads, session loss, remaining reader interactions and wider U01-U12 and design checks stay open.
+
+2026-12-22 [Simple calendar and article order](simple_calendar_capacity.md). Simple Pattern and Simple Image calendar collisions fell from 12 to zero in 36 pairs. Article first through 991.98 px. Desktop calendar spacing changed at 992–1199.98 only. Follow up Image pagination and profile backing. Other designs, custom and pointer states and the remaining U01–U12 work stay open.
