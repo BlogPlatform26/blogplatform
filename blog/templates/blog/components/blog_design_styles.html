@@ -928,6 +928,42 @@ hr {
 }
 
 {% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' %}
+{% with palette=blog_preferences.active_design_customization %}
+{% if palette.body_text_color|lower == '#57534e' and palette.box_background_color|lower == '#fffefb' %}
+.blog-main-right-column .blog-profile-panel--simple,
+.blog-posts-shell--simple .blog-pagination,
+.blog-posts-shell--simple > .page-top-align > p {
+    background: {{ palette.box_background_color }};
+    border: 1px solid {{ palette.box_border_color|default:'#ddd5c9' }};
+    border-radius: 16px;
+    padding: 12px;
+}
+.blog-posts-shell--simple .blog-pagination {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 8px 12px;
+}
+.blog-posts-shell--simple .blog-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    color: #3d6274;
+    border-color: currentColor;
+    transition: none;
+}
+.blog-posts-shell--simple .blog-pagination a:is(:hover, :active, :focus-visible) {
+    background: #3d6274;
+    color: #fff;
+}
+.blog-posts-shell--simple .blog-pagination a:focus-visible,
+.blog-profile-panel--simple :is(a, button):focus-visible {
+    outline: 2px solid #244659;
+    outline-offset: 3px;
+}
+{% endif %}
+{% endwith %}
 .calendar-box--simple .calendar-scroll-hint {
     display: none;
     color: #4c5961;

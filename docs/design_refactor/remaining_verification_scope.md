@@ -329,3 +329,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-21 [Factory post dates and narrow titles](core_post_dates.md). Nine designs, 72 paired views and 16 long-title checks. Next address the distinct Simple Pattern and Simple Image calendar collision on 320 and 768, including the tablet sidebar. Keep the remaining design, U01-U12, pointer, customization and simultaneous creation work open.
 
 2026-12-22 [Simple calendar and article order](simple_calendar_capacity.md). Simple Pattern and Simple Image calendar collisions fell from 12 to zero in 36 pairs. Article first through 991.98 px. Desktop calendar spacing changed at 992–1199.98 only. Follow up Image pagination and profile backing. Other designs, custom and pointer states and the remaining U01–U12 work stay open.
+
+2026-12-22 [Simple profile, paging and empty notice](simple_reader_surfaces.md). The factory Image and Pattern profile and paging issue is resolved for the sampled states, including keyboard focus. 40 paired views, 359 Django and 19 Node tests. Continue simultaneous post creation, pointer and custom states and remaining design and U01–U12 checks.

@@ -235,6 +235,30 @@ class ActiveDesignRenderMatrixTests(TestCase):
             content,
         )
 
+    def test_simple_reader_surfaces_respect_custom_colors(self):
+        from blog.services import get_default_design_customizations
+
+        marker = ".blog-posts-shell--simple .blog-pagination a:is(:hover, :active, :focus-visible)"
+        for theme in ("simple_pattern", "simple_image", "simple_retro"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for field in (None, "body_text_color", "box_background_color"):
+                designs = get_default_design_customizations()
+                if field:
+                    designs[theme][field] = "#123456"
+                set_blog_preferences(self.author, {"design_customizations": designs})
+                for url in (
+                    reverse("user_blog", args=[self.author.username]),
+                    reverse("post_detail", args=[self.post.pk]),
+                ):
+                    with self.subTest(theme=theme, field=field, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(
+                            marker in response.content.decode(response.charset),
+                            theme != "simple_retro" and field is None,
+                        )
+
     def test_core_post_date_ink_only_applies_to_factory_settings(self):
         from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
         from blog.templatetags.custom_tags import factory_post_date_ink
