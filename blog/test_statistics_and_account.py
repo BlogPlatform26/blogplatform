@@ -48,6 +48,35 @@ class StatisticsAndAccountTests(TestCase):
                 if count:
                     self.assertIn(b"Owner post", archive.read(posts[0]))
 
+    def test_failed_deactivation_identifies_the_field_without_echoing_secrets(self):
+        url = reverse("deactivate_account")
+        initial = self.client.get(url)
+        self.assertContains(initial, 'value="stats-owner" autocomplete="username" hidden readonly')
+        self.assertNotContains(initial, 'value="deaktiviraj"')
+        for phrase, target in (("bad-input", "confirm"), (" DEAKTIVIRAJ ", "password")):
+            with self.subTest(target=target):
+                response = self.client.post(url, {"confirm_text": phrase, "password": "wrong-secret"})
+                self.assertContains(response, 'aria-invalid="true" autofocus', count=1)
+                self.assertContains(response, f'aria-describedby="{target}Help {target}Error"')
+                self.assertContains(response, f'role="alert" id="{target}Error"', count=1)
+                self.assertContains(response, 'value="deaktiviraj"', count=int(target == "password"))
+                self.assertNotContains(response, "wrong-secret")
+                self.assertNotContains(response, "bad-input")
+                self.owner.refresh_from_db()
+                self.assertTrue(self.owner.is_active)
+                self.assertEqual(self.client.session["_auth_user_id"], str(self.owner.pk))
+
+    def test_passwordless_deactivation_still_requires_the_confirmation_phrase(self):
+        self.owner.set_unusable_password()
+        self.owner.save(update_fields=["password"])
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse("deactivate_account"), {"confirm_text": "wrong"})
+        self.assertContains(response, 'aria-describedby="confirmHelp confirmError"')
+        self.assertNotContains(response, 'id="passwordInput"')
+        self.assertNotContains(response, 'autocomplete="username"')
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.is_active)
+
     def test_account_gets_return_to_security_without_changing_user(self):
         state, _ = AccountStatus.objects.get_or_create(user=self.owner)
         confirm = self.client.get(reverse("deactivate_account"))

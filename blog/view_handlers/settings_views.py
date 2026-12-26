@@ -1980,12 +1980,10 @@ def deactivate_account(request):
         password = request.POST.get("password", "")
 
         if confirm_text != "deaktiviraj":
-            messages.error(request, 'Za potvrdu moraš upisati "deaktiviraj".')
-            return redirect("deactivate_account")
+            return render(request, "blog/account_deactivate_confirm.html", {"error_field": "confirm_text"})
 
         if request.user.has_usable_password() and not request.user.check_password(password):
-            messages.error(request, "Lozinka nije ispravna.")
-            return redirect("deactivate_account")
+            return render(request, "blog/account_deactivate_confirm.html", {"error_field": "password"})
 
         user = request.user
         user.is_active = False
