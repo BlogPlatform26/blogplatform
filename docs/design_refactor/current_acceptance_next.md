@@ -216,3 +216,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-26 U12 [Support validation and legal navigation](support_invalid_states.md). Representative core accepted. Invalid type now requires a deliberate choice on retry. Guest and reader checks include 32 pairs and actual hover and press on both forms. 371 Django and 20 Node tests passed. Continue U04 and U05 pointer and custom design checks, U07 through U10 and the outstanding design matrix.
 
 2026-12-26 U04 [Question recovery and author controls](author_question_retry.md). Representative core accepted. Invalid questions retain the draft and show the linked error. Three phone and tablet controls now reach 48 px. 48 form pairs, 32 button pairs, 15 desktop pointer targets, 372 Django and 20 Node tests. Continue U05 reader states, U07 through U10 and the remaining design matrix.
+
+2026-12-26 U05 [Custom body ink on factory surfaces](reader_custom_ink.md). Four Simple and Studio designs, 96 paired views. Continue other reader controls and palettes, U07 through U10 and the remaining design matrix.

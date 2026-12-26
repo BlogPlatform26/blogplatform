@@ -107,7 +107,12 @@ def reader_palette(theme, design):
     if not _is_valid_hex_color(bg):
         return None
     bg = bg.strip().lower()
-    if bg == DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["content_background_color"].lower():
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    ink = design.get("body_text_color")
+    factory_surface = bg == defaults["content_background_color"].lower()
+    # A custom body color also tints comment cards and fades on timestamps.
+    # Only skip the opaque reader surfaces for an unchanged factory pair.
+    if factory_surface and (not _is_valid_hex_color(ink) or ink.strip().lower() == defaults["body_text_color"].lower()):
         return None
 
     backing = _luminance(bg) + 0.05
@@ -118,7 +123,8 @@ def reader_palette(theme, design):
         ink = _luminance(color.strip()) + 0.05
         return max(ink, backing) / min(ink, backing) >= 4.5
 
-    ink = design.get("body_text_color")
+    if factory_surface and not readable(ink):
+        ink = defaults["body_text_color"]
     if not readable(ink):
         ink = "#000000" if backing / 0.05 >= 1.05 / backing else "#ffffff"
     ink = ink.strip()

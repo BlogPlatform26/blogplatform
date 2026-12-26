@@ -218,6 +218,30 @@ class MobileCommentContractTests(TestCase):
                     self.assertContains(response, "--bp-reader-ink: #ecf4ff;")
                     self.assertContains(response, "--bp-reader-accent: #ecf4ff;")
 
+    def test_text_only_customization_protects_comments_without_rewriting_saved_colors(self):
+        from blog.services import get_blog_preferences
+
+        for theme in ("simple_pattern", "simple_image", "simple_retro", "soho"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            defaults = get_default_design_customizations()[theme]
+            for color in ("#ecf4ff", "#264563"):
+                set_blog_preferences(self.author, {
+                    # Pin the factory surface even when this test ID has legacy preferences.
+                    "design_customizations": {theme: {**defaults, "body_text_color": color}},
+                })
+                expected = defaults["body_text_color"] if color == "#ecf4ff" else color
+                for url in (
+                    reverse("user_blog", args=[self.author.username]),
+                    reverse("post_detail", args=[self.post.pk]),
+                ):
+                    with self.subTest(theme=theme, color=color, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertContains(response, f"--bp-reader-ink: {expected};")
+                        self.assertContains(response, f"--bp-reader-bg: {defaults['content_background_color']};")
+                        active = get_blog_preferences(self.author)["active_design_customization"]
+                        self.assertEqual(active["body_text_color"], color)
+
     def test_reader_palette_preserves_readable_ink_and_rejects_invalid_colors(self):
         from blog.templatetags.custom_tags import reader_palette
 
@@ -225,7 +249,10 @@ class MobileCommentContractTests(TestCase):
             return reader_palette(theme, {"content_background_color": bg, "body_text_color": ink})
 
         self.assertIsNone(palette("#14283b", "#ecf4ff", "default"))
-        self.assertIsNone(palette("#FFFEFB", "#ecf4ff"))
+        self.assertIsNone(palette("#FFFEFB", "#57534E"))
+        self.assertIsNone(palette("#FFFEFB", "invalid"))
+        self.assertEqual(palette("#FFFEFB", "#ecf4ff")["ink"], "#57534e")
+        self.assertEqual(palette("#fffefb", "#264563")["ink"], "#264563")
         self.assertIsNone(palette("#fff;bad", "#abc123"))
         self.assertEqual(palette("#14283b", "invalid")["ink"], "#ffffff")
         self.assertEqual(palette("#777777", "#57534e")["ink"], "#000000")
