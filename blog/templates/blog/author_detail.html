@@ -1,5 +1,5 @@
 {% extends "blog/base.html" %}
-{% load static %}
+{% load static custom_tags %}
 
 {% block blog_header %}{% endblock %}
 {% block left_sidebar %}{% endblock %}
@@ -178,13 +178,44 @@
         outline-offset:3px;
         box-shadow:none;
     }
-    .author-guest-login{
+    /* Keep the four rows requested by AuthorQuestionForm, separate from post comments. */
+    .author-page-card textarea.form-control[name="question"] {
+        height: auto;
+        resize: vertical;
+        {% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %}
+        background: #1a1a1a !important;
+        color: #fff !important;
+        {% else %}
+        background: #fff !important;
+        color: #1f2937 !important;
+        {% endif %}
+        border-color: #606872 !important;
+        -webkit-text-fill-color: currentColor;
+    }
+    .author-page-card textarea.form-control[name="question"]::placeholder {
+        color: inherit !important;
+        opacity: .8;
+    }
+    .author-page-card textarea.form-control[name="question"]:focus-visible {
+        outline: 3px solid #084298 !important;
+        outline-offset: 3px;
+        box-shadow: none !important;
+    }
+    .author-page-card .btn-outline-secondary {
+        --bs-btn-color: #495057;
+        --bs-btn-border-color: #495057;
+        --bs-btn-hover-bg: #495057;
+        --bs-btn-active-bg: #495057;
+    }
+    .author-page-card .author-guest-login{
+        color:#084298;
+        text-decoration:underline;
         margin-inline-end:0.5rem;
     }
 
     .author-page-title {
         font-family: var(--blog-title-font, Georgia, "Times New Roman", serif);
-        color: var(--blog-title-color, #3f3128);
+        color: {{ blog_preferences.active_design_customization.blog_title_color|author_heading_color }};
         font-size: clamp(1.9rem, 1.7rem + 0.8vw, 2.6rem);
         line-height: 1.08;
     }
@@ -197,7 +228,7 @@
 
     .author-page-section-title {
         font-family: var(--box-title-font, Georgia, "Times New Roman", serif);
-        color: var(--box-title-color, #3f3128);
+        color: {{ blog_preferences.active_design_customization.box_title_color|author_heading_color }};
         font-size: 1.15rem;
         margin-bottom: 1rem;
     }

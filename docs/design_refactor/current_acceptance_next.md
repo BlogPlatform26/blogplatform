@@ -208,3 +208,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-26 U05 [Custom comment times](default_custom_comment_time.md). Default and Default Plus keep readable timestamps on saved palettes. 52 paired views, 364 Django and 20 Node tests. Continue reader controls over customized content backgrounds, other designs and the remaining U01–U12 journeys.
 
 2026-12-26 U05 [Custom backgrounds for comments and likes](reader_custom_backgrounds.md). 96 pairs across four designs. Dark, gray and light custom samples and unchanged factory controls checked at four widths. Keyboard edit and cancel verified on dark detail. 366 Django and 20 Node tests passed. Continue remaining reader states, settings and the open design and U01-U12 checks.
+
+2026-12-26 U04 [Public author headings, links and question fields](author_public_backings.md). 80 pairs over nine designs and two roles. Readable headings and question fields, four rows restored on affected layouts. 368 Django and 20 Node tests passed. Continue remaining pointer states, legal footer and signed-in navigation, settings and the open design and U01-U12 checks.

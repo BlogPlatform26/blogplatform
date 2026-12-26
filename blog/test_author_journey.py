@@ -58,6 +58,50 @@ class AuthorJourneyTests(TestCase):
         self.author.profile.refresh_from_db()
         self.assertEqual(self.author.profile.author_bio, 'Saved synthetic biography')
 
+    def test_author_card_uses_readable_titles_without_changing_the_blog_palette(self):
+        from blog.services import get_blog_preferences, set_blog_preferences
+
+        self.author.profile.template = 'simple_image'
+        self.author.profile.save(update_fields=['template'])
+        url = reverse('author_detail', args=[self.author.username])
+        for title, section, expected_title, expected_section in (
+            ('#ffffff', '#f7f7f7', '#3f3128', '#3f3128'),
+            ('#264563', '#703438', '#264563', '#703438'),
+            ('#6e6e6e', '#6f6f6f', '#6e6e6e', '#3f3128'),
+        ):
+            with self.subTest(title=title, section=section):
+                set_blog_preferences(self.author, {'design_customizations': {
+                    'simple_image': {'blog_title_color': title, 'box_title_color': section},
+                }})
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                css = response.content.decode(response.charset)
+                for selector, color in (('.author-page-title', expected_title),
+                                        ('.author-page-section-title', expected_section)):
+                    rule = css.partition(selector + ' {')[2].partition('}')[0]
+                    self.assertIn(f'color: {color};', rule)
+                saved = get_blog_preferences(self.author)['active_design_customization']
+                self.assertEqual((saved['blog_title_color'], saved['box_title_color']), (title, section))
+
+    def test_reader_question_uses_its_own_surface_and_four_rows(self):
+        self.client.force_login(self.reader)
+        for theme, bg, ink in (
+            ('simple_image', '#fff', '#1f2937'),
+            ('litica_noci', '#fff', '#1f2937'),
+            ('dark_right', '#1a1a1a', '#fff'),
+        ):
+            with self.subTest(theme=theme):
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=['template'])
+                response = self.client.get(reverse('author_detail', args=[self.author.username]))
+                self.assertContains(response, 'aria-label="Pitanje autoru"')
+                self.assertContains(response, 'rows="4"')
+                html = response.content.decode(response.charset)
+                rule = html.partition('.author-page-card textarea.form-control[name="question"] {')[2].partition('}')[0]
+                self.assertIn('height: auto;', rule)
+                self.assertIn(f'background: {bg} !important;', rule)
+                self.assertIn(f'color: {ink} !important;', rule)
+
     def test_guest_cannot_submit(self):
         for name, args in [('author_onboarding', []), ('submit_author_question', [self.author.username])]:
             response = self.client.post(reverse(name, args=args), {'question': 'Guest question?'})

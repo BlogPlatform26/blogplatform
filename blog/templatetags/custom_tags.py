@@ -78,6 +78,18 @@ def _luminance(color):
     )
 
 
+@register.filter
+def author_heading_color(value):
+    """Keep title ink readable even over black behind the 95% white author card."""
+    from blog.services import _is_valid_hex_color
+
+    if _is_valid_hex_color(value):
+        ink = value.strip()
+        if (_luminance("#f2f2f2") + 0.05) / (_luminance(ink) + 0.05) >= 4.5:
+            return ink
+    return "#3f3128"
+
+
 @register.simple_tag
 def reader_palette(theme, design):
     """Keep readable body and link colors on custom Simple and Studio surfaces."""
