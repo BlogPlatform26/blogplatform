@@ -1356,6 +1356,9 @@ html body :is(.blog-post-entry, .soho-post-entry) {
 html body :is(.blog-post-entry, .soho-post-entry) :is(
     .post-author-line,
     .post-actions,
+    .vote-login,
+    .vote-results,
+    .vote-form,
     [id^="comments-"] > h6,
     [id^="comments-"] p.text-muted,
     .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body,
@@ -1368,6 +1371,10 @@ html body :is(.blog-post-entry, .soho-post-entry) :is(
 }
 html body :is(.blog-post-entry, .soho-post-entry) :is(
     .post-actions > span,
+    .vote-form .form-check-label,
+    .vote-results .poll-result > span,
+    .vote-results > strong,
+    .vote-results .quiz-results li,
     .comment-header .comment-author,
     .comment-item.bp-modern-comment-item .comment-time,
     .comment-body .comment-text,
@@ -1379,6 +1386,7 @@ html body :is(.blog-post-entry, .soho-post-entry) :is(
 }
 html body :is(.blog-post-entry, .soho-post-entry) :is(
     .post-author-link a,
+    .vote-login a,
     .post-actions a,
     .post-actions button.btn-link,
     .comment-header .comment-author a,
@@ -1386,6 +1394,18 @@ html body :is(.blog-post-entry, .soho-post-entry) :is(
 ) {
     color: var(--bp-reader-accent) !important;
     -webkit-text-fill-color: currentColor !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) .vote-form button.blog-action-outline {
+    color: var(--bp-reader-accent) !important;
+    background: var(--bp-reader-bg) !important;
+    border-color: var(--bp-reader-accent) !important;
+    -webkit-text-fill-color: currentColor !important;
+    /* Inverting foreground and background through a fade loses all contrast. */
+    transition: none;
+}
+html body :is(.blog-post-entry, .soho-post-entry) .vote-form button.blog-action-outline:is(:hover, :active) {
+    background: var(--bp-reader-accent) !important;
+    color: var(--bp-reader-bg) !important;
 }
 html body :is(.blog-post-entry, .soho-post-entry) .post-actions i {
     color: inherit !important;
@@ -4057,6 +4077,12 @@ html body .blog-profile-panel__actions .dropdown-item:focus-visible {
     background: #e0f2fe;
     -webkit-text-fill-color: currentColor;
 }
+.quiz-results .quiz-correct {
+    color: #0f5132;
+    background: #d1e7dd;
+    -webkit-text-fill-color: currentColor;
+}
+html body .vote-login a:focus-visible,
 html body .vote-form :is(button, input):focus-visible {
     outline: 3px solid #163b76 !important;
     outline-offset: 2px;

@@ -40,6 +40,30 @@ class ReaderInteractionTests(TestCase):
         self.client.force_login(self.reader)
         self.assertContains(self.client.get(self.detail), "Example")
 
+    def test_vote_surfaces_for_guest_owner_and_reader(self):
+        for kind, option in (("quiz", QuizOption), ("poll", PollOption)):
+            post = Post.objects.create(author=self.owner, title=kind, post_type=kind, status="published")
+            choice = option.objects.create(post=post, text="Selected")
+            if kind == "quiz":
+                choice.is_correct = True
+                choice.save(update_fields=["is_correct"])
+                QuizAnswer.objects.create(post=post, selected_option=choice, user=self.reader)
+                result = 'class="quiz-correct fw-bold"'
+            else:
+                PollVote.objects.create(post=post, option=choice, user=self.reader)
+                result = 'class="small mb-2">Ukupno glasova: 1'
+            for path in (self.blog, reverse("post_detail_slug", args=[post.pk, kind])):
+                with self.subTest(kind=kind, path=path):
+                    self.client.logout()
+                    self.assertContains(self.client.get(path), 'class="mt-3 small vote-login"')
+                    self.client.force_login(self.owner)
+                    self.assertContains(self.client.get(path), 'class="mt-3 vote-form"')
+                    self.client.force_login(self.reader)
+                    response = self.client.get(path)
+                    self.assertContains(response, 'class="mt-3 vote-results"')
+                    self.assertContains(response, result)
+                    self.assertNotContains(response, 'class="mt-3 vote-form"')
+
     def test_vote_readback_and_repeat_submission(self):
         for kind, option, answer, field, route in [
             ("poll", PollOption, PollVote, "option", "poll_vote"),

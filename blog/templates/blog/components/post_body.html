@@ -12,13 +12,13 @@
                 <div class="alert alert-danger mt-3">Netočno. ❌</div>
             {% endif %}
 
-            <div class="mt-3">
+            <div class="mt-3 vote-results">
                 <strong>Odgovori:</strong>
                 <ul class="mt-2 quiz-results">
                     {% for opt in post.quiz_options.all %}
                         <li>
                             {{ opt.text }}
-                            {% if opt.is_correct %}<span class="text-success fw-bold"> (točno)</span>{% endif %}
+                            {% if opt.is_correct %}<span class="quiz-correct fw-bold"> (točno)</span>{% endif %}
                             {% if post.quiz_user_answer.selected_option.id == opt.id %}<span class="quiz-choice"> (tvoj izbor)</span>{% endif %}
                         </li>
                     {% endfor %}
@@ -37,7 +37,7 @@
             </form>
         {% endif %}
     {% else %}
-        <div class="mt-3 small"><a href="{% url 'login' %}">Prijavi se</a> da odgovoriš na kviz.</div>
+        <div class="mt-3 small vote-login"><a href="{% url 'login' %}">Prijavi se</a> da odgovoriš na kviz.</div>
     {% endif %}
 
 {% elif post.post_type == "poll" %}
@@ -47,8 +47,8 @@
 
     {% if request.user.is_authenticated %}
         {% if post.poll_user_vote %}
-            <div class="mt-3">
-                <div class="small text-muted mb-2">Ukupno glasova: {{ post.poll_total }}</div>
+            <div class="mt-3 vote-results">
+                <div class="small mb-2">Ukupno glasova: {{ post.poll_total }}</div>
                 {% for r in post.poll_results %}
                     <div class="mb-2">
                         <div class="d-flex justify-content-between poll-result">
@@ -74,7 +74,7 @@
             </form>
         {% endif %}
     {% else %}
-        <div class="mt-3 small"><a href="{% url 'login' %}">Prijavi se</a> da glasaš na anketi.</div>
+        <div class="mt-3 small vote-login"><a href="{% url 'login' %}">Prijavi se</a> da glasaš na anketi.</div>
     {% endif %}
 
 {% else %}

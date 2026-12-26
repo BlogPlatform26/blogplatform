@@ -218,3 +218,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-26 U04 [Question recovery and author controls](author_question_retry.md). Representative core accepted. Invalid questions retain the draft and show the linked error. Three phone and tablet controls now reach 48 px. 48 form pairs, 32 button pairs, 15 desktop pointer targets, 372 Django and 20 Node tests. Continue U05 reader states, U07 through U10 and the remaining design matrix.
 
 2026-12-26 U05 [Custom body ink on factory surfaces](reader_custom_ink.md). Four Simple and Studio designs, 96 paired views. Continue other reader controls and palettes, U07 through U10 and the remaining design matrix.
+
+2026-12-26 [U05 voting](reader_vote_contrast.md). 144 paired views and 32 owner keyboard paths. See [journey index](current_user_journey_matrix.md) for the separate U07, U09 and U10 evidence review. Prioritize U08 account settings and unavailable deletion confirmation, then the remaining design and interaction checks. Keep the full 37-design and U01-U12 scope open.
