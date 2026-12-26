@@ -335,3 +335,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-22 U07 [Repeated creation and saved version recovery](post_creation_replay.md). Six same-key concurrent pairs now create one post each. Three independent pairs still create two. Both new forms checked on four widths. Legacy unkeyed retries and non-SQLite concurrency remain outside this evidence. Continue remaining reader pointer and custom states, journey and design checks.
 
 2026-12-22 U05 [Pointer and narrow comment actions](reader_pointer_actions.md). Six desktop hover targets and three narrow widths checked on Default and Studio detail, Dark and Simple Pattern list. Edit and Cancel returned focus in four fixtures. Continue custom palettes, remaining reader states and the design and U01–U12 matrix.
+
+2026-12-26 U05 [Custom comment times](default_custom_comment_time.md). Default and Default Plus keep readable timestamps on saved palettes. 52 paired views, 364 Django and 20 Node tests. Continue reader controls over customized content backgrounds, other designs and the remaining U01–U12 journeys.

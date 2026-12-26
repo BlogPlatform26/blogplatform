@@ -1345,16 +1345,14 @@
     .blog-main-left-column { order: 0; }
 }
 {% endif %}
-{% if blog.profile.template == 'default' or blog.profile.template == 'default_right' and blog_preferences.active_design_customization.body_text_color == '#2f241c' %}
+{% if blog.profile.template == 'default' or blog.profile.template == 'default_right' %}
 @media (min-width: 576.01px) {
     html body .comment-item.bp-modern-comment-item .comment-body .comment-time {
-        color: #604f40;
+        color: {{ blog_preferences.active_design_customization.body_text_color|default_comment_time_color }};
         background-color: #fff;
         opacity: 1 !important;
     }
 }
-{% endif %}
-{% if blog.profile.template == 'default' or blog.profile.template == 'default_right' %}
 {% if blog_preferences.active_design_customization.post_date_color_1 == '#7a2cff' and blog_preferences.active_design_customization.post_date_color_2 == '#ffd200' and blog_preferences.active_design_customization.post_date_effect == 'gradient' %}
 /* Keep the factory gradient readable on white without overriding custom palettes. */
 html body .blog-date-shell.blog-date-effect-gradient { --date-secondary: #755600; }

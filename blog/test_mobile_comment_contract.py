@@ -158,22 +158,40 @@ class MobileCommentContractTests(TestCase):
                     self.assertIn(".comment-author .premium-name-wrap", html)
                     self.assertIn(".comment-header .comment-author", html)
 
-    def test_default_plus_time_respects_custom_body_color(self):
-        self.author.profile.template = "default_right"
-        self.author.profile.save(update_fields=["template"])
-        for color in ("#2f241c", "#456789"):
-            set_blog_preferences(self.author, {
-                "design_customizations": {"default_right": {"body_text_color": color}},
-            })
-            for url in (
-                reverse("user_blog", args=[self.author.username]),
-                reverse("post_detail", args=[self.post.pk]),
+    def test_default_comment_times_use_readable_custom_ink_on_both_routes(self):
+        for theme in ("default", "default_right"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for color, expected in (
+                ("#2f241c", "#604f40"),
+                ("#456789", "#456789"),
+                ("#dadada", "#1f2937"),
             ):
-                with self.subTest(color=color, url=url):
-                    response = self.client.get(url, follow=True)
-                    self.assertContains(response, 'class="comment-time"')
-                    html = response.content.decode(response.charset)
-                    self.assertEqual("color: #604f40;" in html, color == "#2f241c")
+                set_blog_preferences(self.author, {
+                    "design_customizations": {theme: {"body_text_color": color}},
+                })
+                for url in (
+                    reverse("user_blog", args=[self.author.username]),
+                    reverse("post_detail", args=[self.post.pk]),
+                ):
+                    with self.subTest(theme=theme, color=color, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertContains(response, 'class="comment-time"')
+                        html = response.content.decode(response.charset)
+                        rule = html.partition("@media (min-width: 576.01px) {")[2].partition("}")[0]
+                        self.assertIn(".comment-body .comment-time", rule)
+                        self.assertIn(f"color: {expected};", rule)
+                        self.assertIn("background-color: #fff;", rule)
+                        self.assertIn("opacity: 1 !important;", rule)
+
+    def test_default_comment_time_contrast_boundary(self):
+        from blog.templatetags.custom_tags import default_comment_time_color
+
+        self.assertEqual(default_comment_time_color("#767676"), "#767676")
+        self.assertEqual(default_comment_time_color("#777777"), "#1f2937")
+        self.assertEqual(default_comment_time_color(" #2F241C "), "#604f40")
+        self.assertEqual(default_comment_time_color("#000;foo"), "#604f40")
+        self.assertEqual(default_comment_time_color(None), "#604f40")
 
     def test_static_comment_text_uses_readable_mobile_size(self):
         css = (

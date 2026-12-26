@@ -51,6 +51,30 @@ def factory_post_date_ink(theme, palette):
     return _POST_DATE_INK[theme]
 
 
+@register.filter
+def default_comment_time_color(value):
+    """Choose ink for the opaque white timestamp in both Default layouts."""
+    from blog.services import _is_valid_hex_color
+
+    if not _is_valid_hex_color(value):
+        return "#604f40"
+    color = value.strip().lower()
+    if color == "#2f241c":
+        return "#604f40"
+
+    # Relative luminance in linear sRGB. Keep custom ink at 4.5:1 or better.
+    def linear(channel):
+        c = int(channel, 16) / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    luminance = (
+        0.2126 * linear(color[1:3])
+        + 0.7152 * linear(color[3:5])
+        + 0.0722 * linear(color[5:7])
+    )
+    return color if 1.05 / (luminance + 0.05) >= 4.5 else "#1f2937"
+
+
 def _is_premium_user(user):
     try:
         return bool(user.profile.has_active_premium)
