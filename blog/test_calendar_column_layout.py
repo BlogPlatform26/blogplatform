@@ -13,6 +13,27 @@ class CalendarColumnLayoutTests(TestCase):
             author=cls.author, title="Calendar entry", content="<p>Content</p>", status="published"
         )
 
+    def test_today_is_identified_for_single_multiple_and_empty_days(self):
+        from django.utils import timezone
+
+        url = reverse("user_blog", args=[self.author.username])
+        today = timezone.localdate()
+        self.author.profile.template = "polarna_svjetlost"
+        self.author.profile.save(update_fields=["template"])
+        single = self.client.get(url)
+        self.assertContains(single, 'aria-current="date"', count=1)
+        self.assertContains(single, 'calendar-day-has-post calendar-day-today" aria-current="date"')
+        self.assertContains(single, 'background-color: #f1fbff;')
+        self.assertContains(single, 'a.calendar-day-today:focus-visible')
+        Post.objects.create(author=self.author, title="Another", status="published")
+        multiple = self.client.get(url)
+        self.assertContains(multiple, 'aria-current="date"', count=1)
+        self.assertContains(multiple, f'&day={today.day}"')
+        Post.objects.filter(author=self.author).update(status="draft")
+        self.assertContains(self.client.get(url), 'class="calendar-day calendar-day-today" aria-current="date"')
+        other = self.client.get(url, {"year": today.year, "month": today.month % 12 + 1})
+        self.assertNotContains(other, 'aria-current="date"')
+
     def test_sidebar_space_is_reserved_only_for_left_layouts(self):
         for theme in ("default", "dark", "classic"):
             for suffix in ("", "_right"):

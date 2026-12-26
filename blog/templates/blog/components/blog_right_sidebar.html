@@ -30,17 +30,17 @@
                             {% if day in days_with_posts %}
                                 {% if pid %}
                                     <a href="{% url 'post_detail' pid %}"
-                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %} style="display:flex;align-items:center;justify-content:center;min-height:36px;text-decoration:none;"{% endif %}>
+                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %} style="display:flex;align-items:center;justify-content:center;min-height:36px;text-decoration:none;"{% endif %}>
                                         {{ day }}
                                     </a>
                                 {% else %}
                                     <a href="{{ archive_base_url }}?year={{ current_year }}&month={{ current_month_num }}&day={{ day }}"
-                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %} style="display:flex;align-items:center;justify-content:center;min-height:36px;text-decoration:none;"{% endif %}>
+                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %} style="display:flex;align-items:center;justify-content:center;min-height:36px;text-decoration:none;"{% endif %}>
                                         {{ day }}
                                     </a>
                                 {% endif %}
                             {% else %}
-                                <div class="calendar-day {% if day == current_day %}calendar-day-today{% endif %}"{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %} style="display:flex;align-items:center;justify-content:center;min-height:36px;"{% endif %}>
+                                <div class="calendar-day {% if day == current_day %}calendar-day-today{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %} style="display:flex;align-items:center;justify-content:center;min-height:36px;"{% endif %}>
                                     {{ day }}
                                 </div>
                             {% endif %}
@@ -122,19 +122,19 @@
                             {% if day in days_with_posts %}
                                 {% if pid %}
                                     <a href="{% url 'post_detail' pid %}"
-                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"
+                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}
                                        style="display:flex;align-items:center;justify-content:center;min-height:36px;text-decoration:none;">
                                         {{ day }}
                                     </a>
                                 {% else %}
                                     <a href="{{ archive_base_url }}?year={{ current_year }}&month={{ current_month_num }}&day={{ day }}"
-                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"
+                                       class="calendar-day calendar-day-has-post {% if day == current_day %}calendar-day-today{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}
                                        style="display:flex;align-items:center;justify-content:center;min-height:36px;text-decoration:none;">
                                         {{ day }}
                                     </a>
                                 {% endif %}
                             {% else %}
-                                <div class="calendar-day {% if day == current_day %}calendar-day-today{% endif %}"
+                                <div class="calendar-day {% if day == current_day %}calendar-day-today{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}
                                      style="display:flex;align-items:center;justify-content:center;min-height:36px;">
                                     {{ day }}
                                 </div>

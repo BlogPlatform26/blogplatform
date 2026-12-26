@@ -3415,6 +3415,23 @@ function startTailAnimation() {
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    // A partially visible date may receive keyboard focus without scrolling.
+    document.querySelectorAll(".calendar-scroll-region").forEach(function (region) {
+        region.addEventListener("focusin", function (event) {
+            const day = event.target.closest("a.calendar-day");
+            if (!day || region.scrollWidth <= region.clientWidth) return;
+
+            const cell = day.getBoundingClientRect();
+            const left = region.getBoundingClientRect().left + region.clientLeft;
+            const right = left + region.clientWidth;
+            if (cell.left < left) {
+                region.scrollLeft -= Math.ceil(left - cell.left);
+            } else if (cell.right > right) {
+                region.scrollLeft += Math.ceil(cell.right - right);
+            }
+        });
+    });
+
     document.querySelectorAll('input[type="password"]').forEach(function (input) {
         if (input.dataset.passwordToggleReady === "1") return;
         input.dataset.passwordToggleReady = "1";
@@ -4528,6 +4545,28 @@ html body [id^="comments-"] > .small.text-muted {
         -webkit-text-fill-color: currentColor !important;
         background: #f1fbff;
     }
+}
+{% endif %}
+
+{% photo_calendar_today blog.profile.template as today_colors %}
+{% if today_colors %}
+/* Back today's date locally, keeping the Neon gradient above its solid base. */
+html body .calendar-grid .calendar-day-today {
+    background-color: {{ today_colors.1 }};
+    color: {{ today_colors.0 }} !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+html body .calendar-grid a.calendar-day-today {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+html body .calendar-grid a.calendar-day-today:is(:hover, :active) {
+    border-color: currentColor;
+    text-decoration-thickness: 2px;
+}
+html body .calendar-grid a.calendar-day-today:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
 }
 {% endif %}
 

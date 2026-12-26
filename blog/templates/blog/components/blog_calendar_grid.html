@@ -7,12 +7,12 @@
             {% with pid=day_single_post_map|get_item:day %}
                 {% if day in days_with_posts %}
                     {% if pid %}
-                        <a href="{% url 'post_detail' pid %}" class="{{ calendar_day_class }} {{ calendar_has_post_class }} {% if day == current_day %}{{ calendar_today_class }}{% endif %}">{{ day }}</a>
+                        <a href="{% url 'post_detail' pid %}" class="{{ calendar_day_class }} {{ calendar_has_post_class }} {% if day == current_day %}{{ calendar_today_class }}{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}>{{ day }}</a>
                     {% else %}
-                        <a href="{{ archive_base_url }}?year={{ current_year }}&month={{ current_month_num }}&day={{ day }}" class="{{ calendar_day_class }} {{ calendar_has_post_class }} {% if day == current_day %}{{ calendar_today_class }}{% endif %}">{{ day }}</a>
+                        <a href="{{ archive_base_url }}?year={{ current_year }}&month={{ current_month_num }}&day={{ day }}" class="{{ calendar_day_class }} {{ calendar_has_post_class }} {% if day == current_day %}{{ calendar_today_class }}{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}>{{ day }}</a>
                     {% endif %}
                 {% else %}
-                    <div class="{{ calendar_day_class }} {% if day == current_day %}{{ calendar_today_class }}{% endif %}">{{ day }}</div>
+                    <div class="{{ calendar_day_class }} {% if day == current_day %}{{ calendar_today_class }}{% endif %}"{% if day == current_day %} aria-current="date"{% endif %}>{{ day }}</div>
                 {% endif %}
             {% endwith %}
         {% endif %}

@@ -20,6 +20,24 @@ MONTHS_HR = {
 }
 
 
+# Fixed calendar colors are independent of the author's post date settings.
+_PHOTO_TODAY = {
+    "planine_u_magli": ("#455364", "#e2eaf4"),
+    "vodopad_u_magli": ("#2f382d", "#dde6d6"),
+    "nebeski_mir": ("#1e293b", "#ffefc4"),
+    "iznad_oblaka": ("#6b5261", "#f8e9f1"),
+    "zlatno_polje": ("#3d2404", "#ffecbc"),
+    "neonski_grad": ("#ffffff", "#17082f"),
+    "sumska_svjetlost": ("#4f6144", "#e1efd5"),
+    "polarna_svjetlost": ("#123047", "#f1fbff"),
+}
+
+
+@register.simple_tag
+def photo_calendar_today(theme):
+    return _PHOTO_TODAY.get(theme)
+
+
 # Day and small date text on the original post surfaces. Keep the accent
 # variables used to paint borders and backgrounds independent of text ink.
 _POST_DATE_INK = {

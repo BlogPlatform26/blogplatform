@@ -46,10 +46,10 @@ class SpecialCalendarGridTests(SimpleTestCase):
             cases = {
                 "empty": (0, (), {}, 99, f'<div class="{prefix}-calendar-empty"></div>'),
                 "plain": (1, (), {}, 99, f'<div class="{prefix}-calendar-day">1</div>'),
-                "today_plain": (2, (), {}, 2, f'<div class="{prefix}-calendar-day {prefix}-calendar-day--today">2</div>'),
+                "today_plain": (2, (), {}, 2, f'<div class="{prefix}-calendar-day {prefix}-calendar-day--today" aria-current="date">2</div>'),
                 "single": (3, (3,), {3: 123}, 99, f'<a href="/post/123/" class="{prefix}-calendar-day {prefix}-calendar-day--has-post">3</a>'),
                 "multiple": (4, (4,), {}, 99, f'<a href="/blog/audit/?year=2026&amp;month=9&amp;day=4" class="{prefix}-calendar-day {prefix}-calendar-day--has-post">4</a>'),
-                "today_post": (5, (5,), {5: 123}, 5, f'<a href="/post/123/" class="{prefix}-calendar-day {prefix}-calendar-day--has-post {prefix}-calendar-day--today">5</a>'),
+                "today_post": (5, (5,), {5: 123}, 5, f'<a href="/post/123/" class="{prefix}-calendar-day {prefix}-calendar-day--has-post {prefix}-calendar-day--today" aria-current="date">5</a>'),
             }
             for state, (day, post_days, post_map, today, expected) in cases.items():
                 with self.subTest(design=design, state=state):
