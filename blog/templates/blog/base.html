@@ -1345,6 +1345,72 @@
     .blog-main-left-column { order: 0; }
 }
 {% endif %}
+{% reader_palette blog.profile.template blog_preferences.active_design_customization as reader %}
+{% if reader %}
+/* Local opaque surfaces keep comment ink independent of translucent card tints. */
+html body :is(.blog-post-entry, .soho-post-entry) {
+    --bp-reader-ink: {{ reader.ink }};
+    --bp-reader-accent: {{ reader.accent }};
+    --bp-reader-bg: {{ reader.background }};
+}
+html body :is(.blog-post-entry, .soho-post-entry) :is(
+    .post-author-line,
+    .post-actions,
+    [id^="comments-"] > h6,
+    [id^="comments-"] p.text-muted,
+    .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body,
+    .comment-row textarea.comment-textarea,
+    .comment-edit-form textarea.form-control
+) {
+    background: var(--bp-reader-bg) !important;
+    color: var(--bp-reader-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) :is(
+    .post-actions > span,
+    .comment-header .comment-author,
+    .comment-item.bp-modern-comment-item .comment-time,
+    .comment-body .comment-text,
+    .comment-text .bp-comment-word
+) {
+    color: var(--bp-reader-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) :is(
+    .post-author-link a,
+    .post-actions a,
+    .post-actions button.btn-link,
+    .comment-header .comment-author a,
+    .comment-text a
+) {
+    color: var(--bp-reader-accent) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) .post-actions i {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) .comment-row textarea.comment-textarea::placeholder {
+    color: inherit !important;
+    opacity: 1 !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) :is(
+    .comment-row.bp-modern-comment-form-row textarea.comment-textarea,
+    .comment-edit-form textarea.form-control
+) {
+    border-color: var(--bp-reader-ink) !important;
+}
+html body :is(.blog-post-entry, .soho-post-entry) :is(
+    .post-actions a,
+    .post-actions button,
+    .comment-row textarea,
+    .comment-edit-form textarea
+):focus-visible {
+    outline: 2px solid var(--bp-reader-ink) !important;
+    outline-offset: 2px;
+}
+{% endif %}
 {% if blog.profile.template == 'default' or blog.profile.template == 'default_right' %}
 @media (min-width: 576.01px) {
     html body .comment-item.bp-modern-comment-item .comment-body .comment-time {

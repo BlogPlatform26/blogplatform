@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from blog.models import Comment, Post
-from blog.services import set_blog_preferences
+from blog.services import get_default_design_customizations, set_blog_preferences
 
 
 class MobileCommentContractTests(TestCase):
@@ -192,6 +192,46 @@ class MobileCommentContractTests(TestCase):
         self.assertEqual(default_comment_time_color(" #2F241C "), "#604f40")
         self.assertEqual(default_comment_time_color("#000;foo"), "#604f40")
         self.assertEqual(default_comment_time_color(None), "#604f40")
+
+    def test_custom_reader_colors_on_list_and_detail(self):
+        for theme in ("simple_pattern", "simple_image", "simple_retro", "soho"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(theme=theme, url=url):
+                    # Empty preferences can inherit a legacy palette for the test user ID.
+                    set_blog_preferences(self.author, {
+                        "design_customizations": get_default_design_customizations(),
+                    })
+                    self.assertNotContains(self.client.get(url, follow=True), "--bp-reader-ink:")
+                    set_blog_preferences(self.author, {
+                        "design_customizations": {theme: {
+                            "content_background_color": "#14283b",
+                            "body_text_color": "#ecf4ff",
+                        }},
+                    })
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, "--bp-reader-bg: #14283b;")
+                    self.assertContains(response, "--bp-reader-ink: #ecf4ff;")
+                    self.assertContains(response, "--bp-reader-accent: #ecf4ff;")
+
+    def test_reader_palette_preserves_readable_ink_and_rejects_invalid_colors(self):
+        from blog.templatetags.custom_tags import reader_palette
+
+        def palette(bg, ink, theme="simple_pattern"):
+            return reader_palette(theme, {"content_background_color": bg, "body_text_color": ink})
+
+        self.assertIsNone(palette("#14283b", "#ecf4ff", "default"))
+        self.assertIsNone(palette("#FFFEFB", "#ecf4ff"))
+        self.assertIsNone(palette("#fff;bad", "#abc123"))
+        self.assertEqual(palette("#14283b", "invalid")["ink"], "#ffffff")
+        self.assertEqual(palette("#777777", "#57534e")["ink"], "#000000")
+        light = palette("#fff6df", "#264563")
+        self.assertEqual(light["ink"], "#264563")
+        self.assertEqual(light["accent"], "#3d6d86")
 
     def test_static_comment_text_uses_readable_mobile_size(self):
         css = (

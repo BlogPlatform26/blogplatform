@@ -62,17 +62,56 @@ def default_comment_time_color(value):
     if color == "#2f241c":
         return "#604f40"
 
-    # Relative luminance in linear sRGB. Keep custom ink at 4.5:1 or better.
+    return color if 1.05 / (_luminance(color) + 0.05) >= 4.5 else "#1f2937"
+
+
+def _luminance(color):
+    """Relative luminance of a validated six-digit sRGB color."""
     def linear(channel):
         c = int(channel, 16) / 255
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
-    luminance = (
+    return (
         0.2126 * linear(color[1:3])
         + 0.7152 * linear(color[3:5])
         + 0.0722 * linear(color[5:7])
     )
-    return color if 1.05 / (luminance + 0.05) >= 4.5 else "#1f2937"
+
+
+@register.simple_tag
+def reader_palette(theme, design):
+    """Keep readable body and link colors on custom Simple and Studio surfaces."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    accents = {
+        "simple_pattern": "#3d6d86",
+        "simple_image": "#3d6d86",
+        "simple_retro": "#2f6870",
+        "soho": "#8b5a23",
+    }
+    if theme not in accents or not isinstance(design, dict):
+        return None
+    bg = design.get("content_background_color")
+    if not _is_valid_hex_color(bg):
+        return None
+    bg = bg.strip().lower()
+    if bg == DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["content_background_color"].lower():
+        return None
+
+    backing = _luminance(bg) + 0.05
+
+    def readable(color):
+        if not _is_valid_hex_color(color):
+            return False
+        ink = _luminance(color.strip()) + 0.05
+        return max(ink, backing) / min(ink, backing) >= 4.5
+
+    ink = design.get("body_text_color")
+    if not readable(ink):
+        ink = "#000000" if backing / 0.05 >= 1.05 / backing else "#ffffff"
+    ink = ink.strip()
+    accent = accents[theme]
+    return {"background": bg, "ink": ink, "accent": accent if readable(accent) else ink}
 
 
 def _is_premium_user(user):
