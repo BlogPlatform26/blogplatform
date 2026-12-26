@@ -59,12 +59,31 @@
                     {% csrf_token %}
                     <div class="mb-3">
                         {{ question_form.question }}
+                        {{ question_form.question.errors }}
                     </div>
                     <div class="small text-muted mb-3">
                         Autor može odgovor spremiti kao javan ili kao privatan. Privatno vidi samo osoba koja je poslala pitanje.
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm" style="min-height:48px;">Pošalji pitanje</button>
                 </form>
+                {% if question_form.question.errors %}
+                    <script>
+                        // Autofocus can leave the error just below the viewport.
+                        window.addEventListener("load", () => {
+                            const field = document.getElementById("{{ question_form.question.id_for_label|escapejs }}");
+                            const showRetry = () => {
+                                const bounds = field.form.getBoundingClientRect();
+                                if (bounds.top < 24 || bounds.bottom > window.innerHeight - 24) {
+                                    field.form.scrollIntoView({block: "center", behavior: "instant"});
+                                }
+                            };
+                            if (document.activeElement === field) showRetry();
+                            else if (document.activeElement === document.body) {
+                                field.addEventListener("focus", showRetry, {once: true});
+                            }
+                        }, {once: true});
+                    </script>
+                {% endif %}
             </div>
         </div>
     {% elif blog.profile.allow_author_questions and not request.user.is_authenticated %}
@@ -200,6 +219,12 @@
         outline: 3px solid #084298 !important;
         outline-offset: 3px;
         box-shadow: none !important;
+    }
+    .author-page-card .errorlist {
+        color: #842029;
+        padding-left: 1.25rem;
+        margin: .5rem 0 0;
+        overflow-wrap: anywhere;
     }
     .author-page-card .btn-outline-secondary {
         --bs-btn-color: #495057;
@@ -359,6 +384,14 @@
 
     .author-page-info-value a:hover{
         text-decoration:underline;
+    }
+
+    @media (max-width: 991.98px) {
+        .author-page-card .btn-outline-secondary {
+            display: inline-flex;
+            align-items: center;
+            min-height: 48px;
+        }
     }
 
     @media (max-width: 768px){

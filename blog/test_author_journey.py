@@ -21,7 +21,12 @@ class AuthorJourneyTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 405)
         for value in ('', '  ', 'ab', 'x' * 1201):
             with self.subTest(value_length=len(value)):
-                self.client.post(url, {'question': value})
+                response = self.client.post(url, {'question': value})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.context['question_form']['question'].value(), value)
+                self.assertContains(response, 'aria-describedby="id_question_error"', status_code=400)
+                self.assertContains(response, 'aria-invalid="true"', status_code=400)
+                self.assertContains(response, 'id="id_question_error"', count=1, status_code=400)
                 self.assertFalse(AuthorQuestion.objects.exists())
         self.client.post(url, {'question': '  Synthetic question?  '})
         item = AuthorQuestion.objects.get()
@@ -29,6 +34,26 @@ class AuthorJourneyTests(TestCase):
         self.assertEqual(item.author, self.author)
         self.assertEqual(item.sender, self.reader)
         self.assertFalse(item.is_public)
+
+    def test_long_question_retry_is_escaped_and_scoped_to_the_invalid_response(self):
+        self.client.force_login(self.reader)
+        url = reverse('submit_author_question', args=[self.author.username])
+        detail = reverse('author_detail', args=[self.author.username])
+        draft = 'QA private draft </textarea><script>bad()</script>' + 'x' * 1200
+        response = self.client.post(url, {'question': draft})
+        self.assertEqual(response.context['author_page_url'], detail)
+        self.assertContains(response, 'autofocus', status_code=400)
+        self.assertContains(response, 'QA private draft &lt;/textarea&gt;&lt;script&gt;', status_code=400)
+        self.assertNotContains(response, draft, status_code=400)
+        self.assertContains(response, '1200 znakova', status_code=400)
+        self.assertFalse(AuthorQuestion.objects.exists())
+        fresh = self.client.get(detail)
+        self.assertNotContains(fresh, 'QA private draft')
+        self.assertNotContains(fresh, 'id_question_error')
+        self.assertNotIn('autofocus', fresh.context['question_form'].fields['question'].widget.attrs)
+        corrected = self.client.post(url, {'question': 'x' * 1200})
+        self.assertRedirects(corrected, detail)
+        self.assertEqual(AuthorQuestion.objects.get().question, 'x' * 1200)
 
     def test_owner_and_disabled_questions_do_not_save(self):
         url = reverse('submit_author_question', args=[self.author.username])

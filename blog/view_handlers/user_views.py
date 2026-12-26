@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from blog.forms import AuthorQuestionForm
@@ -52,6 +53,10 @@ def author_detail(request, username):
         messages.error(request, 'Ovaj blog nije dostupan zbog blokiranja.')
         return redirect('home')
 
+    return _render_author_detail(request, blog_user)
+
+
+def _render_author_detail(request, blog_user, *, invalid_form=None):
     if not has_public_author_content(blog_user.profile):
         messages.info(request, 'Autor još nije ispunio dio Upoznaj autora.')
         return redirect('user_blog', username=blog_user.username)
@@ -72,8 +77,9 @@ def author_detail(request, username):
         display_month,
     )
     archives = build_archives_for_user(blog_user)
+    author_url = reverse('author_detail', args=[blog_user.username])
     prev_month_url, next_month_url = build_month_navigation_urls(
-        request.path,
+        author_url,
         display_year,
         display_month,
     )
@@ -84,7 +90,7 @@ def author_detail(request, username):
     can_ask_questions = False
     if request.user.is_authenticated and request.user != blog_user and not is_user_restricted(blog_user, request.user):
         can_ask_questions = blog_user.profile.allow_author_questions
-        question_form = AuthorQuestionForm()
+        question_form = invalid_form if invalid_form is not None else AuthorQuestionForm()
 
     public_author_questions = get_public_author_questions(blog_user)
     viewer_private_author_questions = get_private_author_questions_for_viewer(blog_user, request.user)
@@ -113,13 +119,13 @@ def author_detail(request, username):
         'author_profile_sections': build_author_profile_sections(blog_user.profile),
         'author_bio': blog_user.profile.author_bio,
         'has_author_content': True,
-        'author_page_url': request.path,
+        'author_page_url': author_url,
         'public_author_questions': public_author_questions,
         'viewer_private_author_questions': viewer_private_author_questions,
         'question_form': question_form,
         'can_ask_author_question': can_ask_questions,
     }
-    return render(request, 'blog/author_detail.html', context)
+    return render(request, 'blog/author_detail.html', context, status=400 if invalid_form is not None else 200)
 
 
 @login_required
@@ -144,15 +150,16 @@ def submit_author_question(request, username):
         return redirect('author_detail', username=blog_user.username)
 
     form = AuthorQuestionForm(request.POST)
-    if form.is_valid():
-        AuthorQuestion.objects.create(
-            author=blog_user,
-            sender=request.user,
-            question=form.cleaned_data['question'],
-        )
-        messages.success(request, 'Pitanje je poslano autoru.')
-    else:
-        messages.error(request, form.errors.get('question', ['Pitanje nije poslano.'])[0])
+    if not form.is_valid():
+        form.fields['question'].widget.attrs['autofocus'] = True
+        return _render_author_detail(request, blog_user, invalid_form=form)
+
+    AuthorQuestion.objects.create(
+        author=blog_user,
+        sender=request.user,
+        question=form.cleaned_data['question'],
+    )
+    messages.success(request, 'Pitanje je poslano autoru.')
 
     return redirect('author_detail', username=blog_user.username)
 
