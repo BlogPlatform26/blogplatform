@@ -23,7 +23,8 @@
 {% csrf_token %}
 <input type="hidden" name="return_to" value="{{ return_to }}">
 <label for="support-type" class="form-label">Vrsta poruke</label>
-<select id="support-type" name="request_type" class="form-select mb-3">
+<select id="support-type" name="request_type" class="form-select mb-3"{% if form.request_type.errors %} required aria-invalid="true" aria-describedby="{{ form.request_type.auto_id }}_error"{% endif %}>
+{% if form.request_type.errors %}<option value="" selected disabled>Odaberi vrstu</option>{% endif %}
 {% for value, label in form.fields.request_type.choices %}<option value="{{ value }}" {% if form.request_type.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
 </select>
 {{ form.request_type.errors }}

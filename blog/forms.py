@@ -555,6 +555,7 @@ class BugReportForm(forms.ModelForm):
 
     request_type = forms.ChoiceField(
         choices=REQUEST_TYPE_CHOICES,
+        error_messages={"invalid_choice": "Odaberi jednu od ponuđenih vrsta poruke."},
         initial="kvar",
         required=False,
         widget=forms.HiddenInput(),

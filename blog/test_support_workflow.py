@@ -57,6 +57,34 @@ class SupportWorkflowTests(TestCase):
         self.assertEqual(BugReport.objects.count(), 0)
         self.assertEqual(len(mail.outbox), 0)
 
+    def test_invalid_type_requires_explicit_choice_and_keeps_other_errors(self):
+        bad_type = 'unknown-' + 'x' * 100
+        response = self.post_report(request_type=bad_type, email='invalid')
+        self.assertContains(response, 'required aria-invalid="true" aria-describedby="id_request_type_error"', status_code=400)
+        self.assertContains(response, '<option value="" selected disabled>Odaberi vrstu</option>', html=True, status_code=400)
+        self.assertContains(response, 'id="id_request_type_error"', count=1, status_code=400)
+        self.assertContains(response, 'Odaberi jednu od ponuđenih vrsta poruke.', status_code=400)
+        self.assertNotContains(response, bad_type, status_code=400)
+        self.assertContains(response, 'aria-describedby="id_email_error"', status_code=400)
+        self.assertContains(response, 'Synthetic message', status_code=400)
+
+        corrected = self.post_report(request_type='prijedlog', email='invalid')
+        self.assertContains(corrected, '<option value="prijedlog" selected>Prijedlog</option>', html=True, status_code=400)
+        self.assertNotContains(corrected, 'id_request_type_error', status_code=400)
+        self.assertNotContains(corrected, 'Odaberi vrstu', status_code=400)
+        self.assertContains(corrected, 'aria-describedby="id_email_error"', status_code=400)
+        self.assertEqual(BugReport.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_missing_optional_type_keeps_default_on_email_retry(self):
+        response = self.client.post(reverse('submit_bug_report'), {
+            'title': 'Synthetic title', 'description': 'Synthetic message', 'email': 'invalid',
+        })
+        self.assertContains(response, 'aria-describedby="id_email_error"', status_code=400)
+        self.assertNotContains(response, 'id_request_type_error', status_code=400)
+        self.assertNotContains(response, 'Odaberi vrstu', status_code=400)
+        self.assertEqual(response.context['form'].cleaned_data['request_type'], 'kvar')
+
     def test_authenticated_report_records_owner_and_optional_email(self):
         user = get_user_model().objects.create_user(username='support-test')
         self.client.force_login(user)
