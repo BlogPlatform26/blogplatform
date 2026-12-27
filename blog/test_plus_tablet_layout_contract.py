@@ -32,6 +32,28 @@ class PlusTabletLayoutContractTests(TestCase):
         })
         return self.client.get(reverse("user_blog", args=[self.author.username]))
 
+    def test_default_right_scrolls_weekdays_and_dates_together_in_both_layouts(self):
+        for columns in ("1", "2"):
+            with self.subTest(columns=columns):
+                response = self.render_design("default_right", columns)
+                self.assertContains(response, 'aria-label="Dani kalendara" tabindex="0"', count=1)
+                self.assertContains(response, 'class="calendar-scroll-hint"', count=1)
+                html = response.content.decode()
+                region = html.split('class="calendar-scroll-region"', 1)[1]
+                self.assertLess(region.index('class="calendar-weekdays"'), region.index('class="calendar-grid"'))
+                self.assertIn("@container (width < 344px)", html)
+                self.assertIn("grid-template-columns: repeat(7, minmax(44px, 1fr))", html)
+                self.assertIn(".blog-main-layout-row .calendar-day-today { transform: none; }", html)
+
+    def test_other_right_calendars_keep_one_region_without_the_default_hint(self):
+        for theme in ("classic_right", "dark_right"):
+            for columns in ("1", "2"):
+                with self.subTest(theme=theme, columns=columns):
+                    response = self.render_design(theme, columns)
+                    self.assertContains(response, 'class="calendar-scroll-region"', count=1)
+                    self.assertNotContains(response, 'class="calendar-scroll-hint"')
+                    self.assertNotContains(response, "@container (width < 344px)")
+
     def test_two_column_plus_designs_render_tablet_stacking_contract(self):
         for template_key in self.PLUS_DESIGNS:
             with self.subTest(template=template_key):
