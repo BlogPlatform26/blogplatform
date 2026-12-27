@@ -150,11 +150,54 @@ def reader_palette(theme, design):
     return {"background": bg, "ink": ink, "accent": accent if readable(accent) else ink}
 
 
-def _date_tint(background, accent, alpha):
-    # Match the sRGB color-mix layers in blog_date_styles.html.
+def _srgb_tint(background, accent, alpha):
+    """Composite a CSS color-mix tint over an opaque sRGB background."""
     base = bytes.fromhex(background[1:])
     tint = bytes.fromhex(accent[1:])
     return "#" + bytes(round(b + (t - b) * alpha) for b, t in zip(base, tint)).hex()
+
+
+def _surface_ink(background, *choices):
+    backing = _luminance(background) + 0.05
+    for color in choices:
+        ink = _luminance(color) + 0.05
+        # Leave headroom for rounding translucent layers.
+        if max(ink, backing) / min(ink, backing) >= 4.57:
+            return color
+    return "#000000" if backing / 0.05 >= 1.05 / backing else "#ffffff"
+
+
+@register.simple_tag
+def studio_outer_palette(design):
+    """Studio paints the sidebar on the page, independently of the post cards."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS["soho"]
+
+    def setting(key):
+        value = design.get(key) if isinstance(design, dict) else None
+        return value.strip() if _is_valid_hex_color(value) else defaults[key]
+
+    page = setting("outer_background_color_1")
+    ink = _surface_ink(page, setting("body_text_color"), defaults["body_text_color"])
+    heading = _surface_ink(page, setting("box_title_color"), defaults["box_title_color"], ink)
+
+    def muted(alpha):
+        return _surface_ink(page, _srgb_tint(page, ink, alpha), ink)
+
+    return {
+        "ink": ink,
+        "heading": heading,
+        "title": _surface_ink(page, setting("blog_title_color"), heading),
+        "meta": muted(0.78),
+        "note": muted(0.76),
+        "weekday": muted(0.70),
+        "empty": muted(0.74),
+        "day": _surface_ink(_srgb_tint(page, "#ffffff", 0.14), ink),
+        "post": _surface_ink(_srgb_tint(page, "#ffffff", 0.82), "#805318"),
+        "arrow": _surface_ink(_srgb_tint(page, "#ffffff", 0.26), heading),
+        "hover": _surface_ink(page, "#8b5a23", ink),
+    }
 
 
 @register.simple_tag
@@ -171,21 +214,12 @@ def post_date_ink(theme, design):
 
     day = text = reader["background"]
     if design["post_date_style"] == "card":
-        day = text = _date_tint(day, design["post_date_color_2"], 0.12)
+        day = text = _srgb_tint(day, design["post_date_color_2"], 0.12)
     elif design["post_date_style"] == "boxed_number":
-        day = _date_tint(day, design["post_date_color_1"], 0.10)
-
-    def choose(preferred, background):
-        backing = _luminance(background) + 0.05
-        for color in (preferred, reader["ink"]):
-            ink = _luminance(color) + 0.05
-            # Leave headroom for rounding the translucent card or day tint.
-            if max(ink, backing) / min(ink, backing) >= 4.57:
-                return color
-        return "#000000" if backing / 0.05 >= 1.05 / backing else "#ffffff"
+        day = _srgb_tint(day, design["post_date_color_1"], 0.10)
 
     primary, secondary = _POST_DATE_INK[theme]
-    return choose(primary, day), choose(secondary, text)
+    return _surface_ink(day, primary, reader["ink"]), _surface_ink(text, secondary, reader["ink"])
 
 
 @register.simple_tag

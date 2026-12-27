@@ -3419,12 +3419,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // A partially visible date may receive keyboard focus without scrolling.
     document.querySelectorAll(".calendar-scroll-region").forEach(function (region) {
         region.addEventListener("focusin", function (event) {
-            const day = event.target.closest("a.calendar-day");
+            const day = event.target.closest("a.calendar-day, a.soho-calendar-day");
             if (!day || region.scrollWidth <= region.clientWidth) return;
 
             const cell = day.getBoundingClientRect();
-            const left = region.getBoundingClientRect().left + region.clientLeft;
-            const right = left + region.clientWidth;
+            // Leave room for fractional scroll rounding in Studio's 1px gaps.
+            const inset = day.classList.contains("soho-calendar-day") ? 1 : 0;
+            const origin = region.getBoundingClientRect().left + region.clientLeft;
+            const left = origin + inset;
+            const right = origin + region.clientWidth - inset;
             if (cell.left < left) {
                 region.scrollLeft -= Math.ceil(left - cell.left);
             } else if (cell.right > right) {

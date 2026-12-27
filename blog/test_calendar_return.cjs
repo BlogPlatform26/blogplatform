@@ -106,3 +106,29 @@ test('unavailable history writes and non-object state do not break activation', 
     c.history.replaceState = () => { throw Error('unavailable'); };
     assert.doesNotThrow(() => c.activate());
 });
+
+test('Studio focus has room for fractional scrolling without moving other calendars', () => {
+    const script = readFileSync(join(__dirname, 'templates/blog/base.html'), 'utf8')
+        .match(/document\.querySelectorAll\("\.calendar-scroll-region"\)\.forEach[\s\S]*?\n    \}\);/)[0];
+    const region = {
+        clientWidth: 244, scrollWidth: 314, clientLeft: 0, scrollLeft: 70,
+        getBoundingClientRect: () => ({ left: 0 }),
+        addEventListener(name, callback) { this[name] = callback; },
+    };
+    runInNewContext(script, { document: { querySelectorAll: () => [region] } });
+    function focus(left, studio) {
+        const day = {
+            classList: { contains: name => studio && name === 'soho-calendar-day' },
+            getBoundingClientRect: () => ({ left, right: left + 44 }),
+        };
+        region.focusin({ target: { closest: () => day } });
+    }
+    focus(-25, true);
+    assert.equal(region.scrollLeft, 44);
+    focus(225, true);
+    assert.equal(region.scrollLeft, 70);
+    focus(-25, false);
+    assert.equal(region.scrollLeft, 45);
+    focus(45, true);
+    assert.equal(region.scrollLeft, 45);
+});

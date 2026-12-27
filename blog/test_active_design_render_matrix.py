@@ -284,6 +284,48 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertIsNone(factory_post_date_ink(theme, palette))
         self.assertIsNone(factory_post_date_ink("default", DEFAULT_DESIGN_CUSTOMIZATIONS["default"]))
 
+    def test_studio_sidebar_uses_outer_background_and_keeps_readable_choices(self):
+        from blog.templatetags.custom_tags import studio_outer_palette
+
+        choices = {"outer_background_color_1": "#f6ffff", "body_text_color": "#001842",
+                   "box_title_color": "#012245", "blog_title_color": "#234567"}
+        colors = studio_outer_palette(choices)
+        self.assertEqual(colors["heading"], "#012245")
+        self.assertEqual(colors["title"], "#234567")
+        self.assertEqual(colors["ink"], "#001842")
+        self.assertEqual(colors, studio_outer_palette(dict(choices, content_background_color="#000000")))
+        self.assertEqual(studio_outer_palette(None), studio_outer_palette({"body_text_color": "invalid"}))
+
+    def test_studio_calendar_and_profile_contrast_on_tinted_surfaces(self):
+        from blog.templatetags.custom_tags import _luminance, studio_outer_palette
+
+        for gray in range(256):
+            page = "#" + f"{gray:02x}" * 3
+            colors = studio_outer_palette({
+                "outer_background_color_1": page, "body_text_color": page, "box_title_color": page,
+            })
+            for part, ink in colors.items():
+                alpha = {"day": 0.14, "post": 0.82, "arrow": 0.26}.get(part, 0)
+                c = gray / 255 * (1 - alpha) + alpha
+                backing = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) + 0.05
+                foreground = _luminance(ink) + 0.05
+                ratio = max(backing, foreground) / min(backing, foreground)
+                self.assertGreaterEqual(ratio, 4.5, (page, part))
+
+    def test_studio_weekdays_and_links_share_a_scroll_region_on_list_and_detail(self):
+        self.author.profile.template = "soho"
+        self.author.profile.save(update_fields=["template"])
+        for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+            with self.subTest(url=url):
+                html = self.client.get(url, follow=True).content.decode()
+                region = html.split('class="calendar-scroll-region" role="region"', 1)[1].split("</section>", 1)[0]
+                self.assertIn('tabindex="0"', region)
+                self.assertIn('class="soho-calendar-weekdays"', region)
+                self.assertIn('class="soho-calendar-grid"', region)
+                self.assertIn("soho-calendar-day--has-post", region)
+                self.assertIn('querySelectorAll("a.calendar-day, a.soho-calendar-day")', html)
+                self.assertIn('closest("a.calendar-day, a.soho-calendar-day")', html)
+
     def test_reader_dates_keep_authored_settings_and_factory_ink(self):
         from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
         from blog.templatetags.custom_tags import factory_post_date_ink, post_date_ink

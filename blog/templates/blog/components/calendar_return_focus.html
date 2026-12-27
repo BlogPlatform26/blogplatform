@@ -1,6 +1,6 @@
 <script>
 (function () {
-    const days = document.querySelectorAll("a.calendar-day");
+    const days = document.querySelectorAll("a.calendar-day, a.soho-calendar-day");
     if (!days.length && !history.state?.blogCalendarReturn) return;
 
     function replaceState(state) {

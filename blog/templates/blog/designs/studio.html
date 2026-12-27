@@ -34,11 +34,18 @@
         <section class="soho-sidebar-section">
             <div class="soho-section-title">Kalendar</div>
             <div class="soho-calendar-title calendar-month-nav"><a href="{{ prev_month_url }}" class="calendar-month-nav-link" aria-label="Prethodni mjesec">&#8249;</a><span>{{ current_month_hr|upper }}, {{ current_year }}</span><a href="{{ next_month_url }}" class="calendar-month-nav-link" aria-label="Sljedeći mjesec">&#8250;</a></div>
-            <div class="soho-calendar-weekdays">
-                <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
-            </div>
-            <div class="soho-calendar-grid">
-                {% include "blog/components/blog_calendar_grid.html" with calendar_empty_class="soho-calendar-empty" calendar_day_class="soho-calendar-day" calendar_has_post_class="soho-calendar-day--has-post" calendar_today_class="soho-calendar-day--today" %}
+            <div class="soho-calendar-body">
+                {% if days_with_posts %}
+                <p class="soho-calendar-hint">Pomaknite kalendar vodoravno za ostale dane.</p>
+                {% endif %}
+                <div class="calendar-scroll-region" role="region" aria-label="Dani kalendara"{% if days_with_posts %} tabindex="0"{% endif %}>
+                    <div class="soho-calendar-weekdays">
+                        <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
+                    </div>
+                    <div class="soho-calendar-grid">
+                        {% include "blog/components/blog_calendar_grid.html" with calendar_empty_class="soho-calendar-empty" calendar_day_class="soho-calendar-day" calendar_has_post_class="soho-calendar-day--has-post" calendar_today_class="soho-calendar-day--today" %}
+                    </div>
+                </div>
             </div>
         </section>
         {% endif %}
@@ -90,13 +97,14 @@
 {% block right_sidebar %}{% endblock %}
 
 {% block content %}
+{% studio_outer_palette blog_preferences.active_design_customization as outer %}
 <style>
 :root {
     --soho-page-bg: {{ blog_preferences.active_design_customization.outer_background_color_1|default:'#ece7df' }};
     --soho-sidebar-bg: transparent;
     --soho-content-bg: {{ blog_preferences.active_design_customization.content_background_color|default:'#fbf8f3' }};
     --soho-content-border: {{ blog_preferences.active_design_customization.content_border_color|default:'#ddd3c7' }};
-    --soho-title-color: {{ blog_preferences.active_design_customization.blog_title_color|default:'#2f241c' }};
+    --soho-title-color: {{ outer.title }};
     --soho-post-title: {{ blog_preferences.active_design_customization.post_title_color|default:'#2f241c' }};
     --soho-box-title: {{ blog_preferences.active_design_customization.box_title_color|default:'#44382d' }};
     --soho-text: {{ blog_preferences.active_design_customization.body_text_color|default:'#4b4137' }};
@@ -164,6 +172,9 @@ body {
 }
 
 .soho-sidebar {
+    --soho-text: {{ outer.ink }};
+    --soho-box-title: {{ outer.heading }};
+    color: var(--soho-text);
     min-height: 100%;
     background: transparent;
 }
@@ -209,7 +220,7 @@ body {
 }
 
 .soho-profile-meta {
-    color: color-mix(in srgb, var(--soho-text) 78%, transparent);
+    color: {{ outer.meta }};
     font-size: 0.8rem;
     line-height: 1.45;
 }
@@ -287,7 +298,7 @@ nav.navbar .dropdown-menu {
     margin-top: 2px;
     font-size: 0.84rem;
     line-height: 1.45;
-    color: color-mix(in srgb, var(--soho-text) 76%, transparent);
+    color: {{ outer.note }};
 }
 
 .soho-sidebar-section {
@@ -327,7 +338,7 @@ nav.navbar .dropdown-menu {
 .soho-calendar-weekdays {
     margin-bottom: 6px;
     font-size: 0.72rem;
-    color: color-mix(in srgb, var(--soho-text) 70%, transparent);
+    color: {{ outer.weekday }};
 }
 
 .soho-calendar-empty,
@@ -342,13 +353,13 @@ nav.navbar .dropdown-menu {
     text-decoration: none;
     border-radius: 999px;
     font-size: 0.8rem;
-    color: var(--soho-text);
+    color: {{ outer.day }};
     background: color-mix(in srgb, var(--soho-page-bg) 86%, white 14%);
 }
 
 .soho-calendar-day--has-post {
     background: color-mix(in srgb, white 82%, var(--soho-page-bg) 18%);
-    color: #805318;
+    color: {{ outer.post }};
     font-weight: 700;
 }
 
@@ -359,7 +370,51 @@ nav.navbar .dropdown-menu {
     position: relative;
     z-index: 1;
     box-shadow: 0 0 0 2px rgba(255,255,255,0.92), 0 0 0 5px rgba(182,122,45,0.18), 0 10px 20px rgba(182,122,45,0.18);
-    transform: translateY(-1px) scale(1.05);
+    transform: translateY(-1px);
+}
+
+.soho-calendar-title .calendar-month-nav-link {
+    color: {{ outer.arrow }};
+    background: rgba(255,255,255,0.26);
+}
+
+.soho-calendar-title .calendar-month-nav-link:hover,
+a.soho-calendar-day:hover {
+    text-decoration: underline;
+}
+
+.soho-sidebar :is(.calendar-scroll-region, .calendar-month-nav-link, a.soho-calendar-day, .soho-archive-link):focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+}
+
+.soho-sidebar :is(.calendar-month-nav-link, a.soho-calendar-day):focus-visible {
+    outline-offset: -3px;
+}
+
+.soho-calendar-hint { display: none; }
+
+@media (max-width: 991.98px) {
+    .soho-calendar-body { container-type: inline-size; }
+    .soho-calendar-body .calendar-scroll-region:has(a) {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding-block: 5px;
+    }
+
+    /* Seven 44px targets with at least one pixel between adjacent dates. */
+    .soho-calendar-body .calendar-scroll-region:has(a) :is(.soho-calendar-weekdays, .soho-calendar-grid) {
+        min-width: 314px;
+        column-gap: clamp(1px, (100% - 308px) / 6, 6px);
+    }
+
+    @container (width < 314px) {
+        .soho-calendar-hint {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+    }
 }
 
 .soho-archive-list {
@@ -374,11 +429,16 @@ nav.navbar .dropdown-menu {
 }
 
 .soho-archive-link:hover {
-    color: #8b5a23;
+    color: {{ outer.hover }};
+    text-decoration: underline;
+}
+
+.soho-no-posts {
+    color: {{ outer.ink }};
 }
 
 .soho-empty-copy {
-    color: color-mix(in srgb, var(--soho-text) 74%, transparent);
+    color: {{ outer.empty }};
     font-size: 0.9rem;
 }
 
@@ -597,7 +657,7 @@ textarea.form-control:focus {
         {% for post in page_obj %}
             {% include "blog/components/special_designs/studio_post_card.html" %}
         {% empty %}
-            <p>Nema postova.</p>
+            <p class="soho-no-posts">Nema postova.</p>
         {% endfor %}
 
         {% if page_obj.has_other_pages %}
