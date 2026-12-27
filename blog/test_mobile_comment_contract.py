@@ -158,6 +158,39 @@ class MobileCommentContractTests(TestCase):
                     self.assertIn(".comment-author .premium-name-wrap", html)
                     self.assertIn(".comment-header .comment-author", html)
 
+    def test_premium_comment_ink_matches_known_factory_surfaces(self):
+        from blog.templatetags.custom_tags import premium_comment_ink
+
+        defaults = get_default_design_customizations()
+        for theme in ("default_right", "dark_right", "classic", "classic_right",
+                      "simple_image", "simple_retro", "magazin"):
+            with self.subTest(theme=theme):
+                expected = "light" if theme == "dark_right" else "dark"
+                self.assertEqual(premium_comment_ink(theme, defaults[theme]), expected)
+                self.assertIsNone(premium_comment_ink(theme, {}))
+        self.assertIsNone(premium_comment_ink("classic_right", {"body_text_color": "#aaaaaa"}))
+        self.assertIsNone(premium_comment_ink("magazin", {"content_background_color": "#111111"}))
+        self.assertIsNone(premium_comment_ink("planine_u_magli", defaults["planine_u_magli"]))
+
+    def test_premium_comment_gradient_or_solid_ink_on_custom_reader_cards(self):
+        from blog.templatetags.custom_tags import _luminance, premium_comment_ink, reader_palette
+
+        for theme in ("simple_pattern", "simple_image", "simple_retro", "soho"):
+            for bg, expected in (("#14283b", "light"), ("#fff6df", "dark"), ("#777777", "solid")):
+                with self.subTest(theme=theme, bg=bg):
+                    design = {"content_background_color": bg, "body_text_color": "#ecf4ff"}
+                    self.assertEqual(premium_comment_ink(theme, design), expected)
+                    self.assertEqual(design["body_text_color"], "#ecf4ff")
+        # Check both transition points between gradients and solid ink.
+        for channel in range(256):
+            bg = "#" + f"{channel:02x}" * 3
+            design = {"content_background_color": bg, "body_text_color": "#ecf4ff"}
+            mode = premium_comment_ink("soho", design)
+            bound = {"light": "#f1e2ac", "dark": "#835000", "solid": reader_palette("soho", design)["ink"]}
+            text = _luminance(bound[mode]) + 0.05
+            surface = _luminance(bg) + 0.05
+            self.assertGreaterEqual(max(text, surface) / min(text, surface), 4.5, bg)
+
     def test_default_comment_times_use_readable_custom_ink_on_both_routes(self):
         for theme in ("default", "default_right"):
             self.author.profile.template = theme

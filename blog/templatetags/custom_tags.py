@@ -150,6 +150,35 @@ def reader_palette(theme, design):
     return {"background": bg, "ink": ink, "accent": accent if readable(accent) else ink}
 
 
+@register.simple_tag
+def premium_comment_ink(theme, design):
+    """Choose a name gradient only on known comment backings."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if not isinstance(design, dict):
+        return None
+    reader = reader_palette(theme, design)
+    if reader:
+        # Custom reader cards have an opaque backing. The brightest dark
+        # stop and the channel minima of the light stops bound the gradients.
+        backing = _luminance(reader["background"]) + 0.05
+        if backing / (_luminance("#835000") + 0.05) >= 4.5:
+            return "dark"
+        if (_luminance("#f1e2ac") + 0.05) / backing >= 4.5:
+            return "light"
+        return "solid"
+
+    if theme in {"simple_pattern", "simple_image", "simple_retro", "soho", "magazin"}:
+        setting = "content_background_color"
+    elif theme in {"default", "default_right", "classic", "classic_right", "dark", "dark_right"}:
+        setting = "body_text_color"
+    else:
+        return None
+    if design.get(setting) != DEFAULT_DESIGN_CUSTOMIZATIONS[theme][setting]:
+        return None
+    return "light" if theme in {"dark", "dark_right"} else "dark"
+
+
 def _is_premium_user(user):
     try:
         return bool(user.profile.has_active_premium)
