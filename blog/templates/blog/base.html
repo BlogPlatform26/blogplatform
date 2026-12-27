@@ -3413,6 +3413,7 @@ function startTailAnimation() {
 
 
 
+{% include "blog/components/calendar_return_focus.html" %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     // A partially visible date may receive keyboard focus without scrolling.
@@ -4547,6 +4548,8 @@ html body [id^="comments-"] > .small.text-muted {
     }
 }
 {% endif %}
+
+a.calendar-day:focus { scroll-margin-block: 8px; }
 
 {% photo_calendar_today blog.profile.template as today_colors %}
 {% if today_colors %}

@@ -34,6 +34,16 @@ class CalendarColumnLayoutTests(TestCase):
         other = self.client.get(url, {"year": today.year, "month": today.month % 12 + 1})
         self.assertNotContains(other, 'aria-current="date"')
 
+    def test_calendar_return_is_available_outside_photo_themes(self):
+        for theme in ("planine_u_magli", "default_right"):
+            with self.subTest(theme=theme):
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=["template"])
+                response = self.client.get(reverse("user_blog", args=[self.author.username]))
+                self.assertTemplateUsed(response, "blog/components/calendar_return_focus.html")
+                self.assertContains(response, "a.calendar-day:focus { scroll-margin-block: 8px; }", count=1)
+                self.assertContains(response, 'class="calendar-day calendar-day-has-post')
+
     def test_sidebar_space_is_reserved_only_for_left_layouts(self):
         for theme in ("default", "dark", "classic"):
             for suffix in ("", "_right"):

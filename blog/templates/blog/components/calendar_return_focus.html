@@ -1,0 +1,49 @@
+<script>
+(function () {
+    const days = document.querySelectorAll("a.calendar-day");
+    if (!days.length && !history.state?.blogCalendarReturn) return;
+
+    function replaceState(state) {
+        try {
+            history.replaceState(state, "");
+        } catch {
+            // Keep normal link and history behaviour when state writes are unavailable.
+        }
+    }
+
+    days.forEach(function (day) {
+        day.addEventListener("click", function (event) {
+            // Only remember same-tab keyboard activation, on the departing entry.
+            if (event.detail !== 0 || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+                event.altKey || event.shiftKey || day.target || day !== document.activeElement) return;
+            const state = history.state;
+            if (state != null && Object.getPrototypeOf(state) !== Object.prototype) return;
+            replaceState({ ...state, blogCalendarReturn: { from: location.href, to: day.href } });
+        });
+    });
+
+    window.addEventListener("pageshow", function (event) {
+        const saved = history.state?.blogCalendarReturn;
+        if (!saved) return;
+        const state = { ...history.state };
+        delete state.blogCalendarReturn;
+        replaceState(state);
+        if (saved.from !== location.href) return;
+        if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+
+        // Restore focus before the next Tab, even if the next frame is delayed.
+        const day = Array.from(days).find(link => link.href === saved.to && link.getClientRects().length);
+        if (!day) return;
+        if (document.activeElement === document.body) day.focus({ preventScroll: true });
+
+        function reveal() {
+            if (document.activeElement === day) {
+                day.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+            }
+        }
+        reveal();
+        // Some browsers restore the inner scroller after pageshow.
+        requestAnimationFrame(reveal);
+    });
+})();
+</script>
