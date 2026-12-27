@@ -284,12 +284,50 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertIsNone(factory_post_date_ink(theme, palette))
         self.assertIsNone(factory_post_date_ink("default", DEFAULT_DESIGN_CUSTOMIZATIONS["default"]))
 
+    def test_reader_dates_keep_authored_settings_and_factory_ink(self):
+        from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+        from blog.templatetags.custom_tags import factory_post_date_ink, post_date_ink
+
+        for theme in ("simple_pattern", "simple_image", "simple_retro", "soho"):
+            factory = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+            palette = dict(factory, body_text_color="#ecf4ff")
+            with self.subTest(theme=theme):
+                self.assertEqual(post_date_ink(theme, palette), factory_post_date_ink(theme, factory))
+                palette["content_background_color"] = "#14283b"
+                self.assertEqual(post_date_ink(theme, palette), ("#ecf4ff", "#ecf4ff"))
+                palette["content_background_color"] = "#777777"
+                self.assertEqual(post_date_ink(theme, palette), ("#000000", "#000000"))
+                for key, value in (
+                    ("post_date_style", "ribbon"), ("post_date_effect", "gradient"),
+                    ("post_date_color_1", "#123456"), ("post_date_color_2", "#234567"),
+                ):
+                    self.assertIsNone(post_date_ink(theme, {**palette, key: value}), key)
+        self.assertIsNone(post_date_ink("soho", None))
+        self.assertIsNone(post_date_ink("soho", {"content_background_color": "invalid"}))
+
+    def test_reader_date_ink_accounts_for_card_and_day_tints(self):
+        from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+        from blog.templatetags.custom_tags import post_date_ink
+
+        # White works on the plain background but has little or no margin on the tints.
+        for theme, expected in (
+            ("simple_pattern", ("#000000", "#000000")),
+            ("simple_image", ("#000000", "#000000")),
+            ("simple_retro", ("#ffffff", "#ffffff")),
+            ("soho", ("#000000", "#ffffff")),
+        ):
+            design = dict(DEFAULT_DESIGN_CUSTOMIZATIONS[theme], content_background_color="#757575")
+            self.assertEqual(post_date_ink(theme, design), expected, theme)
+
     def test_post_date_and_title_styles_on_list_and_detail(self):
         from blog.services import get_default_design_customizations
 
         for theme, background, use_ink in (
             ("simple_pattern", "#fffefb", True),
-            ("simple_pattern", "#fbe9b1", False),
+            ("simple_pattern", "#fbe9b1", True),
+            ("simple_image", "#777777", True),
+            ("simple_retro", "#14283b", True),
+            ("soho", "#777777", True),
             ("soho", "#fbf8f3", True),
             ("dark_right", None, True),
             ("default", None, False),
@@ -311,7 +349,7 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertEqual("html:not(:has(#blogplatform-live-date-override-style))" in html, use_ink)
                     self.assertEqual(
                         "flex-basis: min(9rem, 100%)" in html,
-                        theme in ("simple_pattern", "dark_right"),
+                        theme in ("simple_pattern", "simple_image", "simple_retro", "dark_right"),
                     )
 
     def test_default_date_contrast_guard_preserves_custom_colors_and_effects(self):

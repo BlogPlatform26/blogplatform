@@ -53,6 +53,9 @@ _POST_DATE_INK = {
 }
 
 
+_DATE_FIELDS = ("post_date_style", "post_date_effect", "post_date_color_1", "post_date_color_2")
+
+
 @register.simple_tag
 def factory_post_date_ink(theme, palette):
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
@@ -60,10 +63,7 @@ def factory_post_date_ink(theme, palette):
     if theme not in _POST_DATE_INK or not isinstance(palette, dict):
         return None
     defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
-    fields = (
-        "post_date_style", "post_date_effect", "post_date_color_1",
-        "post_date_color_2", "content_background_color", "body_text_color",
-    )
+    fields = _DATE_FIELDS + ("content_background_color", "body_text_color")
     if any(palette.get(key) != defaults.get(key) for key in fields):
         return None
     return _POST_DATE_INK[theme]
@@ -148,6 +148,44 @@ def reader_palette(theme, design):
     ink = ink.strip()
     accent = accents[theme]
     return {"background": bg, "ink": ink, "accent": accent if readable(accent) else ink}
+
+
+def _date_tint(background, accent, alpha):
+    # Match the sRGB color-mix layers in blog_date_styles.html.
+    base = bytes.fromhex(background[1:])
+    tint = bytes.fromhex(accent[1:])
+    return "#" + bytes(round(b + (t - b) * alpha) for b, t in zip(base, tint)).hex()
+
+
+@register.simple_tag
+def post_date_ink(theme, design):
+    """Adapt unchanged date settings to saved Simple and Studio surfaces."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    reader = reader_palette(theme, design)
+    if not reader:
+        return factory_post_date_ink(theme, design)
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    if any(design.get(key) != defaults.get(key) for key in _DATE_FIELDS):
+        return None
+
+    day = text = reader["background"]
+    if design["post_date_style"] == "card":
+        day = text = _date_tint(day, design["post_date_color_2"], 0.12)
+    elif design["post_date_style"] == "boxed_number":
+        day = _date_tint(day, design["post_date_color_1"], 0.10)
+
+    def choose(preferred, background):
+        backing = _luminance(background) + 0.05
+        for color in (preferred, reader["ink"]):
+            ink = _luminance(color) + 0.05
+            # Leave headroom for rounding the translucent card or day tint.
+            if max(ink, backing) / min(ink, backing) >= 4.57:
+                return color
+        return "#000000" if backing / 0.05 >= 1.05 / backing else "#ffffff"
+
+    primary, secondary = _POST_DATE_INK[theme]
+    return choose(primary, day), choose(secondary, text)
 
 
 @register.simple_tag

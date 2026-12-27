@@ -298,7 +298,7 @@
     }
 }
 
-{% factory_post_date_ink blog.profile.template blog_preferences.active_design_customization as date_ink %}
+{% post_date_ink blog.profile.template blog_preferences.active_design_customization as date_ink %}
 {% if date_ink %}
 /* Let the live editor take over when its preview stylesheet is installed. */
 html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(.blog-date-day, .blog-date-inline-day) {
