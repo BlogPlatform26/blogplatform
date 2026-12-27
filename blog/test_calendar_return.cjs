@@ -107,7 +107,7 @@ test('unavailable history writes and non-object state do not break activation', 
     assert.doesNotThrow(() => c.activate());
 });
 
-test('Studio focus has room for fractional scrolling without moving other calendars', () => {
+test('Special calendar focus has room for fractional scrolling without moving other calendars', () => {
     const script = readFileSync(join(__dirname, 'templates/blog/base.html'), 'utf8')
         .match(/document\.querySelectorAll\("\.calendar-scroll-region"\)\.forEach[\s\S]*?\n    \}\);/)[0];
     const region = {
@@ -116,9 +116,9 @@ test('Studio focus has room for fractional scrolling without moving other calend
         addEventListener(name, callback) { this[name] = callback; },
     };
     runInNewContext(script, { document: { querySelectorAll: () => [region] } });
-    function focus(left, studio) {
+    function focus(left, special) {
         const day = {
-            classList: { contains: name => studio && name === 'soho-calendar-day' },
+            hasAttribute: name => special && name === 'data-calendar-day',
             getBoundingClientRect: () => ({ left, right: left + 44 }),
         };
         region.focusin({ target: { closest: () => day } });

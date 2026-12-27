@@ -229,6 +229,19 @@ nav.navbar .dropdown-menu {
     border-bottom: 1px solid rgba(190, 177, 161, 0.72);
 }
 
+.nk-side-card:has(> .nk-calendar-month) {
+    background: #faf7f0;
+}
+
+.nk-calendar-title.box-title {
+    --box-title-color: {% calendar_heading_ink blog_preferences.active_design_customization "#faf7f0" "#62574e" %};
+}
+
+.nk-side-card .nk-calendar-month,
+.nk-side-card .nk-calendar-weekdays {
+    color: #62574e;
+}
+
 .nk-calendar-month {
     text-align: center;
     font-size: 0.85rem;
@@ -689,7 +702,7 @@ html body .nk-theme .comment-body a {
             <div class="nk-side-card">
                 <div class="nk-calendar-title box-title">Kalendar</div>
                 <div class="nk-calendar-month calendar-month-nav"><a href="{{ prev_month_url }}" class="calendar-month-nav-link" aria-label="Prethodni mjesec">&#8249;</a><span>{{ current_month_hr|upper }}, {{ current_year }}</span><a href="{{ next_month_url }}" class="calendar-month-nav-link" aria-label="Sljedeći mjesec">&#8250;</a></div>
-                <div class="nk-calendar-scroll" role="region" aria-label="Dani kalendara" tabindex="0">
+                <div class="nk-calendar-scroll calendar-scroll-region" role="region" aria-label="Dani kalendara" tabindex="0">
                 <div class="nk-calendar-weekdays">
                     <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
                 </div>

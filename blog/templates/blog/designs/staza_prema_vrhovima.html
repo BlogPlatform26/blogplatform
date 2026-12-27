@@ -243,6 +243,14 @@ nav.navbar .dropdown-menu {
     color: #2f2419;
 }
 
+.spv-side-card:has(> .spv-calendar-month) {
+    background: #34261d;
+}
+
+.spv-calendar-title.box-title {
+    --box-title-color: {% calendar_heading_ink blog_preferences.active_design_customization "#34261d" "#ffdda5" %};
+}
+
 .spv-calendar-month {
     text-align: center;
     font-size: 0.85rem;
@@ -673,7 +681,7 @@ html body .spv-theme .comment-body a {
             <div class="spv-side-card">
                 <div class="spv-calendar-title box-title">Kalendar</div>
                 <div class="spv-calendar-month calendar-month-nav"><a href="{{ prev_month_url }}" class="calendar-month-nav-link" aria-label="Prethodni mjesec">&#8249;</a><span>{{ current_month_hr|upper }}, {{ current_year }}</span><a href="{{ next_month_url }}" class="calendar-month-nav-link" aria-label="Sljedeći mjesec">&#8250;</a></div>
-                <div class="spv-calendar-scroll" role="region" aria-label="Dani kalendara" tabindex="0">
+                <div class="spv-calendar-scroll calendar-scroll-region" role="region" aria-label="Dani kalendara" tabindex="0">
 <div class="spv-calendar-weekdays">
                     <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
                 </div>

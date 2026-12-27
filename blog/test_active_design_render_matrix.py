@@ -312,19 +312,34 @@ class ActiveDesignRenderMatrixTests(TestCase):
                 ratio = max(backing, foreground) / min(backing, foreground)
                 self.assertGreaterEqual(ratio, 4.5, (page, part))
 
-    def test_studio_weekdays_and_links_share_a_scroll_region_on_list_and_detail(self):
-        self.author.profile.template = "soho"
-        self.author.profile.save(update_fields=["template"])
-        for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
-            with self.subTest(url=url):
-                html = self.client.get(url, follow=True).content.decode()
-                region = html.split('class="calendar-scroll-region" role="region"', 1)[1].split("</section>", 1)[0]
-                self.assertIn('tabindex="0"', region)
-                self.assertIn('class="soho-calendar-weekdays"', region)
-                self.assertIn('class="soho-calendar-grid"', region)
-                self.assertIn("soho-calendar-day--has-post", region)
-                self.assertIn('querySelectorAll("a.calendar-day, a.soho-calendar-day")', html)
-                self.assertIn('closest("a.calendar-day, a.soho-calendar-day")', html)
+    def test_magazine_calendar_text_contrast_on_custom_surfaces(self):
+        from blog.templatetags.custom_tags import _luminance, magazine_calendar_palette
+
+        self.assertEqual(magazine_calendar_palette(None), magazine_calendar_palette({"post_date_color": "invalid"}))
+        for gray in range(256):
+            panel = "#" + f"{gray:02x}" * 3
+            colors = magazine_calendar_palette({
+                "header_background_color_1": panel, "body_text_color": panel, "post_date_color": panel,
+            })
+            for part, ink in colors.items():
+                c = gray / 255 if part != "plain" else 0.65 + gray / 255 * 0.35
+                backing = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) + 0.05
+                foreground = _luminance(ink) + 0.05
+                self.assertGreaterEqual(max(backing, foreground) / min(backing, foreground), 4.5, (panel, part))
+
+    def test_special_weekdays_and_links_share_a_scroll_region_on_list_and_detail(self):
+        for theme in sorted(self.SPECIAL_DESIGNS):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    html = self.client.get(url, follow=True).content.decode()
+                    region = html.split('calendar-scroll-region" role="region"', 1)[1].split("</section>", 1)[0]
+                    self.assertIn('tabindex="0"', region)
+                    self.assertRegex(region, r'(?s)-calendar-weekdays".*?-calendar-grid".*?<a data-calendar-day .*?-calendar-day--has-post')
+                    self.assertIn('querySelectorAll("a.calendar-day, a[data-calendar-day]")', html)
+                    self.assertIn('closest("a.calendar-day, a[data-calendar-day]")', html)
+                    self.assertIn('a[data-calendar-day]:focus-visible', html)
 
     def test_reader_dates_keep_authored_settings_and_factory_ink(self):
         from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS

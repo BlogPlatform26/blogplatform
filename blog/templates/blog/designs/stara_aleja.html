@@ -314,6 +314,26 @@ nav.navbar .dropdown-menu {
     color: #fff6ea;
 }
 
+.sa-section:has(> .sa-calendar-month) {
+    background: #402e22;
+}
+
+.sa-calendar-title.box-title {
+    --box-title-color: {% calendar_heading_ink blog_preferences.active_design_customization "#402e22" "#fff0db" %};
+}
+
+.sa-section .calendar-month-nav-link,
+.sa-section .calendar-month-nav-link:hover,
+.sa-section .sa-archive-link,
+.sa-section .sa-archive-link:hover {
+    color: #fff0db;
+    background: #503826;
+}
+
+.sa-section .sa-archive-link:hover {
+    text-decoration: underline;
+}
+
 .sa-calendar-month {
     text-align: center;
     font-size: 0.85rem;
@@ -699,7 +719,7 @@ html body .sa-theme .comment-body a {
                 <section class="sa-section">
                     <div class="sa-calendar-title box-title">Kalendar</div>
                     <div class="sa-calendar-month calendar-month-nav"><a href="{{ prev_month_url }}" class="calendar-month-nav-link" aria-label="Prethodni mjesec">&#8249;</a><span>{{ current_month_hr|upper }}, {{ current_year }}</span><a href="{{ next_month_url }}" class="calendar-month-nav-link" aria-label="Sljedeći mjesec">&#8250;</a></div>
-                    <div class="sa-calendar-scroll" role="region" aria-label="Dani kalendara" tabindex="0">
+                    <div class="sa-calendar-scroll calendar-scroll-region" role="region" aria-label="Dani kalendara" tabindex="0">
                 <div class="sa-calendar-weekdays">
                         <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
                     </div>

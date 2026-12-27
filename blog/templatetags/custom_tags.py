@@ -168,6 +168,35 @@ def _surface_ink(background, *choices):
 
 
 @register.simple_tag
+def calendar_heading_ink(design, panel, fallback):
+    from blog.services import _is_valid_hex_color
+
+    ink = design.get("box_title_color") if isinstance(design, dict) else None
+    return _surface_ink(panel, ink.strip(), fallback) if _is_valid_hex_color(ink) else fallback
+
+
+@register.simple_tag
+def magazine_calendar_palette(design):
+    """Match the magazine sidebar and its white day overlays."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS["magazin"]
+
+    def setting(key):
+        value = design.get(key) if isinstance(design, dict) else None
+        return value.strip() if _is_valid_hex_color(value) else defaults[key]
+
+    panel = setting("header_background_color_1")
+    ink = _surface_ink(panel, setting("body_text_color"), "#5e5043")
+    today = setting("post_date_color")
+    return {
+        "ink": ink,
+        "plain": _surface_ink(_srgb_tint(panel, "#ffffff", 0.65), ink, "#5e5043"),
+        "today": _surface_ink(today, "#ffffff"),
+    }
+
+
+@register.simple_tag
 def studio_outer_palette(design):
     """Studio paints the sidebar on the page, independently of the post cards."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color

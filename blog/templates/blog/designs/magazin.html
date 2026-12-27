@@ -31,11 +31,18 @@
         <section class="magazin-sidebar-section">
             <div class="magazin-section-title box-title">Kalendar</div>
             <div class="magazin-calendar-title box-title calendar-month-nav"><a href="{{ prev_month_url }}" class="calendar-month-nav-link" aria-label="Prethodni mjesec">&#8249;</a><span>{{ current_month_hr|upper }}, {{ current_year }}</span><a href="{{ next_month_url }}" class="calendar-month-nav-link" aria-label="Sljedeći mjesec">&#8250;</a></div>
-            <div class="magazin-calendar-weekdays">
-                <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
-            </div>
-            <div class="magazin-calendar-grid">
-                {% include "blog/components/blog_calendar_grid.html" with calendar_empty_class="magazin-calendar-empty" calendar_day_class="magazin-calendar-day" calendar_has_post_class="magazin-calendar-day--has-post" calendar_today_class="magazin-calendar-day--today" %}
+            <div class="magazin-calendar-body">
+                {% if days_with_posts %}
+                <p class="magazin-calendar-hint">Pomaknite kalendar vodoravno za ostale dane.</p>
+                {% endif %}
+                <div class="calendar-scroll-region" role="region" aria-label="Dani kalendara"{% if days_with_posts %} tabindex="0"{% endif %}>
+                    <div class="magazin-calendar-weekdays">
+                        <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
+                    </div>
+                    <div class="magazin-calendar-grid">
+                        {% include "blog/components/blog_calendar_grid.html" with calendar_empty_class="magazin-calendar-empty" calendar_day_class="magazin-calendar-day" calendar_has_post_class="magazin-calendar-day--has-post" calendar_today_class="magazin-calendar-day--today" %}
+                    </div>
+                </div>
             </div>
         </section>
         {% endif %}
@@ -87,6 +94,7 @@
 {% block right_sidebar %}{% endblock %}
 
 {% block content %}
+{% magazine_calendar_palette blog_preferences.active_design_customization as calendar %}
 <style>
 :root {
     --magazin-main-bg: {{ blog_preferences.active_design_customization.outer_background_color_1|default:'#dce9e3' }};
@@ -326,7 +334,7 @@ nav.navbar .dropdown-menu {
 .magazin-calendar-weekdays {
     margin-bottom: 6px;
     font-size: 0.72rem;
-    color: color-mix(in srgb, var(--magazin-text) 72%, transparent);
+    color: {{ calendar.ink }};
 }
 
 .magazin-calendar-empty,
@@ -341,7 +349,7 @@ nav.navbar .dropdown-menu {
     text-decoration: none;
     border-radius: 999px;
     font-size: 0.8rem;
-    color: var(--magazin-text);
+    color: {{ calendar.plain }};
     background: rgba(255,255,255,0.65);
 }
 
@@ -354,8 +362,33 @@ nav.navbar .dropdown-menu {
 
 .magazin-calendar-day--today {
     background: var(--magazin-date);
-    color: #fff;
+    color: {{ calendar.today }};
     font-weight: 800;
+}
+
+.magazin-calendar-body { color: {{ calendar.ink }}; }
+.magazin-calendar-hint { display: none; }
+
+@media (max-width: 991.98px) {
+    .magazin-calendar-body { container-type: inline-size; }
+    .magazin-calendar-body .calendar-scroll-region:has(a) {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+
+    /* Fit seven 44px links and six flexible gaps before scrolling. */
+    .magazin-calendar-body .calendar-scroll-region:has(a) :is(.magazin-calendar-weekdays, .magazin-calendar-grid) {
+        min-width: 314px;
+        column-gap: clamp(1px, (100% - 308px) / 6, 6px);
+    }
+
+    @container (width < 314px) {
+        .magazin-calendar-hint {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+    }
 }
 
 .magazin-archive-list {
@@ -374,7 +407,7 @@ nav.navbar .dropdown-menu {
 }
 
 .magazin-empty-copy {
-    color: color-mix(in srgb, var(--magazin-text) 74%, transparent);
+    color: {{ calendar.ink }};
     font-size: 0.9rem;
 }
 

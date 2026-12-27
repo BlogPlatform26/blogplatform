@@ -257,6 +257,14 @@ nav.navbar .dropdown-menu {
     border-bottom: 1px solid rgba(255, 232, 196, 0.18);
 }
 
+.mj-side-card:has(> .mj-calendar-month) {
+    background: #2a123e;
+}
+
+.mj-calendar-title.box-title {
+    --box-title-color: {% calendar_heading_ink blog_preferences.active_design_customization "#2a123e" "#ffe0a8" %};
+}
+
 .mj-calendar-month {
     text-align: center;
     font-size: 0.85rem;
@@ -713,7 +721,7 @@ html body .mj-theme .comment-body a {
             <div class="mj-side-card">
                 <div class="mj-calendar-title box-title">Kalendar</div>
                 <div class="mj-calendar-month calendar-month-nav"><a href="{{ prev_month_url }}" class="calendar-month-nav-link" aria-label="Prethodni mjesec">&#8249;</a><span>{{ current_month_hr|upper }}, {{ current_year }}</span><a href="{{ next_month_url }}" class="calendar-month-nav-link" aria-label="Sljedeći mjesec">&#8250;</a></div>
-                <div class="mj-calendar-scroll" role="region" aria-label="Dani kalendara" tabindex="0">
+                <div class="mj-calendar-scroll calendar-scroll-region" role="region" aria-label="Dani kalendara" tabindex="0">
 <div class="mj-calendar-weekdays">
                     <div>P</div><div>U</div><div>S</div><div>Č</div><div>P</div><div>S</div><div>N</div>
                 </div>
