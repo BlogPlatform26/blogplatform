@@ -1,11 +1,12 @@
 from django.utils import timezone
 from django.contrib.auth.models import User
-from django.db.models import Count, Sum
+from django.db.models import Count, OuterRef, Subquery, Sum
+from django.utils.functional import SimpleLazyObject
 from datetime import timedelta
 import math
 from .forms import BugReportForm
 from .models import SiteMessage
-from .models import Notification, Comment, Post, FeaturedPost
+from .models import Comment, FeaturedPost, Like, Post
 from .services import (
     DEFAULT_BLOG_PREFERENCES,
     annotate_publication_datetime,
@@ -32,16 +33,25 @@ def compute_user_score(total_views, total_likes, total_comments):
 
 
 def get_top_bloggers(days=30):
-    since = timezone.now() - timedelta(days=days)
+    now = timezone.now()
+    since = now - timedelta(days=days)
+    likes_per_post = (
+        Like.objects.filter(post_id=OuterRef('pk')).order_by().values('post_id')
+        .annotate(total=Count('pk')).values('total')
+    )
+    comments_per_post = (
+        Comment.objects.filter(post_id=OuterRef('pk')).order_by().values('post_id')
+        .annotate(total=Count('pk')).values('total')
+    )
 
     rows = (annotate_publication_datetime(Post.objects.filter(status="published"))
-            .filter(publication_datetime_db__gte=since, publication_datetime_db__lte=timezone.now())
+            .filter(publication_datetime_db__gte=since, publication_datetime_db__lte=now)
             .values("author")
             .annotate(
                 total_views=Sum("views"),
-                total_likes=Count("likes", distinct=True),
-                total_comments=Count("comments", distinct=True),
-                posts_count=Count("id", distinct=True)
+                total_likes=Sum(Subquery(likes_per_post)),
+                total_comments=Sum(Subquery(comments_per_post)),
+                posts_count=Count("id"),
             ))
 
     data = []
@@ -62,7 +72,9 @@ def get_top_bloggers(days=30):
     data.sort(key=lambda x: x["score"], reverse=True)
     top = data[:k]
 
-    users_map = {u.id: u for u in User.objects.select_related("profile").filter(id__in=[t["user_id"] for t in top])}
+    users_map = User.objects.select_related('profile').only('username', 'profile__blog_name').in_bulk(
+        [t['user_id'] for t in top]
+    )
 
     result = []
     for t in top:
@@ -97,13 +109,26 @@ def get_default_blog_preferences_context():
     return prefs
 
 
+def get_sidebar_featured_post(kind):
+    featured = (
+        FeaturedPost.objects.select_related('post__author__profile')
+        .only('post__title', 'post__author__profile__blog_name')
+        .filter(kind=kind)
+        .order_by('-period_start')
+        .first()
+    )
+    return featured.post if featured else None
+
+
 def notifications_data(request):
     publish_due_posts()
     # ✅ Notifikacije (navbar)
     if request.user.is_authenticated:
         unread_notifications_count = request.user.notifications.filter(is_read=False).count()
         latest_notifications = request.user.notifications.select_related(
-            "sender", "post", "comment"
+            'sender', 'post',
+        ).only(
+            'notification_type', 'is_read', 'created_at', 'sender__username', 'post__title',
         ).order_by("-created_at")[:10]
     else:
         unread_notifications_count = 0
@@ -112,26 +137,9 @@ def notifications_data(request):
     # ✅ Najnoviji komentari (sidebar)
     latest_comments = (Comment.objects
                        .select_related("author", "post")
+                       .only('content', 'author__username', 'post__title')
                        .order_by("-created_at")[:5])
 
-    # ✅ Post dana / Post tjedna (iz baze)
-    fp_day = (FeaturedPost.objects
-              .select_related("post", "post__author", "post__author__profile")
-              .filter(kind="daily")
-              .order_by("-period_start")
-              .first())
-
-    fp_week = (FeaturedPost.objects
-               .select_related("post", "post__author", "post__author__profile")
-               .filter(kind="weekly")
-               .order_by("-period_start")
-               .first())
-
-    post_of_day = fp_day.post if fp_day else None
-    post_of_week = fp_week.post if fp_week else None
-
-    # ✅ Top blogeri
-    top_bloggers = get_top_bloggers(days=30)
     bug_form = BugReportForm()
     site_msg = SiteMessage.objects.first()
 
@@ -139,9 +147,9 @@ def notifications_data(request):
         "unread_notifications_count": unread_notifications_count,
         "latest_notifications": latest_notifications,
         "latest_comments": latest_comments,
-        "post_of_day": post_of_day,
-        "post_of_week": post_of_week,
-        "top_bloggers": top_bloggers,
+        "post_of_day": SimpleLazyObject(lambda: get_sidebar_featured_post('daily')),
+        "post_of_week": SimpleLazyObject(lambda: get_sidebar_featured_post('weekly')),
+        "top_bloggers": SimpleLazyObject(get_top_bloggers),
         "bug_form": bug_form,
         "site_msg": site_msg,
         "blog_preferences": get_default_blog_preferences_context(),

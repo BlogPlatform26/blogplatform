@@ -7,6 +7,7 @@ from django.db.models import F, Prefetch, prefetch_related_objects
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.functional import SimpleLazyObject
 from django.utils.text import slugify
 
 from blog.forms import CommentForm, PostForm
@@ -266,7 +267,7 @@ def post_detail(request, post_id, post_slug=None):
         calendar_month,
     )
 
-    live_analytics = build_live_analytics_context(post.author)
+    live_analytics = SimpleLazyObject(lambda: build_live_analytics_context(post.author))
     analytics_tracking = build_tracking_context(post.author, blog_preferences, page_label='post')
 
     context = {

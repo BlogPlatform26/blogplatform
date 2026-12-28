@@ -230,23 +230,25 @@ def _build_location_breakdown(queryset, limit=12):
 
 def build_live_analytics_context(owner):
     now = timezone.now()
-    today = timezone.localdate()
+    local_timezone = timezone.get_current_timezone()
+    today = timezone.localdate(now, local_timezone)
+    active_since = now - timedelta(minutes=ACTIVE_WINDOW_MINUTES)
+    recent_since = now - timedelta(minutes=RECENT_WINDOW_MINUTES)
 
     base_qs = BlogVisitor.objects.filter(blog_owner=owner).exclude(device_type='Bot')
-    active_now_qs = base_qs.filter(last_seen__gte=now - timedelta(minutes=ACTIVE_WINDOW_MINUTES))
-    recent_qs = base_qs.filter(last_seen__gte=now - timedelta(minutes=RECENT_WINDOW_MINUTES))
-    month_qs = base_qs.filter(last_seen__gte=now - timedelta(days=MAP_LOOKBACK_DAYS))
-    today_qs = base_qs.filter(last_seen__date=today)
-
-    month_visits = list(month_qs)
+    month_visits = list(
+        base_qs.filter(last_seen__gte=now - timedelta(days=MAP_LOOKBACK_DAYS)).only(
+            'last_seen', 'hit_count', 'page_label', 'device_type', 'latitude',
+            'longitude', 'city', 'country', 'timezone_name',
+        )
+    )
+    active_visits = [visit for visit in month_visits if visit.last_seen >= active_since]
 
     page_counter = Counter(
-        PAGE_LABELS.get(label, 'Druga stranica')
-        for label in active_now_qs.values_list('page_label', flat=True)
+        PAGE_LABELS.get(visit.page_label, 'Druga stranica')
+        for visit in active_visits
     )
-    device_counter = Counter(active_now_qs.values_list('device_type', flat=True))
-    if not device_counter:
-        device_counter = Counter(month_qs.values_list('device_type', flat=True))
+    device_counter = Counter(visit.device_type for visit in active_visits or month_visits)
 
     page_breakdown = [
         {'label': label, 'count': count}
@@ -258,18 +260,21 @@ def build_live_analytics_context(owner):
         if count
     ]
 
-    latest_seen = base_qs.order_by('-last_seen').values_list('last_seen', flat=True).first()
+    if month_visits:
+        latest_seen = max(visit.last_seen for visit in month_visits)
+    else:
+        latest_seen = base_qs.order_by('-last_seen').values_list('last_seen', flat=True).first()
     map_points = _aggregate_map_points(month_visits)
     month_unique = len(month_visits)
     country_breakdown = _build_country_breakdown(month_visits, month_unique)
     location_breakdown = _build_location_breakdown(month_visits)
 
     return {
-        'active_now': active_now_qs.count(),
-        'active_recent': recent_qs.count(),
-        'today_unique': today_qs.count(),
+        'active_now': len(active_visits),
+        'active_recent': sum(visit.last_seen >= recent_since for visit in month_visits),
+        'today_unique': sum(timezone.localdate(visit.last_seen, local_timezone) == today for visit in month_visits),
         'month_unique': month_unique,
-        'repeat_visitors': month_qs.filter(hit_count__gt=1).count(),
+        'repeat_visitors': sum(visit.hit_count > 1 for visit in month_visits),
         'page_breakdown': page_breakdown,
         'device_breakdown': device_breakdown,
         'map_points': map_points,

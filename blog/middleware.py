@@ -14,15 +14,15 @@ class AccountStatusMiddleware:
         user = getattr(request, "user", None)
 
         if user is not None and user.is_authenticated:
-            state = AccountStatus.objects.filter(user=user).first()
+            state = AccountStatus.objects.filter(user=user).values_list('status', flat=True).first()
 
-            if state and state.status in {
+            if state in {
                 AccountStatus.STATUS_DEACTIVATED,
                 AccountStatus.STATUS_DELETE_REQUESTED,
             }:
                 logout(request)
 
-                if state.status == AccountStatus.STATUS_DELETE_REQUESTED:
+                if state == AccountStatus.STATUS_DELETE_REQUESTED:
                     messages.warning(
                         request,
                         "Tvoj račun je u postupku brisanja. Prijavi se ponovno kako bismo ti poslali email za otkazivanje brisanja."

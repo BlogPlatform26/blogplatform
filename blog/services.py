@@ -13,6 +13,7 @@ from datetime import datetime, time
 from statistics import median
 
 from django.utils import timezone
+from django.utils.functional import SimpleLazyObject
 from django.shortcuts import render
 from django.conf import settings
 from django.core.paginator import Paginator
@@ -2909,9 +2910,27 @@ def apply_blog_preferences_to_profile(profile, user=None):
 
 
 def apply_blog_preferences_to_posts(posts):
+    from .models import UserBlogPreference
+    from django.db.utils import OperationalError, ProgrammingError
+
+    posts = list(posts)
+    authors = {
+        post.author_id: post.author for post in posts
+        if hasattr(post, 'author') and hasattr(post.author, 'profile')
+    }
+    try:
+        stored_preferences = dict(
+            UserBlogPreference.objects.filter(user_id__in=authors).values_list('user_id', 'data')
+        )
+    except (OperationalError, ProgrammingError):
+        stored_preferences = {}
+    preferences = {
+        author_id: _merge_user_blog_preferences(author, stored_preferences.get(author_id))
+        for author_id, author in authors.items()
+    }
     for post in posts:
         if hasattr(post, 'author') and hasattr(post.author, 'profile'):
-            apply_blog_preferences_to_profile(post.author.profile, post.author)
+            apply_blog_preferences_to_profile(post.author.profile, post.author, preferences=preferences[post.author_id])
         ensure_post_home_image(post, save=True)
 
 
@@ -3397,7 +3416,7 @@ def prepare_blog_context(request, profile_user, template_name, category_slug=Non
         calendar_extra_params,
     )
 
-    live_analytics = build_live_analytics_context(profile_user)
+    live_analytics = SimpleLazyObject(lambda: build_live_analytics_context(profile_user))
     analytics_tracking = build_tracking_context(profile_user, blog_preferences, page_label='blog')
 
     context = {
@@ -3447,34 +3466,28 @@ def _pick_message_for_event(event, target_date):
     if existing:
         return existing.message
 
-    messages = list(event.messages.filter(is_active=True))
-    if not messages:
+    message_ids = list(event.messages.filter(is_active=True).values_list('pk', flat=True))
+    if not message_ids:
         return None
 
-    last_selection = event.selections.select_related("message").first()
-    if last_selection and len(messages) > 1:
-        filtered = [message for message in messages if message.id != last_selection.message_id]
-        if filtered:
-            messages = filtered
+    if len(message_ids) > 1:
+        last_message_id = event.selections.values_list('message_id', flat=True).first()
+        if last_message_id in message_ids:
+            message_ids.remove(last_message_id)
 
-    chosen = random.choice(messages)
-    SpecialDaySelection.objects.create(
+    selection, _ = SpecialDaySelection.objects.get_or_create(
         event=event,
-        message=chosen,
-        selection_date=target_date
+        selection_date=target_date,
+        defaults={'message_id': random.choice(message_ids)},
     )
-    return chosen
+    return selection.message
 
 
 def get_special_day_cards(target_date=None):
     target_date = target_date or timezone.localdate()
     cards = {"top": None, "left": None, "right": None}
 
-    events = list(
-        SpecialDayEvent.objects.filter(is_active=True)
-        .prefetch_related("messages")
-        .order_by("priority", "id")
-    )
+    events = SpecialDayEvent.objects.filter(is_active=True).order_by("priority", "id")
 
     for event in events:
         if not event.matches_date(target_date):
@@ -3655,9 +3668,12 @@ def _with_active_design_preferences(prefs, template):
 
 def get_blog_preferences(user):
     user = _require_blog_preferences_user(user)
+    return _merge_user_blog_preferences(user, _load_user_blog_preferences(user))
+
+
+def _merge_user_blog_preferences(user, stored):
     template = _blog_preferences_template_key(user)
     legacy = _get_legacy_json_blog_preferences(user)
-    stored = _load_user_blog_preferences(user)
     prefs = _merge_blog_preferences(legacy, stored)
     return _with_active_design_preferences(prefs, template)
 
@@ -3676,9 +3692,9 @@ def set_blog_preferences(user, preferences):
     return preferences
 
 
-def apply_blog_preferences_to_profile(profile, user=None):
+def apply_blog_preferences_to_profile(profile, user=None, *, preferences=None):
     user = _require_blog_preferences_user(user or getattr(profile, "user", None))
-    prefs = get_blog_preferences(user)
+    prefs = get_blog_preferences(user) if preferences is None else preferences
     profile.posts_per_page = prefs["posts_per_page"]
     profile.show_post_tags = prefs["show_post_tags"]
     profile.show_post_comments = prefs["show_post_comments"]

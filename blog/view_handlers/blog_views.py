@@ -54,10 +54,10 @@ def home(request):
     if category_slug:
         base_post_list = base_post_list.filter(category__slug=category_slug)
     if tag_name:
-        base_post_list = base_post_list.filter(tags__name=tag_name)
+        base_post_list = base_post_list.filter(tags__name=tag_name).distinct()
 
     ordered_post_list = (
-        base_post_list.distinct()
+        base_post_list
         .select_related('author', 'author__profile', 'category')
         .prefetch_related(Prefetch('images', queryset=PostImage.objects.order_by('pk')), 'tags')
         .order_by('-publication_datetime_db', '-created_at')

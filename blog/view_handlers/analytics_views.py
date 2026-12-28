@@ -38,7 +38,7 @@ def analytics_ping(request):
     if not owner_username or not visitor_token:
         return HttpResponseBadRequest('Nedostaju podaci za analitiku.')
 
-    owner = User.objects.filter(username=owner_username).first()
+    owner = User.objects.only('username').filter(username=owner_username).first()
     if not owner:
         return JsonResponse({'ok': False, 'message': 'Blog nije pronađen.'}, status=404)
 
@@ -65,7 +65,7 @@ def analytics_ping(request):
 
 @require_GET
 def blog_analytics_summary(request, username):
-    owner = User.objects.filter(username=username).first()
+    owner = User.objects.only('username').filter(username=username).first()
     if not owner:
         return JsonResponse({'ok': False, 'message': 'Blog nije pronađen.'}, status=404)
     return JsonResponse({'ok': True, 'summary': _summary_payload(owner)})

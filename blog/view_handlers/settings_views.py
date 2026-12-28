@@ -14,7 +14,8 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.core.files.base import ContentFile
-from django.db.models import Case, Count, IntegerField, Q, Sum, Value, When
+from django.db.models import Case, Count, IntegerField, OuterRef, Q, Subquery, Sum, Value, When
+from django.db.models.functions import Coalesce
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -592,16 +593,23 @@ def _build_statistics_context(user):
     since_90 = now - timedelta(days=90)
 
     active_posts_qs = Post.objects.filter(author=user).exclude(status='deleted')
-    published_posts_qs = active_posts_qs.filter(status='published')
+
+    def related_count(model):
+        counts = (
+            model.objects.filter(post_id=OuterRef('pk')).order_by().values('post_id')
+            .annotate(total=Count('pk')).values('total')
+        )
+        return Coalesce(Subquery(counts), Value(0))
 
     posts_with_counts = list(
         active_posts_qs
         .select_related('category')
+        .only('title', 'views', 'status', 'post_type', 'publish_at', 'created_at', 'category__name')
         .annotate(
-            like_count=Count('likes', distinct=True),
-            comment_count=Count('comments', distinct=True),
-            quiz_answer_count=Count('quiz_answers', distinct=True),
-            poll_vote_count=Count('poll_votes', distinct=True),
+            like_count=related_count(Like),
+            comment_count=related_count(Comment),
+            quiz_answer_count=related_count(QuizAnswer),
+            poll_vote_count=related_count(PollVote),
         )
         .order_by('-views', '-created_at')
     )
@@ -618,7 +626,12 @@ def _build_statistics_context(user):
     total_views = sum(post.views or 0 for post in posts_with_counts)
     total_likes = sum(post.like_count for post in posts_with_counts)
     total_comments = sum(post.comment_count for post in posts_with_counts)
-    total_followers = Follow.objects.filter(following=user).count()
+    follower_counts = Follow.objects.filter(following=user).aggregate(
+        total=Count('pk'),
+        last_7=Count('pk', filter=Q(created_at__gte=since_7)),
+        last_30=Count('pk', filter=Q(created_at__gte=since_30)),
+        last_90=Count('pk', filter=Q(created_at__gte=since_90)),
+    )
     total_quiz_answers = sum(post.quiz_answer_count for post in quiz_posts)
     total_poll_votes = sum(post.poll_vote_count for post in poll_posts)
 
@@ -659,19 +672,14 @@ def _build_statistics_context(user):
         key=lambda post: (-(post.views or 0), -post.like_count, -post.comment_count, -post.id),
     )[:5]
 
-    followers_7 = Follow.objects.filter(following=user, created_at__gte=since_7).count()
-    followers_30 = Follow.objects.filter(following=user, created_at__gte=since_30).count()
-    followers_90 = Follow.objects.filter(following=user, created_at__gte=since_90).count()
     comments_30 = Comment.objects.filter(post__author=user, created_at__gte=since_30).exclude(post__status='deleted').count()
-    quiz_answers_30 = QuizAnswer.objects.filter(post__author=user, created_at__gte=since_30).exclude(post__status='deleted').count()
     poll_votes_30 = PollVote.objects.filter(post__author=user, created_at__gte=since_30).exclude(post__status='deleted').count()
-    posts_30 = active_posts_qs.filter(created_at__gte=since_30).count()
-
-    quiz_correct_answers = QuizAnswer.objects.filter(
-        post__author=user,
-        selected_option__is_correct=True,
-    ).exclude(post__status='deleted').count()
-    quiz_success_rate = round((quiz_correct_answers / total_quiz_answers) * 100, 2) if total_quiz_answers else 0
+    posts_30 = sum(post.created_at >= since_30 for post in posts_with_counts)
+    quiz_counts = QuizAnswer.objects.filter(post__author=user).exclude(post__status='deleted').aggregate(
+        last_30=Count('pk', filter=Q(created_at__gte=since_30)),
+        correct=Count('pk', filter=Q(selected_option__is_correct=True)),
+    )
+    quiz_success_rate = round((quiz_counts['correct'] / total_quiz_answers) * 100, 2) if total_quiz_answers else 0
 
     top_quiz = None
     if quiz_posts:
@@ -737,17 +745,17 @@ def _build_statistics_context(user):
         'total_views': total_views,
         'total_likes': total_likes,
         'total_comments': total_comments,
-        'total_followers': total_followers,
+        'total_followers': follower_counts['total'],
         'engagement_rate': engagement_rate,
         'avg_views_per_published': avg_views_per_published,
         'avg_likes_per_published': avg_likes_per_published,
         'avg_comments_per_published': avg_comments_per_published,
-        'followers_7': followers_7,
-        'followers_30': followers_30,
-        'followers_90': followers_90,
+        'followers_7': follower_counts['last_7'],
+        'followers_30': follower_counts['last_30'],
+        'followers_90': follower_counts['last_90'],
         'posts_30': posts_30,
         'comments_30': comments_30,
-        'quiz_answers_30': quiz_answers_30,
+        'quiz_answers_30': quiz_counts['last_30'],
         'poll_votes_30': poll_votes_30,
         'top_categories': top_categories,
         'top_posts': top_posts,
