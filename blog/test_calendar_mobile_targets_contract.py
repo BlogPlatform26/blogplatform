@@ -34,12 +34,21 @@ class CalendarResponsiveTargetsContractTests(TestCase):
 
                 self.assertEqual(response.status_code, 200)
                 self.assertIn("BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_START", content)
-                self.assertIn("@media (max-width: 991.98px)", content)
-                self.assertIn("html body .calendar-month-nav-link", content)
-                self.assertIn('html body a[class*="calendar-day"]', content)
-                self.assertIn('html body a[class*="archive-link"]', content)
-                self.assertIn("min-width: 44px !important;", content)
-                self.assertIn("min-height: 44px !important;", content)
+                targets = content.split("BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_START", 1)[1]
+                touch, archive = targets.split("@media (max-width: 991.98px) {", 1)
+                self.assertIn("@media (max-width: 991.98px), (any-pointer: coarse)", touch)
+                self.assertIn(".calendar-month-nav-link", touch)
+                self.assertIn('a[class*="calendar-day"]', touch)
+                self.assertIn('a[class*="archive-link"]', archive)
+                self.assertIn("@media (min-width: 992px) and (any-pointer: coarse)", archive)
+                self.assertIn("calendar-scroll-region:has(a)", archive)
+                self.assertIn("@container month-nav", archive)
+                self.assertRegex(
+                    content,
+                    r'(?s)calendar-scroll-region" role="region".*?calendar-weekdays".*?calendar-grid".*?<a[^>]+calendar-day',
+                )
+                self.assertEqual(touch.count("min-width: 44px !important;"), 2)
+                self.assertEqual(touch.count("min-height: 44px !important;"), 2)
                 self.assertRegex(content, r'class="[^"]*calendar-month-nav-link')
                 self.assertRegex(content, r'<a[^>]+class="[^"]*calendar-day')
                 self.assertRegex(content, r'<a[^>]+class="[^"]*archive-link')

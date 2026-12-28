@@ -4040,7 +4040,7 @@ body #globalNavbar .notif-badge {
 }
 
 /* BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_START */
-@media (max-width: 991.98px) {
+@media (max-width: 991.98px), (any-pointer: coarse) {
     html body .calendar-month-nav-link {
         min-width: 44px !important;
         min-height: 44px !important;
@@ -4059,7 +4059,9 @@ body #globalNavbar .notif-badge {
         justify-self: center !important;
         box-sizing: border-box !important;
     }
+}
 
+@media (max-width: 991.98px) {
     html body a[class*="archive-link"] {
         min-height: 44px !important;
         display: flex !important;
@@ -4076,7 +4078,7 @@ body #globalNavbar .notif-badge {
     outline: 2px solid currentColor;
     outline-offset: -3px;
 }
-@media (max-width: 991.98px), (any-pointer: coarse) {
+@media (max-width: 991.98px) {
     .blog-main-layout-row .calendar-box {
         container-type: inline-size;
         max-width: 100%;
@@ -4109,16 +4111,58 @@ body #globalNavbar .notif-badge {
     .calendar-scroll-region .calendar-grid { grid-auto-rows: minmax(44px, auto); }
     .calendar-scroll-region .calendar-day-today { transform: none; }
 }
+{% endif %}
+
+/* On landscape tablets and hybrid laptops, keep wide touch targets inside
+   the sidebar. Leave unlinked months compact and ordinary desktops alone. */
 @media (min-width: 992px) and (any-pointer: coarse) {
-    .calendar-box :is(.calendar-month-nav-link, a.calendar-day) {
-        display: inline-flex !important;
-        min-width: 44px !important;
-        min-height: 44px !important;
-        align-items: center;
-        justify-content: center;
+    html body :is(.calendar-title--nav, .calendar-month-nav) {
+        container: month-nav / inline-size;
+        flex-wrap: wrap;
+    }
+    @container month-nav (width < 248px) {
+        :is(.calendar-title--nav, .calendar-month-nav) > span {
+            flex: 0 0 100%;
+            order: -1;
+            overflow-wrap: anywhere;
+        }
+    }
+    html body .calendar-scroll-region:has(a) {
+        container: calendar-days / inline-size;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+    html body .calendar-scroll-region:has(a) > :is([class$="calendar-weekdays"], [class$="calendar-grid"]) {
+        min-width: 344px;
+        grid-template-columns: repeat(7, minmax(44px, 1fr)) !important;
+        column-gap: 6px !important;
+    }
+    html body .calendar-scroll-region:has(a) [aria-current=date] { transform: none; }
+    html body .calendar-scroll-region a:focus-visible,
+    html body .calendar-month-nav-link:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -3px;
+    }
+    @container calendar-days (width < 344px) {
+        .calendar-scroll-region::before {
+            content: "Pomaknite kalendar vodoravno za ostale dane.";
+            display: block;
+            position: sticky;
+            left: 0;
+            color: #fff;
+            -webkit-text-fill-color: currentColor;
+            background: #374151;
+            text-transform: none;
+            letter-spacing: normal;
+            border-radius: 4px;
+            padding: 4px 8px;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
     }
 }
-{% endif %}
 
 html body .post-actions :is(a, button):focus-visible,
 html body .comment-item :is(button, textarea, .bp-mention-link):focus-visible,
