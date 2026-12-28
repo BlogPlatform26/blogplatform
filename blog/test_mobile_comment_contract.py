@@ -173,6 +173,36 @@ class MobileCommentContractTests(TestCase):
         self.assertIsNone(premium_comment_ink("magazin", {"content_background_color": "invalid"}))
         self.assertIsNone(premium_comment_ink("planine_u_magli", defaults["planine_u_magli"]))
 
+    def test_all_comments_target_only_when_thread_exceeds_preview(self):
+        from blog.models import UserRestriction
+
+        reader = User.objects.create_user(username="restricted-reader")
+        UserRestriction.objects.create(owner=self.author, restricted=reader)
+        self.client.force_login(reader)
+        url = reverse("user_blog", args=[self.author.username])
+        for number in range(2, 6):
+            Comment.objects.create(author=self.author, post=self.post, content=f"Reply{number}")
+        self.assertNotContains(self.client.get(url), 'class="text-decoration-none bp-all-comments"')
+        Comment.objects.create(author=self.author, post=self.post, content="Reply6")
+        detail = reverse("post_detail", args=[self.post.pk])
+        for theme in ("default", "soho", "magazin", "ponocna_elegancija", "planine_u_magli"):
+            with self.subTest(theme=theme):
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=["template"])
+                preview = self.client.get(url)
+                self.assertContains(preview, f'href="{detail}#comments-detail" class="text-decoration-none bp-all-comments"', count=1)
+                self.assertContains(preview, "Prikaži sve komentare (6)")
+                self.assertNotContains(preview, "Reply6")
+                expanded = self.client.get(detail, follow=True)
+                self.assertContains(expanded, 'id="comments-detail"')
+                self.assertContains(expanded, "Reply6")
+                self.assertNotContains(expanded, 'class="text-decoration-none bp-all-comments"')
+                for response in (preview, expanded):
+                    self.assertContains(response, "Autor te je ograničio")
+                    self.assertNotContains(response, 'class="comment-row bp-modern-comment-form-row"')
+                    self.assertNotContains(response, f'action="{reverse("like_post", args=[self.post.pk])}"')
+                    self.assertContains(response, "a.bp-all-comments:focus-visible")
+
     def test_magazine_comment_fields_and_post_have_separate_backings(self):
         from blog.templatetags.custom_tags import magazine_post_palette
 

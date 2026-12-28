@@ -1387,6 +1387,7 @@ html body :is(.blog-post-entry, .soho-post-entry) :is(
 html body :is(.blog-post-entry, .soho-post-entry) :is(
     .post-author-link a,
     .vote-login a,
+    a.bp-all-comments,
     .post-actions a,
     .post-actions button.btn-link,
     .comment-header .comment-author a,
@@ -4165,6 +4166,7 @@ body #globalNavbar .notif-badge {
 }
 
 html body .post-actions :is(a, button):focus-visible,
+html body a.bp-all-comments:focus-visible,
 html body .comment-item :is(button, textarea, .bp-mention-link):focus-visible,
 html body .comment-item.bp-modern-comment-item .comment-action-btn:focus-visible,
 html body .comment-row :is(button, textarea):focus-visible,
@@ -4707,8 +4709,34 @@ html body a[data-calendar-day]:focus-visible {
     }
 }
 
+/* Let the count wrap inside one focusable target on narrow cards. */
+html body a.bp-all-comments {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    max-width: 100%;
+    min-height: 24px;
+    overflow-wrap: anywhere;
+    -webkit-text-fill-color: currentColor;
+    {% if blog.profile.template == 'ponocna_elegancija' %}
+    color: #f0dfb1 !important;
+    background: #090f1c;
+    {% elif blog.profile.template == 'planine_u_magli' %}
+    color: #43513e !important;
+    background: #eef0e9;
+    {% endif %}
+}
+html body a.bp-all-comments:is(:hover, :focus-visible) {
+    text-decoration: underline !important;
+    text-underline-offset: 0.15em;
+}
+
 /* BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START */
 @media (hover: none), (max-width: 991.98px), (pointer: coarse) {
+    html body a.bp-all-comments {
+        min-height: 48px;
+    }
+
     html body .post-actions > form {
         display: flex !important;
         align-items: stretch !important;
