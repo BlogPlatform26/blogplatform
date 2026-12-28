@@ -1804,6 +1804,11 @@ body {
     min-height: 200px;
 }
 
+/* Theme iframe minimums must not extend past the responsive player. */
+.post-video .post-video-player > iframe {
+    min-height: 0;
+}
+
 .card-body .post-video-player > iframe {
     height: 100% !important;
 }
@@ -1825,8 +1830,14 @@ body {
         display: none;
     }
 
-    .post-video-link {
+    .post-video > a.post-video-link {
         display: flex;
+        justify-content: center;
+        text-align: center;
+        color: #084298 !important;
+        -webkit-text-fill-color: currentColor;
+        background: #fff;
+        border-radius: 6px;
         align-items: center;
         min-height: 48px;
         overflow-wrap: anywhere;

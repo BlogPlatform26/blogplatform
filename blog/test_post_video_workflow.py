@@ -83,6 +83,9 @@ class PostVideoWorkflowTests(TestCase):
                 self.assertContains(response, 'src="https://www.youtube.com/embed/abcdefghijk"', count=1)
                 self.assertContains(response, 'href="https://www.youtube.com/watch?v=abcdefghijk"', count=1)
                 self.assertContains(response, 'title="YouTube video"', count=1)
+                self.assertContains(response, 'class="post-video"', count=1)
+                self.assertContains(response, 'class="ratio ratio-16x9 post-video-player"', count=1)
+                self.assertContains(response, 'class="post-video-link"', count=1)
                 self.assertContains(response, 'referrerpolicy="strict-origin-when-cross-origin"')
 
         post.video_url = 'https://example.invalid/watch?v=abcdefghijk'
