@@ -187,6 +187,29 @@ def calendar_heading_ink(design, panel, fallback):
 
 
 @register.simple_tag
+def magazine_post_palette(design):
+    """Magazin uses the post color around comments but white input surfaces."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS["magazin"]
+    if not isinstance(design, dict):
+        return None
+    bg = design.get("content_background_color")
+    if not _is_valid_hex_color(bg):
+        return None
+    bg = bg.strip().lower()
+    ink = design.get("body_text_color")
+    fallback = defaults["body_text_color"]
+    ink = ink.strip().lower() if _is_valid_hex_color(ink) else fallback
+    if bg == defaults["content_background_color"] and ink == fallback:
+        return None
+    return {
+        "post": _surface_ink(bg, ink, fallback),
+        "field": _surface_ink("#ffffff", ink, fallback),
+    }
+
+
+@register.simple_tag
 def magazine_calendar_palette(design):
     """Match the magazine sidebar and its white day overlays."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
@@ -280,7 +303,12 @@ def premium_comment_ink(theme, design):
             return "light"
         return "solid"
 
-    if theme in {"simple_pattern", "simple_image", "simple_retro", "soho", "magazin"}:
+    if theme == "magazin":
+        # The comment card stays opaque #fffaf5 even on a dark article.
+        from blog.services import _is_valid_hex_color
+
+        return "dark" if _is_valid_hex_color(design.get("content_background_color")) else None
+    if theme in {"simple_pattern", "simple_image", "simple_retro", "soho"}:
         setting = "content_background_color"
     elif theme in {"default", "default_right", "classic", "classic_right", "dark", "dark_right"}:
         setting = "body_text_color"

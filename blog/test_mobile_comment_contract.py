@@ -169,8 +169,40 @@ class MobileCommentContractTests(TestCase):
                 self.assertEqual(premium_comment_ink(theme, defaults[theme]), expected)
                 self.assertIsNone(premium_comment_ink(theme, {}))
         self.assertIsNone(premium_comment_ink("classic_right", {"body_text_color": "#aaaaaa"}))
-        self.assertIsNone(premium_comment_ink("magazin", {"content_background_color": "#111111"}))
+        self.assertEqual(premium_comment_ink("magazin", {"content_background_color": "#111111"}), "dark")
+        self.assertIsNone(premium_comment_ink("magazin", {"content_background_color": "invalid"}))
         self.assertIsNone(premium_comment_ink("planine_u_magli", defaults["planine_u_magli"]))
+
+    def test_magazine_comment_fields_and_post_have_separate_backings(self):
+        from blog.templatetags.custom_tags import magazine_post_palette
+
+        defaults = get_default_design_customizations()["magazin"]
+        self.assertIsNone(magazine_post_palette(defaults))
+        self.assertIsNone(magazine_post_palette({"content_background_color": "invalid"}))
+        for bg, ink, post, field in (
+            ("#14283b", "#ecf4ff", "#ecf4ff", "#5e5043"),
+            ("#777777", "#999999", "#000000", "#5e5043"),
+            ("#fffaf5", "#123456", "#123456", "#123456"),
+            ("#14283b", "#5e5043", "#ffffff", "#5e5043"),
+        ):
+            with self.subTest(background=bg, ink=ink):
+                design = {"content_background_color": bg, "body_text_color": ink}
+                self.assertEqual(magazine_post_palette(design), {"post": post, "field": field})
+                self.assertEqual(design["body_text_color"], ink)
+
+    def test_magazine_custom_comment_palette_on_blog_and_detail(self):
+        self.author.profile.template = "magazin"
+        self.author.profile.save(update_fields=["template"])
+        self.client.force_login(self.author)
+        set_blog_preferences(self.author, {"design_customizations": {"magazin": {
+            "content_background_color": "#14283b", "body_text_color": "#ecf4ff",
+        }}})
+        for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+            with self.subTest(url=url):
+                response = self.client.get(url, follow=True)
+                self.assertContains(response, 'color: #ecf4ff !important')
+                self.assertContains(response, 'border-color: #5e5043 !important')
+                self.assertContains(response, 'linear-gradient(90deg, #6420b3')
 
     def test_premium_comment_gradient_or_solid_ink_on_custom_reader_cards(self):
         from blog.templatetags.custom_tags import _luminance, premium_comment_ink, reader_palette

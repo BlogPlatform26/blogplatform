@@ -645,6 +645,30 @@ html body .magazin-main-shell .comment-body a {
     color: #704414 !important;
 }
 
+{% magazine_post_palette blog_preferences.active_design_customization as post_palette %}
+{% if post_palette %}
+.magazin-post-entry .blog-rich-content,
+.magazin-post-entry [id^="comments-"] > h6,
+.magazin-post-entry [id^="comments-"] > p.text-muted,
+.magazin-post-entry [id^="comments-"] > .mt-2 > a {
+    color: {{ post_palette.post }} !important;
+}
+
+html body .magazin-post-entry :is(
+    .comment-row.bp-modern-comment-form-row textarea.comment-textarea,
+    .comment-edit-form textarea.form-control
+) {
+    background: #fff !important;
+    color: {{ post_palette.field }} !important;
+    border-color: {{ post_palette.field }} !important;
+}
+
+.magazin-post-entry .comment-row textarea.comment-textarea::placeholder {
+    color: #5e5043 !important;
+    opacity: 1;
+}
+{% endif %}
+
 @media (max-width: 991.98px) {
     .blog-main-left-column,
     .blog-main-content-column {
