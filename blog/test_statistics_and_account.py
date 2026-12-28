@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from blog.models import AccountStatus, Post
+from blog.models import AccountStatus, Post, UserBlock, UserRestriction
 
 
 class StatisticsAndAccountTests(TestCase):
@@ -76,6 +76,36 @@ class StatisticsAndAccountTests(TestCase):
         self.assertNotContains(response, 'autocomplete="username"')
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.is_active)
+
+    def test_security_actions_identify_the_account_and_only_remove_the_selected_relation(self):
+        url = reverse("blog_settings") + "?tab=postavke&settings_tab=sigurnost"
+        people = [User.objects.create_user(username=name)
+                  for name in ("ana", "b_" + "W" * 118, "iva", "r_" + "Z" * 118)]
+        for person in people:
+            person.profile.blog_name = "Isti naziv"
+            person.profile.save(update_fields=["blog_name"])
+        for person in people[:2]:
+            UserBlock.objects.create(blocker=self.owner, blocked=person)
+        for person in people[2:]:
+            UserRestriction.objects.create(owner=self.owner, restricted=person)
+
+        page = self.client.get(url)
+        for action, prompt, field, pair in (
+            ("Odblokiraj", "odblokirati korisnika", "unblock_user_id", people[:2]),
+            ("Makni ograničenje", "maknuti ograničenje korisniku", "remove_restriction_user_id", people[2:]),
+        ):
+            with self.subTest(field=field):
+                for person in pair:
+                    self.assertContains(page, f'aria-label="{action} @{person.username}"', count=1)
+                    self.assertContains(page, f"{prompt} @{person.username}?", count=1)
+                result = self.client.post(url, {field: pair[1].pk}, follow=True)
+                self.assertRedirects(result, url)
+                self.assertNotContains(result, f'aria-label="{action} @{pair[1].username}"')
+                self.assertContains(result, f'aria-label="{action} @{pair[0].username}"', count=1)
+        self.assertEqual(list(UserBlock.objects.filter(blocker=self.owner)
+                              .values_list("blocked_id", flat=True)), [people[0].pk])
+        self.assertEqual(list(UserRestriction.objects.filter(owner=self.owner)
+                              .values_list("restricted_id", flat=True)), [people[2].pk])
 
     def test_account_gets_return_to_security_without_changing_user(self):
         state, _ = AccountStatus.objects.get_or_create(user=self.owner)

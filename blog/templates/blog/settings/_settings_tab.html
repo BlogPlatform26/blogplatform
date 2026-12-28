@@ -353,9 +353,9 @@
                     <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-3">
                             {% if block.blocked.profile.avatar %}
-                                <img src="{{ block.blocked.profile.avatar.url }}" width="42" height="42" style="border-radius:50%; object-fit:cover;">
+                                <img src="{{ block.blocked.profile.avatar.url }}" alt="" width="42" height="42" style="border-radius:50%; object-fit:cover;">
                             {% else %}
-                                <img src="{% static 'images/default-avatar.jpg' %}" width="42" height="42" style="border-radius:50%; object-fit:cover;">
+                                <img src="{% static 'images/default-avatar.jpg' %}" alt="" width="42" height="42" style="border-radius:50%; object-fit:cover;">
                             {% endif %}
                             <div>
                                 <div class="fw-semibold">{{ block.blocked.profile.blog_name|default:block.blocked.username }}</div>
@@ -366,7 +366,9 @@
                         <form method="POST" class="m-0">
                             {% csrf_token %}
                             <input type="hidden" name="unblock_user_id" value="{{ block.blocked.id }}">
-                            <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Jesi li siguran da želiš odblokirati ovog korisnika?')">Odblokiraj</button>
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                    aria-label="Odblokiraj @{{ block.blocked.username }}"
+                                    onclick="return confirm('Želiš li odblokirati korisnika @{{ block.blocked.username|escapejs }}?')">Odblokiraj</button>
                         </form>
                     </div>
                 {% endfor %}
@@ -391,9 +393,9 @@
                     <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-3">
                             {% if restriction.restricted.profile.avatar %}
-                                <img src="{{ restriction.restricted.profile.avatar.url }}" width="42" height="42" style="border-radius:50%; object-fit:cover;">
+                                <img src="{{ restriction.restricted.profile.avatar.url }}" alt="" width="42" height="42" style="border-radius:50%; object-fit:cover;">
                             {% else %}
-                                <img src="{% static 'images/default-avatar.jpg' %}" width="42" height="42" style="border-radius:50%; object-fit:cover;">
+                                <img src="{% static 'images/default-avatar.jpg' %}" alt="" width="42" height="42" style="border-radius:50%; object-fit:cover;">
                             {% endif %}
                             <div>
                                 <div class="fw-semibold">{{ restriction.restricted.profile.blog_name|default:restriction.restricted.username }}</div>
@@ -404,7 +406,9 @@
                         <form method="POST" class="m-0">
                             {% csrf_token %}
                             <input type="hidden" name="remove_restriction_user_id" value="{{ restriction.restricted.id }}">
-                            <button type="submit" class="btn btn-outline-warning btn-sm" onclick="return confirm('Jesi li siguran da želiš maknuti ograničenje ovom korisniku?')">Makni ograničenje</button>
+                            <button type="submit" class="btn btn-outline-warning btn-sm"
+                                    aria-label="Makni ograničenje @{{ restriction.restricted.username }}"
+                                    onclick="return confirm('Želiš li maknuti ograničenje korisniku @{{ restriction.restricted.username|escapejs }}?')">Makni ograničenje</button>
                         </form>
                     </div>
                 {% endfor %}
