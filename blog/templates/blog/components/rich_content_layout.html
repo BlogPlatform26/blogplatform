@@ -1,0 +1,64 @@
+{% comment %}Published editor HTML in posts and user boxes. Keep widget tables separate.{% endcomment %}
+<style>
+/* Oversized content must not set the minimum width of a grid track. */
+:is(.blog-rich-content, [class$="-box-content"]:not(.live-analytics-widget *)):has(img, table, pre) {
+    contain: inline-size;
+    min-width: 0;
+}
+:is(.blog-rich-content, [class$="-box-content"]:not(.live-analytics-widget *)) img {
+    max-width: 100%;
+    height: auto;
+}
+:is(.blog-rich-content, [class$="-box-content"]:not(.live-analytics-widget *)) pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.bp-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+.bp-table-scroll:focus-visible {
+    outline: 3px solid #163b76;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px white;
+}
+.bp-table-scroll a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+</style>
+<script>
+(() => {
+    const tables = document.querySelectorAll(
+        ':is(.blog-rich-content, [class$="-box-content"]:not(.live-analytics-widget *)) table'
+    );
+    if (!tables.length) return;
+
+    // Preserve native table semantics and the author's column widths.
+    function update(region) {
+        if (region.scrollWidth > region.clientWidth) {
+            region.tabIndex = 0;
+            region.setAttribute('role', 'region');
+            region.setAttribute('aria-label', 'Tablica s vodoravnim pomicanjem');
+        } else {
+            region.removeAttribute('tabindex');
+            region.removeAttribute('role');
+            region.removeAttribute('aria-label');
+        }
+    }
+
+    const observer = new ResizeObserver(entries => {
+        for (const {target} of entries) {
+            update(target.tagName === 'TABLE' ? target.parentElement : target);
+        }
+    });
+    for (const table of tables) {
+        const region = document.createElement('div');
+        region.className = 'bp-table-scroll';
+        table.before(region);
+        region.append(table);
+        observer.observe(region);
+        observer.observe(table);
+    }
+})();
+</script>
