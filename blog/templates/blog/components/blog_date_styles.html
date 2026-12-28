@@ -301,6 +301,16 @@
 {% post_date_ink blog.profile.template blog_preferences.active_design_customization as date_ink %}
 {% if date_ink %}
 /* Let the live editor take over when its preview stylesheet is installed. */
+{% if blog.profile.template == 'stara_aleja' %}
+html:not(:has(#blogplatform-live-date-override-style)) .sa-post-date .blog-date-main {
+    width: fit-content;
+    margin-inline: auto;
+    padding-inline: 8px;
+    background: #fbf3e7;
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px #fbf3e7;
+}
+{% endif %}
 html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(.blog-date-day, .blog-date-inline-day) {
     color: {{ date_ink.0 }} !important;
 }

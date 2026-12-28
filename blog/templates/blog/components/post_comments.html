@@ -904,6 +904,11 @@ html:has(.bp-modern-comment-form-row textarea:focus) {
           if (textarea) {
             textarea.focus();
             textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+            // Browsers may focus a sliver of the textarea and leave both actions off screen.
+            const bounds = editForm.getBoundingClientRect();
+            if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+              editForm.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            }
           }
         }
       }

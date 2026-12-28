@@ -265,7 +265,7 @@ class ActiveDesignRenderMatrixTests(TestCase):
 
         themes = (
             "classic", "classic_right", "dark", "dark_right", "simple_pattern",
-            "simple_image", "simple_retro", "soho", "magazin",
+            "simple_image", "simple_retro", "soho", "magazin", "stara_aleja",
         )
         for theme in themes:
             factory = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
@@ -283,6 +283,26 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     palette = {**factory, field: value}
                     self.assertIsNone(factory_post_date_ink(theme, palette))
         self.assertIsNone(factory_post_date_ink("default", DEFAULT_DESIGN_CUSTOMIZATIONS["default"]))
+
+    def test_alley_date_backing_follows_factory_ink_and_yields_to_preview(self):
+        from blog.services import get_default_design_customizations
+
+        self.author.profile.template = "stara_aleja"
+        self.author.profile.save(update_fields=["template"])
+        selector = "html:not(:has(#blogplatform-live-date-override-style)) .sa-post-date .blog-date-main"
+        for changes in ({}, {"post_date_effect": "duo"}, {"post_date_color_1": "#123456"},
+                        {"post_date_style": "ribbon"}, {"content_background_color": "#ffffff"}):
+            designs = get_default_design_customizations()
+            designs["stara_aleja"].update(changes)
+            set_blog_preferences(self.author, {"design_customizations": designs})
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(changes=changes, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertEqual(response.status_code, 200)
+                    html = response.content.decode()
+                    self.assertEqual(selector in html, not changes)
+                    if not changes:
+                        self.assertIn("background: #fbf3e7;", html.partition(selector)[2].partition("}")[0])
 
     def test_studio_sidebar_uses_outer_background_and_keeps_readable_choices(self):
         from blog.templatetags.custom_tags import studio_outer_palette

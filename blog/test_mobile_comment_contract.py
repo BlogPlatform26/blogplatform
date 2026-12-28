@@ -50,6 +50,8 @@ class MobileCommentContractTests(TestCase):
                 content = response.content.decode(response.charset)
                 self.assertIn(f'data-edit-comment-toggle="{self.comment.pk}"', content)
                 self.assertIn(f'data-edit-comment-form="{self.comment.pk}"', content)
+                self.assertIn("bounds.bottom > window.innerHeight", content)
+                self.assertIn("editForm.scrollIntoView({ block: 'center'", content)
                 styles = content.partition("PHASE 26D FORCE COMMENT ACTIONS HOVER START")[2]
                 touch = styles.partition("@media (hover: none), (max-width: 991.98px), (pointer: coarse) {")[2]
                 touch = touch.partition("\n}")[0]
