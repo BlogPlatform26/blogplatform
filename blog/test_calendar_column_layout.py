@@ -95,3 +95,38 @@ class CalendarColumnLayoutTests(TestCase):
                     self.assertIn("min-width: 344px", html)
                     self.assertIn("flex: 0 0 100%; order: -2;", html)
                     self.assertIn(".calendar-box--simple .calendar-day-today { transform: none; }", html)
+
+    def test_dense_week_has_one_scrollable_grid_for_dark_classic_and_retro(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        monday = timezone.localtime().replace(day=1, hour=12)
+        monday -= timedelta(days=monday.weekday() + 14)
+        Post.objects.filter(author=self.author).delete()
+        posts = [
+            Post.objects.create(
+                author=self.author, title=f"Day {offset}", status="published",
+                publish_at=monday + timedelta(days=offset),
+            )
+            for offset in range(7)
+        ]
+        for theme in ("dark", "classic", "simple_retro"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[posts[-1].pk]),
+            ):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(
+                        url, {"year": monday.year, "month": monday.month}, follow=True
+                    )
+                    self.assertContains(response, 'aria-label="Dani kalendara" tabindex="0"', count=1)
+                    html = response.content.decode(response.charset)
+                    region = html.split('class="calendar-scroll-region"', 1)[1]
+                    weekdays, grid = region.split('class="calendar-grid"', 1)
+                    self.assertIn('class="calendar-weekdays"', weekdays)
+                    for post in posts:
+                        self.assertIn(f'href="{reverse("post_detail", args=[post.pk])}"', grid)
+                    self.assertIn("(any-pointer: coarse)", html)
+                    self.assertIn("repeat(7, minmax(44px, 1fr))", html)

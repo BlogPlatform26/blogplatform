@@ -4069,6 +4069,57 @@ body #globalNavbar .notif-badge {
 }
 /* BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_END */
 
+{% if blog.profile.template == 'dark' or blog.profile.template == 'classic' or blog.profile.template == 'simple_retro' %}
+.calendar-scroll-hint { display: none; }
+.calendar-scroll-region a.calendar-day:focus-visible,
+.calendar-box .calendar-month-nav-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+@media (max-width: 991.98px), (any-pointer: coarse) {
+    .blog-main-layout-row .calendar-box {
+        container-type: inline-size;
+        max-width: 100%;
+        min-width: 0;
+    }
+    @container (width < 344px) {
+        .calendar-box .calendar-scroll-hint {
+            display: block;
+            {% if blog.profile.template == 'dark' %}
+            color: #ccc;
+            background: #111;
+            {% else %}
+            color: #51483e;
+            background: #fbfaf6;
+            {% endif %}
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+    }
+    .calendar-scroll-region {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+    /* Keep weekday labels and the seven touch areas on the same tracks. */
+    .calendar-scroll-region :is(.calendar-weekdays, .calendar-grid) {
+        min-width: 344px;
+        grid-template-columns: repeat(7, minmax(44px, 1fr)) !important;
+        gap: 6px !important;
+    }
+    .calendar-scroll-region .calendar-grid { grid-auto-rows: minmax(44px, auto); }
+    .calendar-scroll-region .calendar-day-today { transform: none; }
+}
+@media (min-width: 992px) and (any-pointer: coarse) {
+    .calendar-box :is(.calendar-month-nav-link, a.calendar-day) {
+        display: inline-flex !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        align-items: center;
+        justify-content: center;
+    }
+}
+{% endif %}
+
 html body .post-actions :is(a, button):focus-visible,
 html body .comment-item :is(button, textarea, .bp-mention-link):focus-visible,
 html body .comment-item.bp-modern-comment-item .comment-action-btn:focus-visible,
