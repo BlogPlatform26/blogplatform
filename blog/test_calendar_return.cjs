@@ -19,11 +19,12 @@ function calendar() {
     const day = {
         href: 'https://example.test/post/42/',
         addEventListener(name, callback) { events[name] = callback; },
+        closest: () => null,
         getClientRects: () => [{}],
         focus() { document.activeElement = day; },
         scrollIntoView() { day.scrolled = true; },
     };
-    const window = { addEventListener(name, callback) { events[name] = callback; } };
+    const window = { innerHeight: 900, addEventListener(name, callback) { events[name] = callback; } };
     const navigation = { type: 'back_forward' };
     runInNewContext(source, {
         Object, document, window, location, history,
@@ -85,7 +86,89 @@ test('reload, stale links, hidden dates and existing focus are left alone', () =
     }
 });
 
-test('pointer, modified, cancelled and new-tab clicks do not set a return target', () => {
+function scrolledCalendar() {
+    const c = calendar();
+    const region = {
+        scrollWidth: 344, clientWidth: 240, clientLeft: 0, scrollLeft: 104,
+        getBoundingClientRect() { return { left: 30, right: 30 + this.clientWidth }; },
+    };
+    c.day.closest = selector => selector === '.calendar-scroll-region' ? region : null;
+    c.day.getBoundingClientRect = () => ({
+        top: 50, bottom: 94, left: 330 - region.scrollLeft, right: 374 - region.scrollLeft,
+    });
+    c.document.activeElement = c.document.body;
+    return { ...c, region };
+}
+
+test('click return restores just the local scroller without focusing or moving the page', () => {
+    const c = scrolledCalendar();
+    c.activate({ detail: 1 });
+    c.region.scrollLeft = 0;
+    c.show();
+    assert.equal(c.region.scrollLeft, 104);
+    assert.equal(c.history.state.blogCalendarReturn, undefined);
+    assert.equal(c.history.state.unrelated, 5);
+    c.region.scrollLeft = 0;
+    c.frames.shift()();
+    assert.equal(c.region.scrollLeft, 104);
+    assert.equal(c.document.activeElement, c.document.body);
+    assert.ok(!c.day.scrolled);
+});
+
+test('cached pointer return accommodates a narrower calendar and respects new focus', () => {
+    const c = scrolledCalendar();
+    c.activate({ detail: 1 });
+    c.region.clientWidth = 180;
+    c.region.scrollLeft = 0;
+    c.show(true);
+    assert.ok(c.day.scrolled);
+    c.document.activeElement = {};
+    c.region.scrollLeft = 0;
+    c.frames.shift()();
+    assert.equal(c.region.scrollLeft, 0);
+});
+
+test('pointer return skips reload, changed day, hidden link and existing focus', () => {
+    for (const change of [
+        c => { c.navigation.type = 'reload'; },
+        c => { c.day.href += 'new/'; },
+        c => { c.day.getClientRects = () => []; },
+        c => { c.region.clientWidth = 400; },
+        c => { c.document.activeElement = {}; },
+    ]) {
+        const c = scrolledCalendar();
+        c.activate({ detail: 1 });
+        c.region.scrollLeft = 0;
+        change(c);
+        c.show();
+        assert.equal(c.region.scrollLeft, 0);
+    }
+});
+
+test('modified, cancelled and new-tab pointer clicks do not set a marker', () => {
+    const c = scrolledCalendar();
+    for (const options of [{ ctrlKey: true }, { metaKey: true }, { altKey: true },
+        { shiftKey: true }, { defaultPrevented: true }]) {
+        c.activate({ detail: 1, ...options });
+        assert.equal(c.history.state.blogCalendarReturn, undefined);
+    }
+    c.day.target = '_blank';
+    c.activate({ detail: 1 });
+    assert.equal(c.history.state.blogCalendarReturn, undefined);
+});
+
+test('return reveals a vertically lost date even if the whole week fits', () => {
+    const c = scrolledCalendar();
+    c.region.clientWidth = 350;
+    c.region.scrollLeft = 0;
+    c.activate({ detail: 1 });
+    c.day.getBoundingClientRect = () => ({ top: -150, bottom: -106, left: 330, right: 374 });
+    c.show();
+    assert.ok(c.day.scrolled);
+    assert.equal(c.document.activeElement, c.document.body);
+});
+
+test('pointer outside a region, modified, cancelled and new-tab clicks do not set a return target', () => {
     const c = calendar();
     for (const options of [{ detail: 1 }, { ctrlKey: true }, { metaKey: true },
         { altKey: true }, { shiftKey: true }, { defaultPrevented: true }]) {

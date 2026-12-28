@@ -13,12 +13,21 @@
 
     days.forEach(function (day) {
         day.addEventListener("click", function (event) {
-            // Only remember same-tab keyboard activation, on the departing entry.
-            if (event.detail !== 0 || event.defaultPrevented || event.ctrlKey || event.metaKey ||
-                event.altKey || event.shiftKey || day.target || day !== document.activeElement) return;
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey ||
+                event.altKey || event.shiftKey || day.target) return;
             const state = history.state;
             if (state != null && Object.getPrototypeOf(state) !== Object.prototype) return;
-            replaceState({ ...state, blogCalendarReturn: { from: location.href, to: day.href } });
+
+            const saved = { from: location.href, to: day.href };
+            if (event.detail === 0) {
+                if (day !== document.activeElement) return;
+            } else {
+                // Pointer users keep their horizontal position without acquiring keyboard focus.
+                const region = day.closest(".calendar-scroll-region");
+                if (!region) return;
+                saved.scrollLeft = region.scrollLeft;
+            }
+            replaceState({ ...state, blogCalendarReturn: saved });
         });
     });
 
@@ -31,15 +40,27 @@
         if (saved.from !== location.href) return;
         if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
 
-        // Restore focus before the next Tab, even if the next frame is delayed.
         const day = Array.from(days).find(link => link.href === saved.to && link.getClientRects().length);
         if (!day) return;
-        if (document.activeElement === document.body) day.focus({ preventScroll: true });
+        const pointer = Number.isFinite(saved.scrollLeft);
+        // Restore keyboard focus before the next Tab, even if the next frame is delayed.
+        if (!pointer && document.activeElement === document.body) day.focus({ preventScroll: true });
 
         function reveal() {
-            if (document.activeElement === day) {
-                day.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+            if (pointer) {
+                if (document.activeElement !== document.body && document.activeElement !== day) return;
+                const region = day.closest(".calendar-scroll-region");
+                if (!region) return;
+                if (region.scrollWidth > region.clientWidth) region.scrollLeft = saved.scrollLeft;
+                // Keep native page restoration when the date is already in view.
+                const bounds = region.getBoundingClientRect();
+                const cell = day.getBoundingClientRect();
+                if (cell.top >= 0 && cell.bottom <= window.innerHeight &&
+                    cell.left >= bounds.left - 0.5 && cell.right <= bounds.right + 0.5) return;
+            } else if (document.activeElement !== day) {
+                return;
             }
+            day.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
         }
         reveal();
         // Some browsers restore the inner scroller after pageshow.
