@@ -168,6 +168,17 @@ def _surface_ink(background, *choices):
 
 
 @register.simple_tag
+def sidebar_heading_surface(design, panel):
+    """Preserve the selected heading color, changing its surface only if needed."""
+    from blog.services import _is_valid_hex_color
+
+    ink = design.get("box_title_color") if isinstance(design, dict) else None
+    if not _is_valid_hex_color(ink):
+        return panel
+    return _surface_ink(ink.strip(), panel, "#fff7eb", "#17100b")
+
+
+@register.simple_tag
 def calendar_heading_ink(design, panel, fallback):
     from blog.services import _is_valid_hex_color
 

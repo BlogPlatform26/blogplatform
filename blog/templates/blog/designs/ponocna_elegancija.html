@@ -254,7 +254,7 @@ nav.navbar .dropdown-menu {
     border-bottom: 1px solid rgba(170, 184, 220, 0.20);
 }
 
-.pe-side-card:has(> .pe-calendar-month) {
+.pe-side-card:has(> .box-title) {
     background: #0c1424;
 }
 
@@ -650,6 +650,7 @@ html body .pe-theme .comment-body a {
         column-gap: 6px;
     }
 }
+{% include "blog/components/photo_sidebar_styles.html" with prefix="pe" panel="#0c1424" %}
 </style>
 
 <div class="pe-theme">

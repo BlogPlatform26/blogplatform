@@ -1,0 +1,15 @@
+{% load custom_tags %}
+{# Only the seven design templates that supply a trusted CSS prefix and panel color. #}
+.{{ prefix }}-theme :is(.{{ prefix }}-side-title, .{{ prefix }}-archive-title, .{{ prefix }}-box-title{% if prefix == "rv" or prefix == "jus" %}, .{{ prefix }}-calendar-title{% endif %}) {
+    background-color: {% sidebar_heading_surface blog_preferences.active_design_customization panel %};
+    overflow-wrap: anywhere;
+}
+
+.{{ prefix }}-box-content {
+    overflow-wrap: anywhere;
+}
+
+.{{ prefix }}-archive-link:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -4px;
+}

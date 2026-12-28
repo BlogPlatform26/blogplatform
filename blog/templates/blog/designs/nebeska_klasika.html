@@ -209,13 +209,19 @@ nav.navbar .dropdown-menu {
 }
 
 .nk-profile-wrap .btn-primary {
-    background: #6d7e9f;
-    border-color: #6d7e9f;
+    background: #455675;
+    border-color: #455675;
 }
 
 .nk-profile-wrap .btn-outline-primary {
-    color: #6d7e9f;
-    border-color: #6d7e9f;
+    color: #455675;
+    border-color: #455675;
+}
+
+.nk-profile-wrap .blog-profile-panel__follow-btn:hover {
+    color: #fff;
+    background: #30415f;
+    border-color: #30415f;
 }
 
 .nk-calendar-title,
@@ -229,7 +235,7 @@ nav.navbar .dropdown-menu {
     border-bottom: 1px solid rgba(190, 177, 161, 0.72);
 }
 
-.nk-side-card:has(> .nk-calendar-month) {
+.nk-side-card:has(> .box-title) {
     background: #faf7f0;
 }
 
@@ -509,7 +515,7 @@ nav.navbar .dropdown-menu {
 }
 
 .nk-empty-copy {
-    color: #807568;
+    color: #62574e;
     font-size: 13px;
 }
 
@@ -637,6 +643,7 @@ html body .nk-theme .comment-body a {
 @media (min-width: 768px) {
     html body .nk-theme .comment-body .comment-time { opacity: 1 !important; }
 }
+{% include "blog/components/photo_sidebar_styles.html" with prefix="nk" panel="#faf7f0" %}
 </style>
 
 <div class="nk-theme">

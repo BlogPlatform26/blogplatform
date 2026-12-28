@@ -312,6 +312,46 @@ class ActiveDesignRenderMatrixTests(TestCase):
                 ratio = max(backing, foreground) / min(backing, foreground)
                 self.assertGreaterEqual(ratio, 4.5, (page, part))
 
+    def test_photo_sidebar_keeps_custom_ink_and_wraps_titles_and_content(self):
+        title = "LongTitle" * 9
+        UserBox.objects.create(user=self.author, title=title, content="LongContent" * 10, position="left")
+        themes = dict(self.BESPOKE_TITLE_BOX_PREFIXES, nebeska_klasika="nk")
+        for theme, prefix in themes.items():
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            set_blog_preferences(self.author, {
+                "blog_archive_mode": "both",
+                "design_customizations": {theme: {"box_title_color": "#777777"}},
+            })
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    html = self.client.get(url, follow=True).content.decode()
+                    self.assertIn(f'class="{prefix}-box-title box-title">{title}</div>', html)
+                    self.assertIn("--box-title-color: #777777;", html)
+                    heading = html.split(f".{prefix}-theme :is(.{prefix}-side-title,", 1)[1].split("}", 1)[0]
+                    self.assertIn(f".{prefix}-archive-title", heading)
+                    self.assertIn(f".{prefix}-box-title", heading)
+                    self.assertIn("background-color: #000000;", heading)
+                    self.assertIn("overflow-wrap: anywhere;", heading)
+                    self.assertRegex(html, rf"\.{prefix}-box-content \{{\s+overflow-wrap: anywhere;")
+                    self.assertIn(f".{prefix}-archive-link:focus-visible", html)
+
+    def test_sidebar_heading_surface_keeps_readable_panels(self):
+        from blog.templatetags.custom_tags import _luminance, sidebar_heading_surface
+
+        for panel in ("#faf7f0", "#0c1424", "#fff7f8", "#402e22", "#34261d", "#2d1f18", "#2a123e"):
+            self.assertEqual(sidebar_heading_surface(None, panel), panel)
+            self.assertEqual(sidebar_heading_surface({"box_title_color": "bad"}, panel), panel)
+            for gray in range(256):
+                ink = "#" + f"{gray:02x}" * 3
+                surface = sidebar_heading_surface({"box_title_color": ink}, panel)
+                foreground = _luminance(ink) + 0.05
+                original = _luminance(panel) + 0.05
+                backing = _luminance(surface) + 0.05
+                if max(foreground, original) / min(foreground, original) >= 4.57:
+                    self.assertEqual(surface, panel)
+                self.assertGreaterEqual(max(foreground, backing) / min(foreground, backing), 4.5, (ink, panel))
+
     def test_magazine_calendar_text_contrast_on_custom_surfaces(self):
         from blog.templatetags.custom_tags import _luminance, magazine_calendar_palette
 

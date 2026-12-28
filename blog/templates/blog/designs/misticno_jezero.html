@@ -257,7 +257,7 @@ nav.navbar .dropdown-menu {
     border-bottom: 1px solid rgba(255, 232, 196, 0.18);
 }
 
-.mj-side-card:has(> .mj-calendar-month) {
+.mj-side-card:has(> .box-title) {
     background: #2a123e;
 }
 
@@ -656,6 +656,7 @@ html body .mj-theme .comment-body a {
  .mj-calendar-scroll { max-width: 100%; overflow-x: auto; }
  .mj-calendar-weekdays, .mj-calendar-grid { min-width: 344px; grid-template-columns: repeat(7, minmax(44px, 1fr)); column-gap: 6px; }
 }
+{% include "blog/components/photo_sidebar_styles.html" with prefix="mj" panel="#2a123e" %}
 </style>
 
 <div class="mj-theme">

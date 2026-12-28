@@ -243,7 +243,7 @@ nav.navbar .dropdown-menu {
     color: #2f2419;
 }
 
-.spv-side-card:has(> .spv-calendar-month) {
+.spv-side-card:has(> .box-title) {
     background: #34261d;
 }
 
@@ -618,6 +618,7 @@ html body .spv-theme .comment-body a {
         column-gap: 6px;
     }
 }
+{% include "blog/components/photo_sidebar_styles.html" with prefix="spv" panel="#34261d" %}
 </style>
 
 <div class="spv-theme">
