@@ -7,6 +7,42 @@ from blog.models import Post, UserBox
 
 
 class PublishedContentLayoutTests(TestCase):
+    def test_article_links_follow_the_reading_surface_and_keep_editor_colors(self):
+        from blog.services import set_blog_preferences
+        from blog.templatetags.custom_tags import _luminance, article_palette
+
+        owner = User.objects.create_user(username="article-ink")
+        content = sanitize_post_html(
+            '<p><a href="#comments-detail">Article link</a></p>'
+            '<p><a href="#comments-detail"><span style="color:#ffdc00;background-color:#202020">'
+            'Editor color</span></a></p>'
+        )
+        post = Post.objects.create(author=owner, title="Links", content=content, status="published")
+        cases = [
+            ("iznad_oblaka", "#fff7fc", None),
+            ("polarna_svjetlost", "#f1fbff", None),
+        ]
+        for theme in ("simple_pattern", "simple_image", "simple_retro"):
+            cases.append((theme, "#fbfaf6" if theme == "simple_retro" else "#fffefb", None))
+            for bg in ("#14283b", "#777777", "#fafafa"):
+                cases.append((theme, bg, {"content_background_color": bg, "body_text_color": "#ecf4ff"}))
+        for theme, bg, design in cases:
+            with self.subTest(theme=theme, background=bg):
+                owner.profile.template = theme
+                owner.profile.save(update_fields=["template"])
+                if design:
+                    set_blog_preferences(owner, {"design_customizations": {theme: design}})
+                palette = article_palette(theme, design)
+                for ink in (palette["accent"], palette.get("ink", palette["accent"])):
+                    values = [_luminance(value) + 0.05 for value in (bg, ink)]
+                    self.assertGreaterEqual(max(values) / min(values), 4.5)
+                response = self.client.get(reverse("post_detail", args=[post.pk]), follow=True)
+                self.assertContains(response, ".blog-post-entry .blog-rich-content a[href] {\n"
+                                    f"    color: {palette['accent']};")
+                self.assertContains(response, "color:#ffdc00")
+                self.assertContains(response, "background-color:#202020")
+        self.assertIsNone(article_palette("sumska_svjetlost", {}))
+
     def test_wide_editor_content_keeps_markup_in_posts_and_boxes(self):
         owner = User.objects.create_user(username="wide-editor-owner")
         content = sanitize_post_html(

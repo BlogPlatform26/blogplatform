@@ -1,5 +1,25 @@
-{% load static %}
+{% load static custom_tags %}
 <style>
+{% article_palette blog.profile.template blog_preferences.active_design_customization as article %}
+{% if article %}
+{% if article.ink %}
+.blog-post-entry .blog-rich-content {
+    color: {{ article.ink }};
+}
+{% endif %}
+.blog-post-entry .blog-rich-content a[href] {
+    color: {{ article.accent }};
+    text-decoration: underline;
+}
+.blog-post-entry .blog-rich-content a[href]:hover {
+    text-decoration-thickness: 2px;
+}
+.blog-post-entry .blog-rich-content a[href]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+{% endif %}
+
 {% if blog.profile.template == 'default' or blog.profile.template == 'dark' or blog.profile.template == 'classic' %}
 /* Use spare outer space before reducing the reading column for a 260px sidebar. */
 @media (min-width: 992px) and (max-width: 1329.98px) {

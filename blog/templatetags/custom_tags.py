@@ -150,6 +150,18 @@ def reader_palette(theme, design):
     return {"background": bg, "ink": ink, "accent": accent if readable(accent) else ink}
 
 
+@register.simple_tag
+def article_palette(theme, design):
+    """Match inline links to the article surface, independently of navigation."""
+    if theme == "iznad_oblaka":
+        return {"accent": "#46527d"}
+    if theme == "polarna_svjetlost":
+        return {"accent": "#0e5579"}
+    if theme in {"simple_pattern", "simple_image", "simple_retro"}:
+        return reader_palette(theme, design) or {"accent": "#2f6870" if theme == "simple_retro" else "#3d6d86"}
+    return None
+
+
 def _srgb_tint(background, accent, alpha):
     """Composite a CSS color-mix tint over an opaque sRGB background."""
     base = bytes.fromhex(background[1:])
