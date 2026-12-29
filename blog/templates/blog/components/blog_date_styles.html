@@ -315,25 +315,7 @@
 {% post_date_ink blog.profile.template blog_preferences.active_design_customization as date_ink %}
 {% if date_ink %}
 /* Let the live editor take over when its preview stylesheet is installed. */
-{% if surface %}
-html:not(:has(#blogplatform-live-date-override-style)) .{{ surface.prefix }}-post-date .blog-date-main {
-    width: fit-content;
-    margin-inline: auto;
-    padding-inline: 8px;
-    background: {{ surface.background }};
-    border-radius: 4px;
-    box-shadow: 0 0 0 3px {{ surface.background }};
-}
-{% endif %}
-html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(.blog-date-day, .blog-date-inline-day) {
-    color: {{ date_ink.0 }} !important;
-}
-html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(
-    .blog-date-month, .blog-date-year, .blog-date-inline-month, .blog-date-inline-year, .blog-date-inline-sep
-) {
-    color: {{ date_ink.1 }} !important;
-    opacity: 1 !important;
-}
+{% include "blog/components/post_date_ink.html" with date_scope="html:not(:has(#blogplatform-live-date-override-style))" day_ink=date_ink.0 text_ink=date_ink.1 surface=surface only %}
 {% endif %}
 
 {% if blog.profile.template == 'classic' or blog.profile.template == 'classic_right' or blog.profile.template == 'dark' or blog.profile.template == 'dark_right' or blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' %}

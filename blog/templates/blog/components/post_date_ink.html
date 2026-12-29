@@ -1,0 +1,19 @@
+{% if surface %}
+{{ date_scope }} .{{ surface.prefix }}-post-date .blog-date-main {
+    width: fit-content;
+    margin-inline: auto;
+    padding-inline: 8px;
+    background: {{ surface.background }};
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px {{ surface.background }};
+}
+{% endif %}
+{{ date_scope }} .blog-date-shell :is(.blog-date-day, .blog-date-inline-day) {
+    color: {{ day_ink }} !important;
+}
+{{ date_scope }} .blog-date-shell :is(
+    .blog-date-month, .blog-date-year, .blog-date-inline-month, .blog-date-inline-year, .blog-date-inline-sep
+) {
+    color: {{ text_ink }} !important;
+    opacity: 1 !important;
+}

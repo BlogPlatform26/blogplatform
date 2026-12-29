@@ -405,6 +405,51 @@ resizeIframe();
         }
     }
 
+    // Match post_date_ink on Simple cards while the background is still unsaved.
+    function previewDateInk(surface, palette, tint, amount) {
+        const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+        const luminance = rgb => rgb.reduce((sum, channel, i) => {
+            const c = channel / 255;
+            const linear = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            return sum + linear * [0.2126, 0.7152, 0.0722][i];
+        }, 0.05);
+        const base = channels(surface);
+        const accent = channels(tint);
+        const background = luminance(base);
+        const backing = luminance(base.map((c, i) => Math.round(c + (accent[i] - c) * amount)));
+        const readable = (ink, on, threshold) => {
+            if (!/^#[0-9a-f]{6}$/i.test(ink)) return false;
+            const text = luminance(channels(ink));
+            return Math.max(text, on) / Math.min(text, on) >= threshold;
+        };
+        const fallback = on => on / 0.05 >= 1.05 / on ? '#000000' : '#ffffff';
+        let body = palette.body;
+        if (surface === palette.defaultSurface && !readable(body, background, 4.5)) {
+            body = palette.defaultBody;
+        }
+        if (!readable(body, background, 4.5)) body = fallback(background);
+        const choose = preferred =>
+            [preferred, body].find(ink => readable(ink, backing, 4.57)) || fallback(backing);
+        return [choose(palette.day), choose(palette.text)];
+    }
+
+    function defaultDateStyle(doc, style, effect, color1, color2) {
+        const panel = document.getElementById('editorDefaultDateStyle');
+        const date = defaults.date;
+        if (!panel || !date || style !== date.style || effect !== date.effect ||
+            color1 !== date.color1.toLowerCase() || color2 !== date.color2.toLowerCase()) return '';
+
+        let { day, text } = panel.dataset;
+        const input = document.getElementById('editor_content_background_color');
+        if (config.supportsBackgroundEditor && input) {
+            // Simple Pattern and Image tint the whole card. Retro is inline.
+            [day, text] = previewDateInk(input.value, panel.dataset, color2, style === 'card' ? 0.12 : 0);
+        }
+        doc.documentElement.style.setProperty('--preview-date-day', day);
+        doc.documentElement.style.setProperty('--preview-date-text', text);
+        return panel.content.textContent;
+    }
+
     function applyDatePreviewValues() {
     const doc = getIframeDocument();
     if (!doc || !doc.body || !doc.documentElement) return;
@@ -453,7 +498,7 @@ resizeIframe();
         doc.head.appendChild(runtimeStyle);
     }
 
-    runtimeStyle.textContent = `
+    runtimeStyle.textContent = defaultDateStyle(doc, style, effect, color1, color2) || `
         .blog-date-day,
         .blog-date-month,
         .blog-date-year,
@@ -564,14 +609,13 @@ updateDateEditorMode();
     });
 
     document.querySelectorAll('[data-live-background-mode], [data-live-background-color], [data-live-background-select]').forEach(function (input) {
-        input.addEventListener('input', function () {
+        function refreshBackground() {
             updateModeBlocks();
             updateBackgroundPreview();
-        });
-        input.addEventListener('change', function () {
-            updateModeBlocks();
-            updateBackgroundPreview();
-        });
+            if (input.name === 'content_background_color') applyDatePreviewValues();
+        }
+        input.addEventListener('input', refreshBackground);
+        input.addEventListener('change', refreshBackground);
     });
 
     if (uploadInput) {

@@ -126,6 +126,29 @@ class DesignLiveEditorWorkflowTests(TestCase):
         self.assertIn("frameWrap.clientWidth - 20", script)
         self.assertIn("frameShell.style.width = Math.floor", script)
 
+    def test_preview_keeps_factory_date_rules_available_after_custom_save(self):
+        for theme, day, text, panel in (
+            ("stara_aleja", "#5a4335", "#5a4335", ".sa-post-date"),
+            ("simple_pattern", "#914c0b", "#465d69", None),
+            ("simple_image", "#914c0b", "#465d69", None),
+            ("simple_retro", "#495f63", "#435965", None),
+        ):
+            with self.subTest(theme=theme):
+                self.activate_template(theme)
+                self.client.post(self.url, {"save_title_settings": "1", **self.TITLE_PAYLOAD})
+                response = self.client.get(self.url)
+                self.assertEqual(response.context["active_design_customization"]["post_date_color_1"], "#456789")
+                self.assertContains(response, f'id="editorDefaultDateStyle" data-day="{day}" data-text="{text}"')
+                self.assertContains(response, "html:has(#blogplatform-live-date-override-style)")
+                self.assertContains(response, "color: var(--preview-date-day) !important")
+                self.assertContains(response, "color: var(--preview-date-text) !important")
+                if panel:
+                    self.assertContains(response, f"{panel} .blog-date-main")
+                else:
+                    self.assertNotContains(response, "-post-date .blog-date-main")
+        self.activate_template("magazin")
+        self.assertNotContains(self.client.get(self.url), 'id="editorDefaultDateStyle"')
+
     def test_title_save_uses_post_redirect_get_and_persists_all_fields(self):
         self.activate_template("default")
 
