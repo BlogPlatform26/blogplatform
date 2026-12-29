@@ -156,6 +156,49 @@ class MobileCommentContractTests(TestCase):
                 for key in ("body_text_color", "content_background_color"):
                     self.assertIsNone(photo_comment_surface(theme, dict(palette, **{key: "#123abc"})))
 
+    def test_custom_photo_comment_labels_use_readable_saved_colors(self):
+        from blog.templatetags.custom_tags import custom_photo_comment_palette
+
+        for theme, factory in get_default_design_customizations().items():
+            with self.subTest(theme=theme):
+                self.assertIsNone(custom_photo_comment_palette(theme, factory))
+                design = {"content_background_color": "#14283b", "body_text_color": "#ecf4ff"}
+                if theme not in {"ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"}:
+                    self.assertIsNone(custom_photo_comment_palette(theme, design))
+                    continue
+                self.assertEqual(custom_photo_comment_palette(theme, design),
+                                 {"background": "#14283b", "ink": "#ecf4ff"})
+                for key in design:
+                    self.assertIsNone(custom_photo_comment_palette(theme, {**design, key: "invalid"}))
+                design.update(content_background_color="#777777", body_text_color="#888888")
+                self.assertEqual(custom_photo_comment_palette(theme, design)["ink"], "#000000")
+
+    def test_only_known_translucent_defaults_use_the_solid_card(self):
+        from blog.templatetags.custom_tags import custom_photo_comment_palette
+
+        for theme, card in (("staza_prema_vrhovima", "#2a2119"), ("misticno_jezero", "#2a123e")):
+            design = dict(get_default_design_customizations()[theme], body_text_color="#ecf4ff")
+            self.assertEqual(custom_photo_comment_palette(theme, design), {"background": card, "ink": "#ecf4ff"})
+            design["body_text_color"] = "#345678"
+            self.assertEqual(custom_photo_comment_palette(theme, design)["ink"], "#ffffff")
+            design["content_background_color"] = "rgba(0,0,0,0)"
+            self.assertIsNone(custom_photo_comment_palette(theme, design))
+
+    def test_custom_photo_comment_labels_are_scoped_to_the_thread(self):
+        for theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"):
+            design = dict(get_default_design_customizations()[theme], content_background_color="#14283b",
+                          body_text_color="#ecf4ff")
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            set_blog_preferences(self.author, {"design_customizations": {theme: design}})
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    html = self.client.get(url, follow=True).content.decode()
+                    rule = html.partition('[id^="comments-"] > h6 {')[2].partition("}")[0]
+                    self.assertIn("background: #14283b;", rule)
+                    self.assertIn("color: #ecf4ff !important;", rule)
+                    self.assertEqual('[id^="comments-"] > p.small.text-muted,' in html, theme != "ruzicasti_vrt")
+
     def test_empty_photo_threads_keep_role_specific_notices_on_both_routes(self):
         from blog.models import UserRestriction
 

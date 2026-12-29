@@ -1376,16 +1376,22 @@
 }
 {% endif %}
 {% photo_comment_surface blog.profile.template blog_preferences.active_design_customization as comment_bg %}
-{% if comment_bg %}
+{% custom_photo_comment_palette blog.profile.template blog_preferences.active_design_customization as custom_comment %}
+{% if comment_bg or custom_comment %}
+{% firstof comment_bg custom_comment.background as backing %}
 {% if blog.profile.template != "ruzicasti_vrt" %}
 [id^="comments-"] > p.small.text-muted,
 {% endif %}
 [id^="comments-"] > h6 {
     width: fit-content;
     max-width: 100%;
-    background: {{ comment_bg }};
+    background: {{ backing }};
     border-radius: 3px;
-    box-shadow: 0 0 0 3px {{ comment_bg }};
+    box-shadow: 0 0 0 3px {{ backing }};
+{% if custom_comment %}
+    color: {{ custom_comment.ink }} !important;
+    -webkit-text-fill-color: currentColor !important;
+{% endif %}
 }
 {% endif %}
 {% reader_palette blog.profile.template blog_preferences.active_design_customization as reader %}

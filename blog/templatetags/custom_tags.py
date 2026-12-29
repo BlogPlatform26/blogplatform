@@ -83,20 +83,38 @@ def photo_post_surface(theme, design):
     return {"prefix": prefix, "background": background, "title": title}
 
 
+_PHOTO_COMMENT_THEMES = {"ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"}
+
+
 @register.simple_tag
 def photo_comment_surface(theme, design):
     """Protect the factory heading and notices where the photo shows through."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
 
-    if not isinstance(design, dict) or theme not in (
-        "ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"
-    ):
+    if not isinstance(design, dict) or theme not in _PHOTO_COMMENT_THEMES:
         return None
     defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
     if any(design.get(key) != defaults[key] for key in ("body_text_color", "content_background_color")):
         return None
     # Alley uses light text for comments and dark text for the date.
     return "#251d18" if theme == "stara_aleja" else _PHOTO_POST_SURFACES[theme][1]
+
+
+@register.simple_tag
+def custom_photo_comment_palette(theme, design):
+    """Use the saved article pair locally when a photo shows through the thread."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    if theme not in _PHOTO_COMMENT_THEMES or not isinstance(design, dict) or photo_comment_surface(theme, design):
+        return None
+    bg, ink = design.get("content_background_color"), design.get("body_text_color")
+    # Trail and Lake ship translucent article backgrounds. Use their solid comment cards.
+    if bg == DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["content_background_color"] and not _is_valid_hex_color(bg):
+        bg = _PHOTO_POST_SURFACES[theme][1]
+    if not _is_valid_hex_color(bg) or not _is_valid_hex_color(ink):
+        return None
+    bg, ink = bg.strip(), ink.strip()
+    return {"background": bg, "ink": _surface_ink(bg, ink)}
 
 
 _DATE_FIELDS = ("post_date_style", "post_date_effect", "post_date_color_1", "post_date_color_2")
