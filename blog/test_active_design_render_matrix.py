@@ -305,9 +305,17 @@ class ActiveDesignRenderMatrixTests(TestCase):
                 for ink in inks:
                     a, b = sorted(_luminance(c) + 0.05 for c in (ink, surface["background"]))
                     self.assertGreaterEqual(b / a, 4.5)
-                for key in ("post_title_color", "content_background_color"):
-                    custom = dict(factory, **{key: "#123abc"})
-                    self.assertFalse(photo_post_surface(theme, custom)["title"])
+                custom = dict(factory, post_title_color="#123abc")
+                self.assertFalse(photo_post_surface(theme, custom)["title"])
+                for key in ("body_text_color", "content_background_color"):
+                    article = dict(factory, **{key: "#14283b"})
+                    self.assertEqual(photo_post_surface(theme, article), surface)
+                    self.assertEqual(post_date_ink(theme, article), post_date_ink(theme, factory))
+                    for field, value in (("post_date_effect", "gradient"), ("post_date_style", "ribbon"),
+                                         ("post_date_color_1", "#123456"), ("post_date_color_2", "#234567")):
+                        self.assertIsNone(post_date_ink(theme, {**article, field: value}), (theme, field))
+                self.assertIsNone(post_date_ink(theme, None))
+                self.assertIsNone(post_date_ink(theme, {}))
                 self.assertEqual(post_date_ink(theme, dict(factory, post_title_color="#123abc")),
                                  post_date_ink(theme, factory))
                 self.assertEqual(photo_post_surface(theme, dict(factory, post_date_effect="duo")), surface)
@@ -338,7 +346,9 @@ class ActiveDesignRenderMatrixTests(TestCase):
         self.author.profile.save(update_fields=["template"])
         selector = "html:not(:has(#blogplatform-live-date-override-style)) .sa-post-date .blog-date-main"
         for changes in ({}, {"post_date_effect": "duo"}, {"post_date_color_1": "#123456"},
-                        {"post_date_style": "ribbon"}, {"content_background_color": "#ffffff"}):
+                        {"post_date_style": "ribbon"}, {"content_background_color": "#ffffff"},
+                        {"content_background_color": "#14283b", "body_text_color": "#ecf4ff"},
+                        {"content_background_color": "#14283b", "post_date_color_2": "#234567"}):
             designs = get_default_design_customizations()
             designs["stara_aleja"].update(changes)
             set_blog_preferences(self.author, {"design_customizations": designs})
@@ -347,8 +357,9 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     response = self.client.get(url, follow=True)
                     self.assertEqual(response.status_code, 200)
                     html = response.content.decode()
-                    self.assertEqual(selector in html, not changes)
-                    if not changes:
+                    default_date = not any(key.startswith("post_date_") for key in changes)
+                    self.assertEqual(selector in html, default_date)
+                    if default_date:
                         self.assertIn("background: #fbf3e7;", html.partition(selector)[2].partition("}")[0])
 
     def test_studio_sidebar_uses_outer_background_and_keeps_readable_choices(self):

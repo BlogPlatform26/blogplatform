@@ -77,8 +77,9 @@ def photo_post_surface(theme, design):
     prefix, background = _PHOTO_POST_SURFACES[theme]
     defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
     # The Alley title already has a panel and Midnight has a dark article tint.
-    title = theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero") and all(
-        design.get(key) == defaults.get(key) for key in ("post_title_color", "content_background_color")
+    title = (
+        theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero")
+        and design.get("post_title_color") == defaults["post_title_color"]
     )
     return {"prefix": prefix, "background": background, "title": title}
 
@@ -341,15 +342,20 @@ def studio_outer_palette(design):
 
 @register.simple_tag
 def post_date_ink(theme, design):
-    """Adapt unchanged date settings to saved Simple and Studio surfaces."""
+    """Resolve unmodified dates against their own panel or the article surface."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
 
     reader = reader_palette(theme, design)
-    if not reader:
+    if theme not in _PHOTO_POST_SURFACES and not reader:
         return factory_post_date_ink(theme, design)
+    if not isinstance(design, dict):
+        return None
     defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
     if any(design.get(key) != defaults.get(key) for key in _DATE_FIELDS):
         return None
+    # The opaque photo date panel is independent of the article palette.
+    if theme in _PHOTO_POST_SURFACES:
+        return _POST_DATE_INK[theme]
 
     day = text = reader["background"]
     if design["post_date_style"] == "card":
