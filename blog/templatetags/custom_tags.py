@@ -361,6 +361,14 @@ def premium_comment_ink(theme, design):
             return "light"
         return "solid"
 
+    if theme in {"vecer_uz_jezero", "vecer_zaljubljenih"}:
+        # These cards have fixed dark backings independent of the article.
+        return "light"
+    if theme in _PHOTO_POST_SURFACES or theme == "nebeska_klasika":
+        defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+        if any(design.get(key) != defaults[key] for key in ("body_text_color", "content_background_color")):
+            return None
+        return "dark" if theme in {"ruzicasti_vrt", "nebeska_klasika"} else "light"
     if theme == "magazin":
         # The comment card stays opaque #fffaf5 even on a dark article.
         from blog.services import _is_valid_hex_color

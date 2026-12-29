@@ -207,6 +207,46 @@ class MobileCommentContractTests(TestCase):
                     self.assertIn(".comment-author .premium-name-wrap", html)
                     self.assertIn(".comment-header .comment-author", html)
 
+    def test_photo_premium_names_fit_their_comment_backgrounds(self):
+        from blog.templatetags.custom_tags import _luminance, premium_comment_ink
+
+        defaults = get_default_design_customizations()
+        for theme, background, mode in (
+            ("ponocna_elegancija", "#090f1c", "light"),
+            ("ruzicasti_vrt", "#fff1f4", "dark"),
+            ("staza_prema_vrhovima", "#2a2119", "light"),
+            ("misticno_jezero", "#2a123e", "light"),
+            ("stara_aleja", "#251d18", "light"),
+            ("nebeska_klasika", "#f8f5ee", "dark"),
+            ("vecer_uz_jezero", "#381a17", "light"),
+            ("vecer_zaljubljenih", "#240a08", "light"),
+        ):
+            with self.subTest(theme=theme):
+                factory = defaults.get(theme, {})
+                self.assertEqual(premium_comment_ink(theme, factory), mode)
+                bound = "#f1e2ac" if mode == "light" else "#835000"
+                lo, hi = sorted(_luminance(c) + 0.05 for c in (bound, background))
+                self.assertGreaterEqual(hi / lo, 4.5)
+                if theme in defaults:
+                    for key in ("body_text_color", "content_background_color"):
+                        self.assertIsNone(premium_comment_ink(theme, dict(factory, **{key: "#345678"})))
+
+    def test_evening_mentions_use_the_card_accent_on_list_and_detail(self):
+        for theme, post_class, accent in (
+            ("vecer_uz_jezero", "vj-post", "#ffd6bd"),
+            ("vecer_zaljubljenih", "vz-post", "#ffbf96"),
+        ):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, "linear-gradient(90deg, #f1e6ff")
+                    html = response.content.decode()
+                    rule = html.partition(f".{post_class} .comment-body .bp-mention-link,")[2].partition("}")[0]
+                    self.assertIn(f"color: {accent} !important", rule)
+                    self.assertIn("scroll-margin-block: 8px", html)
+
     def test_premium_comment_ink_matches_known_factory_surfaces(self):
         from blog.templatetags.custom_tags import premium_comment_ink
 
