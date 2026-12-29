@@ -51,7 +51,36 @@ _POST_DATE_INK = {
     "soho": ("#825319", "#825319"),
     "magazin": ("#724e30", "#724e30"),
     "stara_aleja": ("#5a4335", "#5a4335"),
+    "ponocna_elegancija": ("#b8c2d8", "#b8c2d8"),
+    "ruzicasti_vrt": ("#6b5056", "#6b5056"),
+    "staza_prema_vrhovima": ("#e5bc7d", "#e5bc7d"),
+    "misticno_jezero": ("#f7c88f", "#f7c88f"),
 }
+
+
+# Compact date panels and optional matching heading surfaces over photographs.
+_PHOTO_POST_SURFACES = {
+    "stara_aleja": ("sa", "#fbf3e7"),
+    "ponocna_elegancija": ("pe", "#090f1c"),
+    "ruzicasti_vrt": ("rv", "#fff1f4"),
+    "staza_prema_vrhovima": ("spv", "#2a2119"),
+    "misticno_jezero": ("mj", "#2a123e"),
+}
+
+
+@register.simple_tag
+def photo_post_surface(theme, design):
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if theme not in _PHOTO_POST_SURFACES or not isinstance(design, dict):
+        return None
+    prefix, background = _PHOTO_POST_SURFACES[theme]
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    # The Alley title already has a panel and Midnight has a dark article tint.
+    title = theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero") and all(
+        design.get(key) == defaults.get(key) for key in ("post_title_color", "content_background_color")
+    )
+    return {"prefix": prefix, "background": background, "title": title}
 
 
 _DATE_FIELDS = ("post_date_style", "post_date_effect", "post_date_color_1", "post_date_color_2")

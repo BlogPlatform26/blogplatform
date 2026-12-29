@@ -298,17 +298,31 @@
     }
 }
 
+/* Limit wrapping to post headings, leaving authored article headings alone. */
+:is(.pe-post, .rv-post, .spv-post, .mj-post, .jus-post) > .d-flex > h4 {
+    overflow-wrap: anywhere;
+}
+{% photo_post_surface blog.profile.template blog_preferences.active_design_customization as surface %}
+{% if surface.title %}
+.{{ surface.prefix }}-post > .d-flex > h4 {
+    width: fit-content;
+    background: {{ surface.background }};
+    border-radius: 3px;
+    box-shadow: 0 0 0 5px {{ surface.background }};
+}
+{% endif %}
+
 {% post_date_ink blog.profile.template blog_preferences.active_design_customization as date_ink %}
 {% if date_ink %}
 /* Let the live editor take over when its preview stylesheet is installed. */
-{% if blog.profile.template == 'stara_aleja' %}
-html:not(:has(#blogplatform-live-date-override-style)) .sa-post-date .blog-date-main {
+{% if surface %}
+html:not(:has(#blogplatform-live-date-override-style)) .{{ surface.prefix }}-post-date .blog-date-main {
     width: fit-content;
     margin-inline: auto;
     padding-inline: 8px;
-    background: #fbf3e7;
+    background: {{ surface.background }};
     border-radius: 4px;
-    box-shadow: 0 0 0 3px #fbf3e7;
+    box-shadow: 0 0 0 3px {{ surface.background }};
 }
 {% endif %}
 html:not(:has(#blogplatform-live-date-override-style)) .blog-date-shell :is(.blog-date-day, .blog-date-inline-day) {

@@ -266,6 +266,7 @@ class ActiveDesignRenderMatrixTests(TestCase):
         themes = (
             "classic", "classic_right", "dark", "dark_right", "simple_pattern",
             "simple_image", "simple_retro", "soho", "magazin", "stara_aleja",
+            "ponocna_elegancija", "ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero",
         )
         for theme in themes:
             factory = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
@@ -283,6 +284,52 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     palette = {**factory, field: value}
                     self.assertIsNone(factory_post_date_ink(theme, palette))
         self.assertIsNone(factory_post_date_ink("default", DEFAULT_DESIGN_CUSTOMIZATIONS["default"]))
+
+    def test_photo_headings_and_dates_have_independent_guards(self):
+        from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+        from blog.templatetags.custom_tags import _luminance, photo_post_surface, post_date_ink
+
+        for theme, prefix in self.BESPOKE_TITLE_BOX_PREFIXES.items():
+            factory = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+            with self.subTest(theme=theme):
+                surface = photo_post_surface(theme, factory)
+                if theme == "jedro_u_suton":
+                    self.assertIsNone(surface)
+                    continue
+                self.assertEqual(surface["prefix"], prefix)
+                self.assertEqual(surface["title"], prefix in {"rv", "spv", "mj"})
+                inks = post_date_ink(theme, factory)
+                self.assertTrue(inks)
+                if surface["title"]:
+                    inks += (factory["post_title_color"],)
+                for ink in inks:
+                    a, b = sorted(_luminance(c) + 0.05 for c in (ink, surface["background"]))
+                    self.assertGreaterEqual(b / a, 4.5)
+                for key in ("post_title_color", "content_background_color"):
+                    custom = dict(factory, **{key: "#123abc"})
+                    self.assertFalse(photo_post_surface(theme, custom)["title"])
+                self.assertEqual(post_date_ink(theme, dict(factory, post_title_color="#123abc")),
+                                 post_date_ink(theme, factory))
+                self.assertEqual(photo_post_surface(theme, dict(factory, post_date_effect="duo")), surface)
+
+    def test_long_photo_titles_wrap_on_list_and_detail(self):
+        self.post.title = "DugiNaslov" * 8
+        self.post.save(update_fields=["title"])
+        for theme, prefix in self.BESPOKE_TITLE_BOX_PREFIXES.items():
+            if theme == "stara_aleja":
+                continue
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, self.post.title)
+                    html = response.content.decode()
+                    self.assertRegex(
+                        html,
+                        rf":is\([^)]*\.{prefix}-post[^)]*\) > \.d-flex > h4 \{{\s*overflow-wrap: anywhere;",
+                    )
+                    self.assertNotIn(f".{prefix}-post > .d-flex > h4 {{", html)
 
     def test_alley_date_backing_follows_factory_ink_and_yields_to_preview(self):
         from blog.services import get_default_design_customizations
