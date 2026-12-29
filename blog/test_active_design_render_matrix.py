@@ -320,6 +320,33 @@ class ActiveDesignRenderMatrixTests(TestCase):
                                  post_date_ink(theme, factory))
                 self.assertEqual(photo_post_surface(theme, dict(factory, post_date_effect="duo")), surface)
 
+    def test_photo_post_title_choices_are_independent_on_list_and_detail(self):
+        from blog.services import get_default_design_customizations
+
+        for theme, prefix in self.BESPOKE_TITLE_BOX_PREFIXES.items():
+            if prefix == "jus":
+                continue
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for changes in ({}, {"post_title_size": "37"}, {"post_title_font": "verdana"},
+                            {"post_title_size": "37", "post_title_font": "verdana", "post_title_color": "#abc123"}):
+                designs = get_default_design_customizations()
+                designs[theme].update(changes)
+                set_blog_preferences(self.author, {"design_customizations": designs})
+                for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                    with self.subTest(theme=theme, changes=changes, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertEqual(response.status_code, 200)
+                        html = response.content.decode()
+                        match = re.search(r'<h4 class="([^"]*photo-post-heading[^"]*)">' + self.POST_TITLE, html)
+                        self.assertIsNotNone(match)
+                        classes = match.group(1).split()
+                        self.assertEqual("has-custom-size" in classes, "post_title_size" in changes)
+                        self.assertEqual("has-custom-font" in classes, "post_title_font" in changes)
+                        self.assertEqual("has-title-panel" in classes,
+                                         prefix in {"rv", "spv", "mj"} and "post_title_color" not in changes)
+                        self.assertEqual(html.count('class="mb-0 photo-post-heading'), 1)
+
     def test_long_photo_titles_wrap_on_list_and_detail(self):
         self.post.title = "DugiNaslov" * 8
         self.post.save(update_fields=["title"])

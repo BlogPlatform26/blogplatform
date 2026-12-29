@@ -303,8 +303,15 @@
     overflow-wrap: anywhere;
 }
 {% photo_post_surface blog.profile.template blog_preferences.active_design_customization as surface %}
-{% if surface.title %}
-.{{ surface.prefix }}-post > .d-flex > h4 {
+/* Let each theme keep its responsive typography until the author changes it. */
+.photo-post-heading.has-custom-font {
+    font-family: var(--post-title-font) !important;
+}
+.photo-post-heading.has-custom-size {
+    font-size: var(--post-title-size) !important;
+}
+{% if surface.supports_title_panel %}
+.photo-post-heading.has-title-panel {
     width: fit-content;
     background: {{ surface.background }};
     border-radius: 3px;

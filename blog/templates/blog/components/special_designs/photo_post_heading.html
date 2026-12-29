@@ -1,0 +1,3 @@
+{% load custom_tags %}
+{% photo_post_surface blog.profile.template blog_preferences.active_design_customization as surface %}
+<h4 class="mb-0 photo-post-heading{% if surface.custom_font %} has-custom-font{% endif %}{% if surface.custom_size %} has-custom-size{% endif %}{% if surface.title %} has-title-panel{% endif %}">{{ post.title }}</h4>

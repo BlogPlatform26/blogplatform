@@ -77,11 +77,15 @@ def photo_post_surface(theme, design):
     prefix, background = _PHOTO_POST_SURFACES[theme]
     defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
     # The Alley title already has a panel and Midnight has a dark article tint.
-    title = (
-        theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero")
-        and design.get("post_title_color") == defaults["post_title_color"]
-    )
-    return {"prefix": prefix, "background": background, "title": title}
+    panel = theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero")
+    return {
+        "prefix": prefix,
+        "background": background,
+        "supports_title_panel": panel,
+        "title": panel and design.get("post_title_color") == defaults["post_title_color"],
+        "custom_font": design.get("post_title_font", defaults["post_title_font"]) != defaults["post_title_font"],
+        "custom_size": str(design.get("post_title_size") or "24") != str(defaults.get("post_title_size") or "24"),
+    }
 
 
 _PHOTO_COMMENT_THEMES = {"ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"}

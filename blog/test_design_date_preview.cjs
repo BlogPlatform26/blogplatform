@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = readFileSync(join(__dirname, 'static/blog/js/design_live_editor.js'), 'utf8');
 
-function preview() {
+function preview(mobile = true) {
     const properties = new Map();
     const style = { setProperty: (key, value) => properties.set(key, value) };
     const sheets = {};
@@ -17,6 +17,9 @@ function preview() {
         head: { appendChild(sheet) { sheets[sheet.id] = sheet; } },
         querySelectorAll: () => [],
     };
+    for (const element of [contentDocument.documentElement, contentDocument.body]) {
+        Object.assign(element, { clientWidth: 1345, scrollWidth: 1345, offsetWidth: 1345 });
+    }
     const date = { style: 'card', effect: 'solid', color1: '#c97d27', color2: '#7a8a92', size: '100' };
     const fields = {};
     for (const [key, value] of Object.entries(date)) {
@@ -47,10 +50,10 @@ function preview() {
     };
     const window = {
         designLiveEditorDefaults: { date }, designLiveEditorConfig: { supportsBackgroundEditor: true },
-        matchMedia: () => ({ matches: true }), addEventListener() {},
+        matchMedia: () => ({ matches: mobile }), addEventListener() {},
     };
     vm.runInNewContext(source, { document, window, setTimeout: fn => fn() });
-    return { fields, background, reset,
+    return { fields, background, reset, frame: nodes.designLivePreviewFrame,
         ink: () => ['day', 'text'].map(key => properties.get('--preview-date-' + key)),
         css: () => sheets['blogplatform-live-date-override-style'].textContent };
 }
@@ -81,4 +84,18 @@ test('each explicit date choice survives background changes until reset', () => 
     p.fields.post_date_size.value = '120';
     p.background.input();
     assert.equal(p.css(), 'default date rules');
+});
+
+test('a temporary scrollbar cannot shrink the desktop preview on repeated edits', () => {
+    const p = preview(false);
+    assert.equal(p.frame.style.width, '1360px');
+    const doc = p.frame.contentDocument;
+    for (const width of [1330, 1315, 1510, 1330]) {
+        for (const element of [doc.documentElement, doc.body]) {
+            Object.assign(element, { clientWidth: 1330, scrollWidth: width, offsetWidth: 1330 });
+        }
+        p.background.input();
+        assert.equal(p.frame.style.width, Math.max(1360, width) + 'px');
+    }
+    assert.equal(preview().frame.style.width, '320px');
 });

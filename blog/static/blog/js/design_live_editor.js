@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const highlightMap = {
         'blog-title': '.blog-page-title, .blog-page-title a',
-        'post-title': '.blog-post-entry h4, .blog-post-title',
+        'post-title': '.blog-post-entry h4, .blog-post-title, .photo-post-heading',
         'box-title': '.calendar-title, .archive-title, .sidebar-box-title, .blog-box-title',
         'post-date': '.blog-date-shell',
         'outer-background': 'body',
@@ -22,7 +22,9 @@ document.addEventListener('DOMContentLoaded', function () {
         'box-background': '.calendar-box, .archive-box, .sidebar-box, .live-analytics-widget, .sidebar-box--simple'
     };
 
-    let previewNaturalWidth = 1360;
+    // Match .live-editor-frame even when a temporary scrollbar narrows the document.
+    const desktopPreviewWidth = 1360;
+    let previewNaturalWidth = desktopPreviewWidth;
     let previewNaturalHeight = 720;
     let uploadedImageDataUrl = config.currentUploadImageUrl || '';
 
@@ -57,12 +59,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const mobilePreview = window.matchMedia('(max-width: 575.98px)').matches;
         let width = mobilePreview ? 320 : Math.max(
+            desktopPreviewWidth,
             scrolling ? scrolling.scrollWidth : 0,
             body ? body.scrollWidth : 0,
             html ? html.scrollWidth : 0,
             body ? body.offsetWidth : 0,
-            html ? html.offsetWidth : 0,
-            1180
+            html ? html.offsetWidth : 0
         );
 
         iframe.style.width = width + 'px';
@@ -266,6 +268,15 @@ document.addEventListener('DOMContentLoaded', function () {
         target.style.setProperty('--box-title-color', boxColor.value);
         target.style.setProperty('--box-title-size', boxSizeValue);
     });
+
+    const postFontInput = document.querySelector('[name="post_title_font"]');
+    if (defaults.post && postFontInput) {
+        doc.querySelectorAll('.photo-post-heading').forEach(function (heading) {
+            heading.classList.toggle('has-custom-font', postFontInput.value !== defaults.post.font);
+            heading.classList.toggle('has-custom-size', postSize.value !== defaults.post.size);
+            heading.classList.toggle('has-title-panel', postColor.value === defaults.post.color.toLowerCase());
+        });
+    }
 
     let runtimeStyle = doc.getElementById('blogplatform-live-title-override-style');
 
