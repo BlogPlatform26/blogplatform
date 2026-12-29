@@ -226,6 +226,20 @@
         {% endfor %}
     </div>
 
+    {% if author_form.errors %}
+    <script>
+    // Native autofocus can leave the error just below the viewport.
+    document.addEventListener("DOMContentLoaded", function () {
+        const field = document.querySelector('.author-profile-card [autofocus][aria-invalid="true"]');
+        if (!field || (document.activeElement !== document.body && document.activeElement !== field)) return;
+        const error = document.getElementById(field.getAttribute("aria-describedby"));
+        if (error && (field.getBoundingClientRect().top < 0 || error.getBoundingClientRect().bottom > window.innerHeight)) {
+            field.scrollIntoView({block: "center", behavior: "instant"});
+        }
+    });
+    </script>
+    {% endif %}
+
     <style>
     @media (max-width: 991.98px) {
         .author-profile-card .btn {

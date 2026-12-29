@@ -4,6 +4,36 @@ from django.urls import reverse
 
 
 class AuthorSettingsRetryTests(TestCase):
+    def test_first_error_gets_focus_only_on_a_failed_settings_save(self):
+        user = User.objects.create_user(username="author-focus")
+        self.client.force_login(user)
+        url = reverse("blog_settings") + "?tab=autor"
+        saved = {"save_author_profile": "1", "author_birth_date": "2000-02-29", "author_bio": "Saved"}
+        self.assertEqual(self.client.post(url, saved).status_code, 302)
+        for errors, first in (
+            ({"author_birth_date": "10000-01-01", "author_full_name": "A" * 181}, "author_full_name"),
+            ({"author_birth_date": "10000-01-01"}, "author_birth_date"),
+            ({"author_website": "a" * 321}, "author_website"),
+        ):
+            with self.subTest(first=first):
+                response = self.client.post(url, {**saved, **errors, "author_bio": "Draft"})
+                form = response.context["author_form"]
+                self.assertEqual([f.name for f in form if f.field.widget.attrs.get("autofocus")], [first])
+                self.assertIn("autofocus", str(form[first]))
+                self.assertContains(response, 'field.scrollIntoView({block: "center"')
+                self.assertContains(response, f'aria-describedby="id_{first}_error"')
+                self.assertContains(response, "Draft")
+        page = self.client.get(url)
+        self.assertNotContains(page, 'field.scrollIntoView({block: "center"')
+        fresh = page.context["author_form"]
+        self.assertFalse(any(f.field.widget.attrs.get("autofocus") for f in fresh))
+        self.assertIn('value="2000-02-29"', str(fresh["author_birth_date"]))
+        self.assertEqual(fresh["author_bio"].value(), "Saved")
+        self.assertEqual(self.client.post(url, {**saved, "author_bio": "Corrected"}).status_code, 302)
+        user.profile.refresh_from_db()
+        self.assertEqual(user.profile.author_bio, "Corrected")
+        self.assertEqual(user.profile.author_birth_date.isoformat(), "2000-02-29")
+
     def test_invalid_profile_preserves_input_and_shows_field_error(self):
         user = User.objects.create_user(username='author-retry')
         profile = user.profile

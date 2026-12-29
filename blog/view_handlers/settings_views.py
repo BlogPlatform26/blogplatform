@@ -1043,6 +1043,11 @@ def blog_settings(request):
                 messages.success(request, 'Podaci za Upoznaj autora su spremljeni.')
                 return redirect(author_tab_redirect)
             else:
+                # The settings form can span several phone screens.
+                for field in author_form:
+                    if field.errors and not field.is_hidden:
+                        field.field.widget.attrs["autofocus"] = True
+                        break
                 first_error = next(iter(author_form.errors.values()))[0] if author_form.errors else 'Provjeri unesene podatke.'
                 messages.error(request, first_error)
 
