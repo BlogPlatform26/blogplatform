@@ -139,6 +139,53 @@ class MobileCommentContractTests(TestCase):
                     else:
                         self.assertIn("color: #6f2cff !important", link_rule)
 
+    def test_photo_comment_surfaces_preserve_custom_palettes(self):
+        from blog.templatetags.custom_tags import photo_comment_surface
+
+        defaults = get_default_design_customizations()
+        surfaces = {
+            "ruzicasti_vrt": "#fff1f4",
+            "staza_prema_vrhovima": "#2a2119",
+            "misticno_jezero": "#2a123e",
+            "stara_aleja": "#251d18",
+        }
+        for theme, palette in defaults.items():
+            with self.subTest(theme=theme):
+                self.assertEqual(photo_comment_surface(theme, palette), surfaces.get(theme))
+                self.assertIsNone(photo_comment_surface(theme, {}))
+                for key in ("body_text_color", "content_background_color"):
+                    self.assertIsNone(photo_comment_surface(theme, dict(palette, **{key: "#123abc"})))
+
+    def test_empty_photo_threads_keep_role_specific_notices_on_both_routes(self):
+        from blog.models import UserRestriction
+
+        self.comment.delete()
+        factory = {"design_customizations": get_default_design_customizations()}
+        reader = User.objects.create_user(username="photo-reader")
+        UserRestriction.objects.create(owner=self.author, restricted=reader)
+        urls = (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk]))
+        for theme in ("ruzicasti_vrt", "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            set_blog_preferences(self.author, {"allow_comments": True, **factory})
+            for role, notice in (("guest", "potrebna registracija"), ("restricted", "Autor te je ograničio"),
+                                 ("disabled", "Komentiranje je isključeno")):
+                if role == "restricted":
+                    self.client.force_login(reader)
+                elif role == "disabled":
+                    self.client.logout()
+                    set_blog_preferences(self.author, {"allow_comments": False, **factory})
+                for url in urls:
+                    with self.subTest(theme=theme, role=role, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertContains(response, "Nema komentara.")
+                        self.assertContains(response, notice)
+                        html = response.content.decode()
+                        rule = html.partition('[id^="comments-"] > h6 {')[2].partition("}")[0]
+                        self.assertIn("width: fit-content", rule)
+                        self.assertIn("box-shadow: 0 0 0 3px", rule)
+                        self.assertEqual('[id^="comments-"] > p.small.text-muted,' in html, theme != "ruzicasti_vrt")
+
     def test_premium_comment_colors_respect_custom_settings(self):
         for theme, setting, factory, stop in (
             ("default", "body_text_color", "#2f241c", "#6420b3"),

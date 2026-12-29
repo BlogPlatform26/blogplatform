@@ -1345,6 +1345,19 @@
     .blog-main-left-column { order: 0; }
 }
 {% endif %}
+{% photo_comment_surface blog.profile.template blog_preferences.active_design_customization as comment_bg %}
+{% if comment_bg %}
+{% if blog.profile.template != "ruzicasti_vrt" %}
+[id^="comments-"] > p.small.text-muted,
+{% endif %}
+[id^="comments-"] > h6 {
+    width: fit-content;
+    max-width: 100%;
+    background: {{ comment_bg }};
+    border-radius: 3px;
+    box-shadow: 0 0 0 3px {{ comment_bg }};
+}
+{% endif %}
 {% reader_palette blog.profile.template blog_preferences.active_design_customization as reader %}
 {% if reader %}
 /* Local opaque surfaces keep comment ink independent of translucent card tints. */
