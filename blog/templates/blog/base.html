@@ -937,6 +937,7 @@
         right: 16px;
         bottom: 16px;
         z-index: 4600;
+        pointer-events: none;
         display: flex;
         align-items: flex-end;
         gap: 8px;
@@ -945,6 +946,7 @@
         display: none !important;
     }
     .ambient-music-toggle{
+        pointer-events: auto;
         border: none;
         border-radius: 999px;
         width: 40px;
@@ -953,7 +955,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, rgba(99, 102, 241, 0.96), rgba(56, 189, 248, 0.96));
+        background: #414cb0;
         color: #ffffff;
         font-size: 0.95rem;
         box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
@@ -972,17 +974,19 @@
         pointer-events: none;
         border-radius: 18px;
         border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(17, 24, 39, 0.78);
+        background: #192338;
         color: #f8fafc;
         box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
         transition: max-width 0.24s ease, opacity 0.2s ease, transform 0.24s ease, padding 0.24s ease, margin 0.24s ease;
         padding: 0;
         margin-right: -6px;
     }
     .ambient-music-widget.is-open .ambient-music-panel{
         max-width: 290px;
+        max-height: calc(100vh - 40px);
+        max-height: calc(100dvh - 40px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
         opacity: 1;
         transform: translateX(0);
         pointer-events: auto;
@@ -995,6 +999,8 @@
         gap: 2px;
         min-width: 0;
         width: 260px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
     }
     .ambient-music-title{
         font-size: 0.82rem;
@@ -1008,19 +1014,43 @@
         line-height: 1.15;
     }
     .ambient-music-attribution{
-        font-size: 0.67rem;
-        color: rgba(191, 219, 254, 0.82);
-        line-height: 1.15;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 0.75rem;
+        line-height: 1.3;
     }
     .ambient-music-attribution a{
-        color: inherit;
-        text-decoration: none;
+        display: flex;
+        align-items: center;
+        max-width: 100%;
+        min-height: 24px;
+        color: #bfdbfe;
+        text-decoration: underline;
+        text-underline-offset: 2px;
     }
     .ambient-music-attribution a:hover{
-        text-decoration: underline;
+        color: #fff;
+    }
+    .ambient-music-attribution a:focus-visible,
+    .ambient-music-toggle:focus-visible{
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 6px #172033;
+    }
+    .ambient-music-widget.is-open .ambient-music-panel:focus-within{
+        transition: none;
+    }
+    @media (max-width: 991.98px), (pointer: coarse){
+        .ambient-music-toggle{
+            width: 48px;
+            height: 48px;
+            flex-basis: 48px;
+        }
+        .ambient-music-attribution a{
+            min-height: 48px;
+            min-width: 48px;
+        }
     }
     @media (max-width: 640px){
         .ambient-music-widget{
@@ -1028,7 +1058,7 @@
             bottom: 10px;
         }
         .ambient-music-widget.is-open .ambient-music-panel{
-            max-width: min(76vw, 250px);
+            max-width: min(100vw - 92px, 250px);
         }
         .ambient-music-meta{
             width: min(60vw, 210px);
@@ -1203,7 +1233,7 @@
             <div class="ambient-music-title">{{ blog_preferences.ambient_music_track_data.title }}</div>
             <div class="ambient-music-status" id="ambientMusicStatus">Klikni za reprodukciju</div>
             <div class="ambient-music-attribution">
-                <a href="{{ blog_preferences.ambient_music_track_data.artist_url }}" target="_blank" rel="noopener noreferrer">{{ blog_preferences.ambient_music_track_data.artist }}</a> ·
+                <a href="{{ blog_preferences.ambient_music_track_data.artist_url }}" target="_blank" rel="noopener noreferrer">{{ blog_preferences.ambient_music_track_data.artist }}</a>
                 <a href="{{ blog_preferences.ambient_music_track_data.source_url }}" target="_blank" rel="noopener noreferrer">{{ blog_preferences.ambient_music_track_data.license_label }}</a>
             </div>
         </div>
@@ -2457,10 +2487,8 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
     }
 
     const prefix = widget.dataset.storagePrefix || 'blogAmbientMusic';
-    const volumeKey = prefix + ':volume';
     const playKey = prefix + ':playing';
     const timeKey = prefix + ':time';
-    const sourceKey = prefix + ':source';
     const trackKey = prefix + ':track';
     const currentTrackId = widget.dataset.trackId || '';
     const configuredVolume = parseInt(widget.dataset.volume, 10);
@@ -2491,7 +2519,9 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
     function scheduleClose(delay) {
         clearCloseTimer();
         closeTimer = window.setTimeout(function () {
-            closeWidget();
+            if (!panel.contains(document.activeElement)) {
+                closeWidget();
+            }
         }, delay || 2200);
     }
 
@@ -2505,8 +2535,6 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
         try {
             sessionStorage.setItem(playKey, player.paused ? '0' : '1');
             sessionStorage.setItem(timeKey, String(player.currentTime || 0));
-            localStorage.setItem(volumeKey, String(player.volume));
-            localStorage.setItem(sourceKey, window.location.pathname);
             sessionStorage.setItem(trackKey, currentTrackId);
         } catch (error) {
         }
@@ -2540,11 +2568,14 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
         }
     }
 
+    let playbackRequest = 0;
     function playAudio(fromRestore) {
+        const request = ++playbackRequest;
         openWidget();
         const playAttempt = player.play();
         if (playAttempt && typeof playAttempt.then === 'function') {
             playAttempt.then(function () {
+                if (request !== playbackRequest || player.paused) return;
                 updateButton(true);
                 if (fromRestore) {
                     setStatus('Glazba je ponovno uključena');
@@ -2556,8 +2587,9 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
                 }
                 scheduleClose(2600);
             }).catch(function () {
+                if (request !== playbackRequest) return;
                 updateButton(false);
-                setStatus('Klikni za reprodukciju');
+                savePlaybackState();
                 scheduleClose(2200);
             });
         } else {
@@ -2566,18 +2598,16 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
         }
     }
 
-    try {
-        const savedVolume = parseFloat(localStorage.getItem(volumeKey) || '');
-        player.volume = Number.isFinite(savedVolume) ? Math.max(0, Math.min(1, savedVolume)) : defaultVolume;
-    } catch (error) {
-        player.volume = defaultVolume;
-    }
+    // The blog owner can change this setting between page loads, including to zero.
+    player.volume = defaultVolume;
 
     applySavedTime();
     updateButton(false);
     scheduleClose(1800);
 
+    let manuallyToggled = false;
     toggle.addEventListener('click', function () {
+        manuallyToggled = true;
         openWidget();
         if (player.paused) {
             playAudio(false);
@@ -2607,6 +2637,14 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
         scheduleClose(player.paused ? 1400 : 2400);
     });
 
+    widget.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && widget.classList.contains('is-open')) {
+            toggle.focus({ preventScroll: true });
+            clearCloseTimer();
+            closeWidget();
+        }
+    });
+
     widget.addEventListener('focusin', function () {
         clearCloseTimer();
         openWidget();
@@ -2629,7 +2667,6 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
         scheduleClose(2200);
     });
 
-    player.addEventListener('volumechange', savePlaybackState);
     window.addEventListener('pagehide', savePlaybackState);
     window.setInterval(function () {
         if (!player.paused) {
@@ -2647,7 +2684,7 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
 
     if (shouldRestore) {
         const resumePlayback = function () {
-            playAudio(true);
+            if (!manuallyToggled) playAudio(true);
         };
 
         if (player.readyState >= 2) {
