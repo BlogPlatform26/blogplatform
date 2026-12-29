@@ -1,5 +1,16 @@
 # Focused next acceptance work
 
+## Current scope on 2026-12-29
+
+Use the [journey matrix](current_user_journey_matrix.md) and [route requirements](phase102t_user_route_acceptance.md) alongside the dated evidence below. The goal still covers all 37 designs and U01–U12 with desktop preservation. The older entries below record previous decisions and handoffs. Later evidence supersedes their next steps for the same fixtures.
+
+- Continue U05 with the remaining signed-in and restricted reader controls on custom cards, especially icon fills, pointer hover, edit and cancel. Check unverified backgrounds and roles in related groups. Retain the completed list and detail layout coverage.
+- U08 remains partial. The [account checks](account_confirmation_retry.md) cover deactivation and pending cancellation. The current deletion page is informational and rejects POST. Adding a scheduling operation would require a product decision.
+- For U09 see [reset recovery](live_editor_reset_recovery.md) and [simulated playback](ambient_widget_controls.md). Device playback and physical touch remain separate from simulated input. Keep outstanding custom settings, gradient pixel evidence and the remaining cross-design checks open.
+- Reuse the [U04 controls](author_remaining_control_focus.md), [U11 core](notification_core_acceptance.md), [Default keyboard](factory_default_keyboard.md), [calendar keyboard](calendar_return_focus.md), [wide targets](wide_touch_calendar.md) and [calendar pointer return](calendar_pointer_return.md) results within their recorded scope.
+
+## Historical entries
+
 Reconciled through dffd80e on2026-11-08. Use current_user_journey_matrix.md and remaining_verification_scope.md together with phase102t_user_route_acceptance.md. The full all37 and U01-U12 objective remains incomplete.
 
 Next calendar work: verify the complete month-navigation → day-with-post → canonical post → return path, including actual child foreground/backing, focus and active/today states. Existing raw photo-calendar-baseline.json contains the four themes Vodopad/Planine/Nebeski/Iznad at768/1440. Screenshot coordinate sweeps can hit glyphs; rejected results are recorded in z/work/calendar-date-evidence-notes.txt. Use visually verified backing samples or stable opaque backing, not unverified coordinate minima.
@@ -278,3 +289,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-29 [Live editor reset and validation](live_editor_reset_recovery.md). U09 invalid-size reset fixed on four widths. 12 paired layouts kept all 56 button rectangles. Verified 16 individual card resets, six server title resets and three Simple background resets. Desktop reset contrast and keyboard focus intentionally changed. Retain U09 playback and other variants, U08 request gap, remaining custom and pointer states, gradient and physical touch evidence across the 37 designs and U01-U12.
 
 2026-12-29 [Ambient music widget](ambient_widget_controls.md). Eight paired guest views. Long credit excess up to 628 px now zero. All 16 credit centers reachable. Desktop backing, wrapping and focus intentionally changed. Checked simulated playback, pause, refusal and disabled states without audio. Real playback, remaining U09 variants, U08 request gap, custom and pointer states, gradient and physical touch evidence remain within the 37-design and U01-U12 matrix.
+
+2026-12-29 [Comment author focus and color](comment_author_focus.md). 164 pairs, 20 missed name centers reduced to zero, 112 keyboard stops. Six fixed comment surfaces now protect Premium ink when article colors change. Desktop name hit areas, crown alignment, focus and custom gradients changed intentionally. Keep remaining U05 pointer, custom and role cases, U08 request gap, physical touch, playback, gradient pixel and wider 37-design and U01-U12 checks open.

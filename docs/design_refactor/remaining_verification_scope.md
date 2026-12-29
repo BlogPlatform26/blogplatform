@@ -1,4 +1,8 @@
-## Current reconciliation through fc0714a
+## Current scope on 2026-12-29
+
+See [current priorities](current_acceptance_next.md) and [journey evidence](current_user_journey_matrix.md). Later dated results supersede the corresponding historical entries below. Keep all other requirements open.
+
+## Historical reconciliation through fc0714a
 
 See [current user journey matrix](current_user_journey_matrix.md) for explicit U01-U12 evidence and unmet gates. Zlatno desktop archive is closed by831a711 (zlatno_desktop_archive_surface.md); calendar/profile remain open. Notification list read-state/ownership is covered by f55b668, phone main-first and native mark-all/readback by fc0714a. Full U11 keyboard/long-content/tablet/desktop acceptance remains open. These entries supersede historical next-action statements below; no whole journey or design is newly accepted.
 
@@ -409,3 +413,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-29 [Live editor reset and validation](live_editor_reset_recovery.md). U09 invalid-size reset fixed on four widths. 12 paired layouts kept all 56 button rectangles. Verified 16 individual card resets, six server title resets and three Simple background resets. Desktop reset contrast and keyboard focus intentionally changed. Retain U09 playback and other variants, U08 request gap, remaining custom and pointer states, gradient and physical touch evidence across the 37 designs and U01-U12.
 
 2026-12-29 [Ambient music widget](ambient_widget_controls.md). Eight paired guest views. Long credit excess up to 628 px now zero. All 16 credit centers reachable. Desktop backing, wrapping and focus intentionally changed. Checked simulated playback, pause, refusal and disabled states without audio. Real playback, remaining U09 variants, U08 request gap, custom and pointer states, gradient and physical touch evidence remain within the 37-design and U01-U12 matrix.
+
+2026-12-29 [Comment author focus and color](comment_author_focus.md). 164 pairs, 20 missed name centers reduced to zero, 112 keyboard stops. Six fixed comment surfaces now protect Premium ink when article colors change. Desktop name hit areas, crown alignment, focus and custom gradients changed intentionally. Keep remaining U05 pointer, custom and role cases, U08 request gap, physical touch, playback, gradient pixel and wider 37-design and U01-U12 checks open.

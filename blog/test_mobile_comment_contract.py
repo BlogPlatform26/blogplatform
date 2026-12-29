@@ -229,7 +229,34 @@ class MobileCommentContractTests(TestCase):
                 self.assertGreaterEqual(hi / lo, 4.5)
                 if theme in defaults:
                     for key in ("body_text_color", "content_background_color"):
-                        self.assertIsNone(premium_comment_ink(theme, dict(factory, **{key: "#345678"})))
+                        self.assertEqual(premium_comment_ink(theme, dict(factory, **{key: "#345678"})), mode)
+
+    def test_photo_premium_ink_tracks_the_fixed_card_without_enabling_factory_notices(self):
+        from blog.templatetags.custom_tags import photo_comment_surface
+
+        defaults = get_default_design_customizations()
+        for theme, card, stop in (
+            ("ponocna_elegancija", "#090f1c", "#f1e6ff"),
+            ("ruzicasti_vrt", "#fff1f4", "#6420b3"),
+            ("staza_prema_vrhovima", "#2a2119", "#f1e6ff"),
+            ("misticno_jezero", "#2a123e", "#f1e6ff"),
+            ("stara_aleja", "#251d18", "#f1e6ff"),
+            ("nebeska_klasika", "#f8f5ee", "#6420b3"),
+        ):
+            design = dict(defaults[theme], body_text_color="#345678", content_background_color="#777777")
+            self.assertIsNone(photo_comment_surface(theme, design))
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            set_blog_preferences(self.author, {"design_customizations": {theme: design}})
+            for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(url, follow=True)
+                    html = response.content.decode()
+                    self.assertIn(f"linear-gradient(90deg, {stop}", html)
+                    self.assertRegex(html, r"\.\w+-theme \.comment-item\.bp-modern-comment-item "
+                                     r"\.comment-body\.bp-modern-comment-body\s*\{[^}]*background: "
+                                     + card + r" !important")
+                    self.assertIn(".comment-header .comment-author > a:focus-visible", html)
 
     def test_evening_mentions_use_the_card_accent_on_list_and_detail(self):
         for theme, post_class, accent in (

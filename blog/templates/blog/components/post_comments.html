@@ -68,6 +68,17 @@
     overflow-wrap: anywhere;
 }
 
+/* Give wrapped names one continuous target, including the space between lines. */
+.comment-header .comment-author > a {
+    display: block;
+    overflow-wrap: anywhere;
+    scroll-margin-block: 8px;
+}
+
+.comment-header .comment-author > a .premium-crown-icon {
+    transform: none;
+}
+
 /* Preserve the premium gradient and crown on known comment backings. */
 {% premium_comment_ink blog.profile.template blog_preferences.active_design_customization as premium_ink %}
 {% if premium_ink == "light" %}
