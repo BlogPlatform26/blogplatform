@@ -295,6 +295,19 @@
             margin-top:10px;
         }
 
+        .live-editor-actions .btn-outline-secondary{
+            --bs-btn-color:#495563;
+            --bs-btn-border-color:#495563;
+            --bs-btn-hover-bg:#495563;
+            --bs-btn-active-bg:#495563;
+        }
+
+        .live-editor-sidebar form .btn:focus-visible{
+            outline:3px solid #084298;
+            outline-offset:2px;
+            box-shadow:none;
+        }
+
         .editor-inline-note{
             margin-top:4px;
             font-size:11px;
@@ -437,12 +450,12 @@
                             <h2 class="editor-title">Naziv bloga</h2>
                             <p class="editor-help">Veliki naslov na vrhu bloga.</p>
                         </div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="blog">Vrati</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="blog" aria-label="Vrati naziv bloga">Vrati</button>
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Font</label>
-                        <select class="form-select" name="blog_title_font" data-live-font="blog-title">
+                        <label for="editor_blog_title_font" class="editor-label">Font</label>
+                        <select class="form-select" id="editor_blog_title_font" name="blog_title_font" data-live-font="blog-title">
                             {% for font in design_font_choices %}
                             <option value="{{ font.value }}" data-font-stack="{{ font.stack }}" style="font-family: {{ font.stack|safe }};" {% if active_design_customization.blog_title_font == font.value %}selected{% endif %}>{{ font.label }}</option>
                             {% endfor %}
@@ -451,14 +464,14 @@
 
                     <div class="editor-two-col">
                         <div>
-                            <label class="editor-label">Boja</label>
-                            <input type="color" class="form-control form-control-color editor-color-input" name="blog_title_color" value="{{ active_design_customization.blog_title_color|default:'#3f3128' }}" data-live-color="blog-title">
+                            <label for="editor_blog_title_color" class="editor-label">Boja</label>
+                            <input type="color" class="form-control form-control-color editor-color-input" id="editor_blog_title_color" name="blog_title_color" value="{{ active_design_customization.blog_title_color|default:'#3f3128' }}" data-live-color="blog-title">
                         </div>
                         <div>
-                            <label class="editor-label">Veličina</label>
+                            <label for="editor_blog_title_size" id="blog_title_size_label" class="editor-label">Veličina</label>
                             <div class="editor-size-row">
-                                <input type="range" class="form-range m-0" min="32" max="96" value="{{ active_design_customization.blog_title_size|default:'54' }}" data-size-range="blog_title_size">
-                                <input type="number" class="form-control editor-number" min="32" max="96" name="blog_title_size" value="{{ active_design_customization.blog_title_size|default:'54' }}" data-live-size="blog-title" data-size-input="blog_title_size">
+                                <input aria-labelledby="blog_title_size_label" type="range" class="form-range m-0" min="32" max="96" value="{{ active_design_customization.blog_title_size|default:'54' }}" data-size-range="blog_title_size">
+                                <input type="number" class="form-control editor-number" min="32" max="96" id="editor_blog_title_size" name="blog_title_size" value="{{ active_design_customization.blog_title_size|default:'54' }}" data-live-size="blog-title" data-size-input="blog_title_size">
                                 <span class="editor-unit">px</span>
                             </div>
                         </div>
@@ -471,12 +484,12 @@
                             <h2 class="editor-title">Naslov posta</h2>
                             <p class="editor-help">Naslov svakog posta u sredini bloga.</p>
                         </div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="post">Vrati</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="post" aria-label="Vrati naslov posta">Vrati</button>
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Font</label>
-                        <select class="form-select" name="post_title_font" data-live-font="post-title">
+                        <label for="editor_post_title_font" class="editor-label">Font</label>
+                        <select class="form-select" id="editor_post_title_font" name="post_title_font" data-live-font="post-title">
                             {% for font in design_font_choices %}
                             <option value="{{ font.value }}" data-font-stack="{{ font.stack }}" style="font-family: {{ font.stack|safe }};" {% if active_design_customization.post_title_font == font.value %}selected{% endif %}>{{ font.label }}</option>
                             {% endfor %}
@@ -485,14 +498,14 @@
 
                     <div class="editor-two-col">
                         <div>
-                            <label class="editor-label">Boja</label>
-                            <input type="color" class="form-control form-control-color editor-color-input" name="post_title_color" value="{{ active_design_customization.post_title_color|default:'#111827' }}" data-live-color="post-title">
+                            <label for="editor_post_title_color" class="editor-label">Boja</label>
+                            <input type="color" class="form-control form-control-color editor-color-input" id="editor_post_title_color" name="post_title_color" value="{{ active_design_customization.post_title_color|default:'#111827' }}" data-live-color="post-title">
                         </div>
                         <div>
-                            <label class="editor-label">Veličina</label>
+                            <label for="editor_post_title_size" id="post_title_size_label" class="editor-label">Veličina</label>
                             <div class="editor-size-row">
-                                <input type="range" class="form-range m-0" min="22" max="64" value="{{ active_design_customization.post_title_size|default:'32' }}" data-size-range="post_title_size">
-                                <input type="number" class="form-control editor-number" min="22" max="64" name="post_title_size" value="{{ active_design_customization.post_title_size|default:'32' }}" data-live-size="post-title" data-size-input="post_title_size">
+                                <input aria-labelledby="post_title_size_label" type="range" class="form-range m-0" min="22" max="64" value="{{ active_design_customization.post_title_size|default:'32' }}" data-size-range="post_title_size">
+                                <input type="number" class="form-control editor-number" min="22" max="64" id="editor_post_title_size" name="post_title_size" value="{{ active_design_customization.post_title_size|default:'32' }}" data-live-size="post-title" data-size-input="post_title_size">
                                 <span class="editor-unit">px</span>
                             </div>
                         </div>
@@ -505,12 +518,12 @@
                             <h2 class="editor-title">Naslov boxa</h2>
                             <p class="editor-help">Naslovi kalendara, arhive i ostalih boxeva.</p>
                         </div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="box">Vrati</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="box" aria-label="Vrati naslov boxa">Vrati</button>
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Font</label>
-                        <select class="form-select" name="box_title_font" data-live-font="box-title">
+                        <label for="editor_box_title_font" class="editor-label">Font</label>
+                        <select class="form-select" id="editor_box_title_font" name="box_title_font" data-live-font="box-title">
                             {% for font in design_font_choices %}
                             <option value="{{ font.value }}" data-font-stack="{{ font.stack }}" style="font-family: {{ font.stack|safe }};" {% if active_design_customization.box_title_font == font.value %}selected{% endif %}>{{ font.label }}</option>
                             {% endfor %}
@@ -519,14 +532,14 @@
 
                     <div class="editor-two-col">
                         <div>
-                            <label class="editor-label">Boja</label>
-                            <input type="color" class="form-control form-control-color editor-color-input" name="box_title_color" value="{{ active_design_customization.box_title_color|default:'#3f3128' }}" data-live-color="box-title">
+                            <label for="editor_box_title_color" class="editor-label">Boja</label>
+                            <input type="color" class="form-control form-control-color editor-color-input" id="editor_box_title_color" name="box_title_color" value="{{ active_design_customization.box_title_color|default:'#3f3128' }}" data-live-color="box-title">
                         </div>
                         <div>
-                            <label class="editor-label">Veličina</label>
+                            <label for="editor_box_title_size" id="box_title_size_label" class="editor-label">Veličina</label>
                             <div class="editor-size-row">
-                                <input type="range" class="form-range m-0" min="10" max="28" value="{{ active_design_customization.box_title_size|default:'13' }}" data-size-range="box_title_size">
-                                <input type="number" class="form-control editor-number" min="10" max="28" name="box_title_size" value="{{ active_design_customization.box_title_size|default:'13' }}" data-live-size="box-title" data-size-input="box_title_size">
+                                <input aria-labelledby="box_title_size_label" type="range" class="form-range m-0" min="10" max="28" value="{{ active_design_customization.box_title_size|default:'13' }}" data-size-range="box_title_size">
+                                <input type="number" class="form-control editor-number" min="10" max="28" id="editor_box_title_size" name="box_title_size" value="{{ active_design_customization.box_title_size|default:'13' }}" data-live-size="box-title" data-size-input="box_title_size">
                                 <span class="editor-unit">px</span>
                             </div>
                         </div>
@@ -539,12 +552,12 @@
                             <h2 class="editor-title">Datum posta</h2>
                             <p class="editor-help">Odaberi izgled datuma, efekt boje i veličinu.</p>
                         </div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="date">Vrati</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-card="date" aria-label="Vrati datum posta">Vrati</button>
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Izgled datuma</label>
-                        <select class="form-select" name="post_date_style" data-live-date-style>
+                        <label for="editor_post_date_style" class="editor-label">Izgled datuma</label>
+                        <select class="form-select" id="editor_post_date_style" name="post_date_style" data-live-date-style>
                             {% for item in post_date_style_choices %}
                             <option value="{{ item.value }}" {% if active_design_customization.post_date_style == item.value %}selected{% endif %}>{{ item.label }}</option>
                             {% endfor %}
@@ -552,8 +565,8 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Efekt</label>
-                        <select class="form-select" name="post_date_effect" data-live-date-effect>
+                        <label for="editor_post_date_effect" class="editor-label">Efekt</label>
+                        <select class="form-select" id="editor_post_date_effect" name="post_date_effect" data-live-date-effect>
                             {% for item in post_date_effect_choices %}
                             <option value="{{ item.value }}" {% if active_design_customization.post_date_effect == item.value %}selected{% endif %}>{{ item.label }}</option>
                             {% endfor %}
@@ -562,20 +575,20 @@
 
                     <div class="editor-two-col">
                         <div>
-                            <label class="editor-label" id="postDateColor1Label">Boja</label>
-                            <input type="color" class="form-control form-control-color editor-color-input" name="post_date_color_1" value="{{ active_design_customization.post_date_color_1|default:active_design_customization.post_date_color|default:'#d97706' }}" data-live-date-color="primary">
+                            <label for="editor_post_date_color_1" class="editor-label" id="postDateColor1Label">Boja</label>
+                            <input type="color" class="form-control form-control-color editor-color-input" id="editor_post_date_color_1" name="post_date_color_1" value="{{ active_design_customization.post_date_color_1|default:active_design_customization.post_date_color|default:'#d97706' }}" data-live-date-color="primary">
                         </div>
                         <div data-date-secondary-wrap>
-                            <label class="editor-label">Druga boja</label>
-                            <input type="color" class="form-control form-control-color editor-color-input" name="post_date_color_2" value="{{ active_design_customization.post_date_color_2|default:'#ffd200' }}" data-live-date-color="secondary">
+                            <label for="editor_post_date_color_2" class="editor-label">Druga boja</label>
+                            <input type="color" class="form-control form-control-color editor-color-input" id="editor_post_date_color_2" name="post_date_color_2" value="{{ active_design_customization.post_date_color_2|default:'#ffd200' }}" data-live-date-color="secondary">
                         </div>
                     </div>
 
                     <div class="mt-3">
-                        <label class="editor-label">Veličina</label>
+                        <label for="editor_post_date_size" id="post_date_size_label" class="editor-label">Veličina</label>
                         <div class="editor-size-row">
-                            <input type="range" class="form-range m-0" min="70" max="170" value="{{ active_design_customization.post_date_size|default:'100' }}" data-size-range="post_date_size">
-                            <input type="number" class="form-control editor-number" min="70" max="170" name="post_date_size" value="{{ active_design_customization.post_date_size|default:'100' }}" data-live-date-size data-size-input="post_date_size">
+                            <input aria-labelledby="post_date_size_label" type="range" class="form-range m-0" min="70" max="170" value="{{ active_design_customization.post_date_size|default:'100' }}" data-size-range="post_date_size">
+                            <input type="number" class="form-control editor-number" min="70" max="170" id="editor_post_date_size" name="post_date_size" value="{{ active_design_customization.post_date_size|default:'100' }}" data-live-date-size data-size-input="post_date_size">
                             <span class="editor-unit">%</span>
                         </div>
                     </div>
@@ -583,7 +596,7 @@
 
                 <div class="live-editor-actions">
                     <button type="submit" name="save_title_settings" value="1" class="btn btn-primary">Spremi promjene</button>
-                    <button type="submit" class="btn btn-outline-secondary" name="reset_titles_mode" value="all">Vrati sve naslove</button>
+                    <button type="submit" class="btn btn-outline-secondary" name="reset_titles_mode" value="all" formnovalidate>Vrati sve naslove</button>
                 </div>
             </form>
         </section>
@@ -602,8 +615,8 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Način pozadine</label>
-                        <select class="form-select" name="outer_background_mode" data-live-background-mode>
+                        <label for="editor_outer_background_mode" class="editor-label">Način pozadine</label>
+                        <select class="form-select" id="editor_outer_background_mode" name="outer_background_mode" data-live-background-mode>
                             {% for item in background_mode_choices %}
                                 <option value="{{ item.value }}" {% if active_design_customization.outer_background_mode == item.value %}selected{% endif %}>{{ item.label }}</option>
                             {% endfor %}
@@ -611,18 +624,18 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="editor-label">Glavna boja</label>
-                        <input type="color" class="form-control form-control-color editor-color-input" name="outer_background_color_1" value="{{ active_design_customization.outer_background_color_1|default:'#efe4c9' }}" data-live-background-color="outer1">
+                        <label for="editor_outer_background_color_1" class="editor-label">Glavna boja</label>
+                        <input type="color" class="form-control form-control-color editor-color-input" id="editor_outer_background_color_1" name="outer_background_color_1" value="{{ active_design_customization.outer_background_color_1|default:'#efe4c9' }}" data-live-background-color="outer1">
                     </div>
 
                     <div class="editor-mode-group" data-mode-panel="gradient">
                         <div class="mb-3">
-                            <label class="editor-label">Druga boja</label>
-                            <input type="color" class="form-control form-control-color editor-color-input" name="outer_background_color_2" value="{{ active_design_customization.outer_background_color_2|default:'#e1d0ac' }}" data-live-background-color="outer2">
+                            <label for="editor_outer_background_color_2" class="editor-label">Druga boja</label>
+                            <input type="color" class="form-control form-control-color editor-color-input" id="editor_outer_background_color_2" name="outer_background_color_2" value="{{ active_design_customization.outer_background_color_2|default:'#e1d0ac' }}" data-live-background-color="outer2">
                         </div>
                         <div class="mb-3">
-                            <label class="editor-label">Smjer gradijenta</label>
-                            <select class="form-select" name="outer_background_gradient_direction" data-live-background-select>
+                            <label for="editor_outer_background_gradient_direction" class="editor-label">Smjer gradijenta</label>
+                            <select class="form-select" id="editor_outer_background_gradient_direction" name="outer_background_gradient_direction" data-live-background-select>
                                 {% for item in design_gradient_direction_choices %}
                                     <option value="{{ item.value }}" {% if active_design_customization.outer_background_gradient_direction == item.value %}selected{% endif %}>{{ item.label }}</option>
                                 {% endfor %}
@@ -632,8 +645,8 @@
 
                     <div class="editor-mode-group" data-mode-panel="pattern">
                         <div class="mb-3">
-                            <label class="editor-label">Uzorak</label>
-                            <select class="form-select" name="outer_background_pattern" data-live-background-select>
+                            <label for="editor_outer_background_pattern" class="editor-label">Uzorak</label>
+                            <select class="form-select" id="editor_outer_background_pattern" name="outer_background_pattern" data-live-background-select>
                                 {% for item in design_pattern_choices %}
                                     <option value="{{ item.value }}" {% if active_design_customization.outer_background_pattern == item.value %}selected{% endif %}>{{ item.label }}</option>
                                 {% endfor %}
@@ -643,8 +656,8 @@
 
                     <div class="editor-mode-group" data-mode-panel="system_image">
                         <div class="mb-3">
-                            <label class="editor-label">Sistemska slika</label>
-                            <select class="form-select" name="outer_background_image" data-live-background-select>
+                            <label for="editor_outer_background_image" class="editor-label">Sistemska slika</label>
+                            <select class="form-select" id="editor_outer_background_image" name="outer_background_image" data-live-background-select>
                                 {% for item in design_background_image_choices %}
                                     <option value="{{ item.value }}" {% if active_design_customization.outer_background_image == item.value %}selected{% endif %}>{{ item.label }}</option>
                                 {% endfor %}
@@ -666,8 +679,8 @@
                                 <img src="" alt="Preview pozadinske slike" class="editor-upload-thumb" id="liveEditorUploadPreview" style="display:none;">
                             {% endif %}
 
-                            <label class="editor-label">Moja slika</label>
-                            <input type="file" class="form-control" name="simple_background_image" accept="image/*" data-live-background-upload>
+                            <label for="editor_simple_background_image" class="editor-label">Moja slika</label>
+                            <input type="file" class="form-control" id="editor_simple_background_image" name="simple_background_image" accept="image/*" data-live-background-upload>
                             {% if current_simple_background_url %}
                                 <button type="submit" class="btn btn-outline-secondary btn-sm mt-2" name="delete_simple_background_image" value="1">Izbriši moju sliku</button>
                             {% else %}
@@ -684,8 +697,8 @@
                             <p class="editor-help">Pozadina dijela s nazivom bloga.</p>
                         </div>
                     </div>
-                    <label class="editor-label">Boja</label>
-                    <input type="color" class="form-control form-control-color editor-color-input" name="header_background_color_1" value="{{ active_design_customization.header_background_color_1|default:'#d98a37' }}" data-live-background-color="header">
+                    <label for="editor_header_background_color_1" class="editor-label">Boja</label>
+                    <input type="color" class="form-control form-control-color editor-color-input" id="editor_header_background_color_1" name="header_background_color_1" value="{{ active_design_customization.header_background_color_1|default:'#d98a37' }}" data-live-background-color="header">
                 </section>
 
                 <section class="editor-card" data-highlight-target="content-background">
@@ -695,8 +708,8 @@
                             <p class="editor-help">Pozadina glavnog dijela gdje je sadržaj posta.</p>
                         </div>
                     </div>
-                    <label class="editor-label">Boja</label>
-                    <input type="color" class="form-control form-control-color editor-color-input" name="content_background_color" value="{{ active_design_customization.content_background_color|default:'#fffefb' }}" data-live-background-color="content">
+                    <label for="editor_content_background_color" class="editor-label">Boja</label>
+                    <input type="color" class="form-control form-control-color editor-color-input" id="editor_content_background_color" name="content_background_color" value="{{ active_design_customization.content_background_color|default:'#fffefb' }}" data-live-background-color="content">
                 </section>
 
                 <section class="editor-card" data-highlight-target="box-background">
@@ -706,8 +719,8 @@
                             <p class="editor-help">Pozadina kalendara, arhive i ostalih boxeva.</p>
                         </div>
                     </div>
-                    <label class="editor-label">Boja</label>
-                    <input type="color" class="form-control form-control-color editor-color-input" name="box_background_color" value="{{ active_design_customization.box_background_color|default:'#fffefb' }}" data-live-background-color="box">
+                    <label for="editor_box_background_color" class="editor-label">Boja</label>
+                    <input type="color" class="form-control form-control-color editor-color-input" id="editor_box_background_color" name="box_background_color" value="{{ active_design_customization.box_background_color|default:'#fffefb' }}" data-live-background-color="box">
                 </section>
 
                 <div class="live-editor-actions">

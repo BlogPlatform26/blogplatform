@@ -220,6 +220,33 @@ class DesignLiveEditorWorkflowTests(TestCase):
         self.assertEqual(first_saved["post_title_color"], "#234567")
         self.assertEqual(second_saved["post_title_color"], "#fedcba")
 
+    def test_editor_reset_ignores_invalid_sizes_but_save_still_validates(self):
+        self.activate_template("simple_pattern")
+        self.client.post(self.url, {"save_title_settings": "1", **self.TITLE_PAYLOAD})
+        page = self.client.get(self.url)
+        self.assertContains(page, 'name="reset_titles_mode" value="all" formnovalidate')
+        self.assertContains(page, "formnovalidate", count=1)
+        self.assertNotContains(page, " novalidate")
+        defaults = page.context["default_active_design_customization"]
+        invalid = {**self.TITLE_PAYLOAD, "blog_title_size": "97"}
+        self.client.post(self.url, {"save_title_settings": "1", **invalid})
+        self.assertEqual(self.stored_customizations()["simple_pattern"]["blog_title_size"], "61")
+        result = self.client.post(self.url, {"reset_titles_mode": "all", **invalid}, follow=True)
+        for key in self.TITLE_PAYLOAD:
+            self.assertEqual(result.context["active_design_customization"][key], defaults[key])
+
+    def test_editor_label_targets_and_reset_names(self):
+        self.activate_template("simple_pattern")
+        response = self.client.get(self.url)
+        for key in (*self.TITLE_PAYLOAD, "outer_background_mode", "content_background_color"):
+            self.assertContains(response, f'for="editor_{key}"', count=1)
+            self.assertContains(response, f'id="editor_{key}"', count=1)
+            if key.endswith("_size"):
+                self.assertContains(response, f'aria-labelledby="{key}_label"', count=1)
+                self.assertContains(response, f'id="{key}_label"', count=1)
+        for label in ("naziv bloga", "naslov posta", "naslov boxa", "datum posta"):
+            self.assertContains(response, f'aria-label="Vrati {label}"', count=1)
+
     def test_reset_all_restores_only_active_template_defaults(self):
         defaults = normalize_design_customizations(None)
         default_active = build_design_customization_payload(defaults["default"])
