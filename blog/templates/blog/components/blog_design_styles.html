@@ -1221,6 +1221,21 @@ html body :is(.blog-post-entry .post-author-link, .blog-profile-panel--simple .b
     color: #3d6d86 !important;
 }
 
+/* Reader actions sit on the profile surface, the open menu on its own light sheet. */
+.blog-profile-panel--simple .blog-profile-panel__actions {
+    --profile-action-color: var(--panel-link, var(--retro-profile-link));
+}
+.blog-profile-panel--simple .blog-profile-panel__follow-btn.btn-outline-primary {
+    --bs-btn-color: var(--profile-action-color);
+    --bs-btn-border-color: var(--profile-action-color);
+}
+.blog-profile-panel--simple .blog-profile-panel__actions .blog-user-dropdown-toggle {
+    color: var(--profile-action-color) !important;
+}
+.blog-profile-panel--simple .dropdown-item.text-danger:is(:hover, :focus-visible) {
+    --bs-danger-rgb: 176, 31, 49;
+}
+
 /* Phase 84c: ordinary simple-family links meet the light-surface contrast contract. */
 .post-actions a,
 .post-actions .btn-link,

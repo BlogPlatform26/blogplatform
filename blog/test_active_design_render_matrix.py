@@ -254,6 +254,12 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     with self.subTest(theme=theme, field=field, url=url):
                         response = self.client.get(url, follow=True)
                         self.assertEqual(response.status_code, 200)
+                        profile_link = "--retro-profile-link" if theme == "simple_retro" else "--panel-link"
+                        self.assertContains(response, f"{profile_link}: ")
+                        self.assertContains(response, "--profile-action-color: var(--panel-link, var(--retro-profile-link))")
+                        self.assertContains(response, "--bs-btn-color: var(--profile-action-color)")
+                        self.assertContains(response, "color: var(--profile-action-color) !important")
+                        self.assertContains(response, ".blog-profile-panel--simple .dropdown-item.text-danger:is(:hover, :focus-visible)")
                         self.assertEqual(
                             marker in response.content.decode(response.charset),
                             theme != "simple_retro" and field is None,
