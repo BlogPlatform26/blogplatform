@@ -310,6 +310,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const postSizeValue = String(postSize.value || '32').replace('px', '') + 'px';
     const boxSizeValue = String(boxSize.value || '13').replace('px', '') + 'px';
 
+    // Let Retro resolve box titles against the sidebar's current paper.
+    const retro = config.activeTemplate === 'simple_retro';
+    const boxInk = retro ? 'var(--box-title-color)' : boxColor.value;
     let blogInk = blogColor.value;
     let postInk = postColor.value;
     let commentInk;
@@ -338,6 +341,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const paper = surface.value === panel.dataset.defaultSurface;
             if (postInk === defaults.post.color.toLowerCase()) {
                 postInk = paper ? simpleTitles.paper : choose(postInk);
+            }
+            if (config.activeTemplate === 'simple_retro') {
+                const ink = boxColor.value === defaults.box.color.toLowerCase()
+                    ? choose(boxColor.value) : boxColor.value;
+                doc.querySelectorAll('.blog-main-right-column--simple-retro').forEach(column => {
+                    column.classList.toggle('has-custom-paper', !paper);
+                    column.style.setProperty('--box-title-color', ink);
+                });
             }
             // Custom reader surfaces use their body ink independently of the title.
             commentInk = paper && panel.dataset.body === panel.dataset.defaultBody ? postInk : body;
@@ -431,8 +442,8 @@ document.addEventListener('DOMContentLoaded', function () {
         .user-box-title,
         .live-analytics-widget .small.fw-semibold {
             font-family: ${boxFont} !important;
-            color: ${boxColor.value} !important;
-            -webkit-text-fill-color: ${boxColor.value} !important;
+            color: ${boxInk} !important;
+            -webkit-text-fill-color: ${boxInk} !important;
             font-size: ${boxSizeValue} !important;
         }
     `;
@@ -441,6 +452,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // BLOGPLATFORM_DIRECT_TITLE_STYLE_START
   function applyDirectLiveStyle(selector, styles) {
     doc.querySelectorAll(selector).forEach(function (element) {
+      // Calendar arrows have their own font size on the published blog.
+      if (retro && element.classList.contains('calendar-month-nav-link')) return;
       Object.keys(styles).forEach(function (property) {
         element.style.setProperty(property, styles[property], 'important');
       });
@@ -479,8 +492,8 @@ document.addEventListener('DOMContentLoaded', function () {
     '.calendar-title, .calendar-title *, .archive-title, .archive-title *, .sidebar-box-title, .sidebar-box-title *, .blog-box-title, .blog-box-title *, .box-title, .box-title *, .user-box-title, .user-box-title *, .live-analytics-widget .small.fw-semibold, .live-analytics-widget .small.fw-semibold *',
     {
       'font-family': boxFont,
-      'color': boxColor.value,
-      '-webkit-text-fill-color': boxColor.value,
+      'color': boxInk,
+      '-webkit-text-fill-color': boxInk,
       'font-size': boxSizeValue
     }
   );

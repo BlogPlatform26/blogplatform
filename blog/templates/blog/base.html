@@ -4,6 +4,7 @@
     {% load static %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% load custom_tags %}
+    {% simple_title_palette blog.profile.template blog_preferences.active_design_customization as simple_titles %}
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="shortcut icon" href="{% static 'images/favicon.png' %}?v=2">
     <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}?v=2">
@@ -1736,7 +1737,7 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
 
 
             <!-- DESNI SIDEBAR -->
-            <div class="col-md-3 blog-main-right-column {% if request.resolver_match.url_name == "home" %}home-sidebar-column{% endif %}{% if blog.profile.template == 'simple_retro' %} blog-main-right-column--simple-retro{% endif %}">
+            <div class="col-md-3 blog-main-right-column {% if request.resolver_match.url_name == "home" %}home-sidebar-column{% endif %}{% if blog.profile.template == 'simple_retro' %} blog-main-right-column--simple-retro{% if simple_titles and not simple_titles.factory_surface %} has-custom-paper{% endif %}{% endif %}">
                 {% block right_sidebar %}
 
             <!-- TOP BLOGERI -->
@@ -3573,7 +3574,9 @@ body {
     {% endwith %}
 }
 
-{% simple_title_palette blog.profile.template c as simple_titles %}
+{% if simple_titles.box %}
+.blog-main-right-column--simple-retro { --box-title-color: {{ simple_titles.box }}; }
+{% endif %}
 {% if simple_titles.post %}
 {% if simple_titles.factory_surface %}
 /* Phase 100d: keep the factory Simple title readable on its paper card. */

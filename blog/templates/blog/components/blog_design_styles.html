@@ -1413,17 +1413,13 @@ html body :is(.blog-post-entry .post-author-link, .blog-main-right-column--simpl
 
 .blog-main-right-column--simple-retro .archive-link {
     display: block;
+    scroll-margin-block: 16px;
     background: transparent !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     color: #5f5a52;
     padding: 4px 0 !important;
-}
-
-.blog-main-right-column--simple-retro .archive-link:hover {
-    color: #4ca1ae;
-    transform: none;
 }
 
 .blog-main-right-column--simple-retro .calendar-box {
@@ -1439,6 +1435,30 @@ html body :is(.blog-post-entry .post-author-link, .blog-main-right-column--simpl
 .blog-main-right-column--simple-retro .calendar-weekdays {
     color: #675e55;
     font-size: 10px;
+}
+
+/* Transparent Retro boxes follow the paper behind the profile. */
+.blog-main-right-column--simple-retro.has-custom-paper .calendar-weekdays,
+.blog-main-right-column--simple-retro.has-custom-paper .archive-link {
+    color: var(--retro-profile-ink);
+}
+.blog-main-right-column--simple-retro.has-custom-paper .calendar-month-nav-link {
+    background: transparent;
+    border-color: currentColor;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.blog-main-right-column--simple-retro .archive-link:is(:hover, :focus-visible) {
+    transform: none;
+    color: var(--retro-profile-link);
+    text-decoration: underline;
+}
+.blog-main-right-column--simple-retro .archive-link:focus-visible,
+.blog-main-right-column--simple-retro .calendar-month-nav-link:focus-visible {
+    outline: 2px solid var(--retro-profile-ink);
+}
+.blog-main-right-column--simple-retro .archive-link:focus-visible {
+    outline-offset: 2px;
 }
 
 .blog-main-right-column--simple-retro .calendar-grid {

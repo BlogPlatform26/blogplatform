@@ -286,7 +286,13 @@ def simple_title_palette(theme, design):
             post = paper
         elif reader := reader_palette(theme, design):
             post = _surface_ink(reader["background"], original, reader["ink"])
+    # Retro's transparent sidebar sits on the same paper as the post.
+    box = None
+    if theme == "simple_retro" and design.get("box_title_color") == defaults["box_title_color"]:
+        if sidebar := reader_palette(theme, design):
+            box = _surface_ink(sidebar["background"], defaults["box_title_color"], sidebar["ink"])
     return {
+        "box": box,
         "header": header,
         "default_header": design.get("blog_title_color") == defaults["blog_title_color"],
         "custom_header": custom_header,

@@ -76,3 +76,30 @@ class FactorySimplePostTitleContrastTests(TestCase):
                                 self.assertIn("--retro-profile-ink: #ffffff;", html)
                                 self.assertIn("--retro-profile-link: #ffffff;", html)
                             self.assertIn(rule + "\n    color: " + expected + " !important", html)
+
+    def test_retro_sidebar_follows_paper_unless_owner_chose_a_title(self):
+        owner = User.objects.create_user(username="retro_sidebar")
+        owner.profile.template = "simple_retro"
+        owner.profile.save(update_fields=["template"])
+        post = Post.objects.create(author=owner, title="Paper", content="<p>Story</p>", status="published")
+        for paper, title, expected in (
+            ("#fbfaf6", "#5a5146", None),
+            ("#14283b", "#5a5146", "#ffffff"),
+            ("#777777", "#5a5146", "#000000"),
+            ("#14283b", "#bf7040", None),
+        ):
+            with self.subTest(paper=paper, title=title):
+                set_blog_preferences(owner, {"design_customizations": {"simple_retro": {
+                    "content_background_color": paper,
+                    "box_title_color": title,
+                }}})
+                for url in (reverse("user_blog", args=[owner.username]), reverse("post_detail", args=[post.pk])):
+                    html = self.client.get(url, follow=True).content.decode()
+                    self.assertEqual("blog-main-right-column--simple-retro has-custom-paper" in html,
+                                     paper != "#fbfaf6")
+                    rule = ".blog-main-right-column--simple-retro { --box-title-color: "
+                    if expected:
+                        self.assertIn(rule + expected + "; }", html)
+                    else:
+                        self.assertNotIn(rule, html)
+                        self.assertIn("--box-title-color: " + title, html)

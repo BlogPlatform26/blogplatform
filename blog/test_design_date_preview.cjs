@@ -53,6 +53,10 @@ function preview(mobile = true, simple = false) {
         matchMedia: () => ({ matches: mobile }), addEventListener() {},
     };
     const heading = {};
+    const sidebar = {
+        style: { setProperty(key, value) { sidebar[key] = value; } },
+        classList: { toggle(key, value) { sidebar[key] = value; } },
+    };
     if (simple) {
         window.designLiveEditorConfig.activeTemplate = 'simple_retro';
         for (const part of ['blog', 'post', 'box']) {
@@ -60,6 +64,7 @@ function preview(mobile = true, simple = false) {
             fields[part + '_title_size'] = { value: '24' };
             window.designLiveEditorDefaults[part] = { color: '#4a9aa6' };
         }
+        fields.box_title_color.value = window.designLiveEditorDefaults.box.color = '#5a5146';
         background.defaultValue = background.value = '#fbfaf6';
         Object.assign(nodes.editorDefaultDateStyle.dataset, {
             body: '#5c564d', defaultBody: '#5c564d', defaultSurface: '#fbfaf6',
@@ -67,15 +72,16 @@ function preview(mobile = true, simple = false) {
         nodes.editorSimpleTitles = { textContent: JSON.stringify({ paper: '#2f6870' }) };
         nodes.editorReaderStyle = { content: { textContent: 'reader rules' } };
         contentDocument.querySelectorAll = selector => {
+            if (selector === '.blog-main-right-column--simple-retro') return [sidebar];
             const key = selector.includes('[id^="comments-"]') ? 'comments'
                 : selector.includes('.blog-post-entry h4') ? 'article' : '';
-            return key ? [{ style: { setProperty(name, value) {
+            return key ? [{ classList: { contains: () => false }, style: { setProperty(name, value) {
                 if (name === '-webkit-text-fill-color') heading[key] = value;
             } } }] : [];
         };
     }
     vm.runInNewContext(source, { document, window, setTimeout: fn => fn() });
-    return { fields, background, reset, heading,
+    return { fields, background, reset, heading, sidebar,
         reader: () => sheets['design-live-editor-dynamic-style'].textContent,
         frame: nodes.designLivePreviewFrame,
         ink: () => ['day', 'text'].map(key => properties.get('--preview-date-' + key)),
@@ -143,4 +149,21 @@ test('Simple preview matches paper, custom reader surface and return without sav
     assert.doesNotMatch(p.reader(), /reader rules/);
     assert.deepEqual(p.heading, { article: '#2f6870', comments: '#2f6870' });
     assert.equal(p.fields.post_title_color.value, '#4a9aa6');
+});
+
+test('Retro sidebar follows unsaved paper, manual titles and reset without changing inputs', () => {
+    const p = preview(true, true);
+    for (const [paper, title, expected] of [
+        ['#14283b', '#5a5146', '#ffffff'],
+        ['#14283b', '#bf7040', '#bf7040'],
+        ['#777777', '#5a5146', '#000000'],
+        ['#fbfaf6', '#5a5146', '#5a5146'],
+    ]) {
+        p.fields.box_title_color.value = title;
+        p.background.value = paper;
+        p.background.input();
+        assert.equal(p.sidebar['has-custom-paper'], paper !== '#fbfaf6');
+        assert.equal(p.sidebar['--box-title-color'], expected);
+        assert.equal(p.fields.box_title_color.value, title);
+    }
 });
