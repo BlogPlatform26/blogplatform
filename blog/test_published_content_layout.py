@@ -87,6 +87,25 @@ class PublishedContentLayoutTests(TestCase):
                         if custom:
                             self.assertIn("--post-title-color: #123abc;", css)
 
+    def test_quote_link_and_emphasis_use_the_light_quote_surface(self):
+        owner = User.objects.create_user(username="quote-reader")
+        content = sanitize_post_html(
+            '<blockquote><p>Quote <a href="/profile/"><em>Source</em></a>'
+            '<span style="color:#ffdc00;background-color:#202020">Label</span></p></blockquote>'
+        )
+        post = Post.objects.create(author=owner, title="Quote", content=content, status="published")
+        for theme in ("misticno_jezero", "asfaltni_plamen", "neonski_grad", "litica_noci"):
+            owner.profile.template = theme
+            owner.profile.save(update_fields=["template"])
+            for name, arg in (("user_blog", owner.username), ("post_detail", post.pk)):
+                with self.subTest(theme=theme, route=name):
+                    response = self.client.get(reverse(name, args=[arg]), follow=True)
+                    self.assertContains(response, "<em>Source</em>")
+                    self.assertContains(response, "color:#ffdc00;background-color:#202020")
+                    css = " ".join(response.content.decode().split())
+                    self.assertIn("blockquote :is(p, li, div, span, strong, em) { color: inherit;", css)
+                    self.assertIn(".blog-rich-content blockquote a[href] { color: #503786", css)
+
     def test_wide_editor_content_keeps_markup_in_posts_and_boxes(self):
         owner = User.objects.create_user(username="wide-editor-owner")
         content = sanitize_post_html(

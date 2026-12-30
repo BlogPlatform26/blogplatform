@@ -11,6 +11,19 @@
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
+/* The quote uses pale paper even on dark cards. Preserve inline editor colors. */
+html body .blog-rich-content blockquote :is(p, li, div, span, strong, em) {
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+}
+html body .blog-rich-content blockquote a[href] {
+    color: #503786 !important;
+    -webkit-text-fill-color: currentColor;
+    text-decoration: underline;
+}
+.blog-rich-content blockquote a[href]:hover {
+    text-decoration-thickness: 2px;
+}
 /* Oversized content must not set the minimum width of a grid track. */
 :is(.blog-rich-content, [class$="-box-content"]:not(.live-analytics-widget *)):has(img, table, pre) {
     contain: inline-size;
