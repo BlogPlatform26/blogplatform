@@ -1,4 +1,4 @@
-## Current scope on 2026-12-29
+## Current scope on 2026-12-30
 
 See [current priorities](current_acceptance_next.md) and [journey evidence](current_user_journey_matrix.md). Later dated results supersede the corresponding historical entries below. Keep all other requirements open.
 
@@ -423,3 +423,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-29 [Live date preview](live_date_preview.md). U09, 156 pairs, 24 additional states. Restored 60 photo date panels and adaptive Simple date colors even before saving. All 48 keyboard resets matched, 72 manual states unchanged. Desktop preview ink and backing intentionally updated. Independent title previews, remaining reader roles and palettes, gradient and device checks, U08 and the wider 37-design and U01–U12 matrix remain open.
 
 2026-12-29 [Photo post titles](photo_title_preview.md). U09, 220 pairs. Fixed 64 editor and 32 published font or size mismatches and 12 missing reset panels. All 40 keyboard resets matched. Intentional desktop preview width stabilization and custom typography. Remaining Simple preview colors, other palettes, reader states, gradient and device checks, U08 and the full 37-design and U01–U12 scope remain open.
+
+2026-12-30 [Simple title previews](simple_title_preview.md). U09, 168 pairs. Preserved Pattern and Retro gradients on unrelated saves. Initial header mismatches fell from 36 to zero and post mismatches from 16 to zero. Intentional desktop preview and custom paper ink changes. Keep the custom Retro header, other palettes and roles, gradient and device evidence, U08 and the wider 37-design and U01–U12 checks open.

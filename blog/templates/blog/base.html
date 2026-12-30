@@ -3650,21 +3650,20 @@ body {
     {% endwith %}
 }
 
-{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' %}
-{% if c.post_title_color == '#3f7f93' and c.content_background_color == '#fffefb' %}
-/* Phase 100d: keep the factory Simple blue title readable on its paper card. */
+{% simple_title_palette blog.profile.template c as simple_titles %}
+{% if simple_titles.post %}
+{% if simple_titles.factory_surface %}
+/* Phase 100d: keep the factory Simple title readable on its paper card. */
 :root,
 body,
 .blog-main-layout-row,
-.blog-posts-shell { --post-title-color: #2f6479; }
-{% endif %}
-{% elif blog.profile.template == 'simple_retro' %}
-{% if c.post_title_color == '#4a9aa6' and c.content_background_color == '#fbfaf6' %}
-/* Phase 100d: retain Retro teal on its pale shared paper panel. */
-:root,
-body,
-.blog-main-layout-row,
-.blog-posts-shell { --post-title-color: #2f6870; }
+.blog-posts-shell { --post-title-color: {{ simple_titles.post }}; }
+{% else %}
+html body .blog-post-entry .blog-post-title,
+html body .blog-post-entry .blog-post-title a {
+    color: {{ simple_titles.post }} !important;
+    -webkit-text-fill-color: {{ simple_titles.post }} !important;
+}
 {% endif %}
 {% endif %}
 
@@ -3685,52 +3684,21 @@ body,
     -webkit-text-fill-color: var(--blog-title-color) !important;
 }
 
-{% if blog.profile.template == 'simple_image' and c.blog_title_color == '#ffffff' and c.header_background_mode == 'color' and c.header_background_color_1 == '#c8b16b' %}
+{% if simple_titles.header and simple_titles.default_header %}
+{% if blog.profile.template == 'simple_image' %}
 /* Phase 99e: preserve the default gold plaque with opaque, readable text. */
-html body .blog-header-main--simple .blog-page-title,
-html body .blog-header-main--simple .blog-page-title a,
-html body .blog-header-main--simple .blog-page-subtitle {
-    color: #3f3128 !important;
-    -webkit-text-fill-color: #3f3128 !important;
-}
-html body .blog-header-main--simple .blog-page-subtitle {
-    opacity: 1;
-}
-{% endif %}
-
-{% if blog.profile.template == 'simple_pattern' and c.blog_title_color == '#ffffff' and c.header_background_mode == 'color' and c.header_background_color_1 == '#ffd561' %}
-/* Phase 99g: keep the default yellow pattern plaque, with opaque readable text. */
-html body .blog-header-main--simple .blog-page-title,
-html body .blog-header-main--simple .blog-page-title a,
-html body .blog-header-main--simple .blog-page-subtitle {
-    color: #3f3128 !important;
-    -webkit-text-fill-color: #3f3128 !important;
-}
-html body .blog-header-main--simple .blog-page-subtitle {
-    opacity: 1;
-}
-{% endif %}
-
-{% if blog.profile.template == 'simple_retro' and c.blog_title_color == '#4a9aa6' and c.header_background_mode == 'gradient' and c.header_background_color_1 == '#d8dccf' and c.header_background_color_2 == '#c5cab7' %}
+{% elif blog.profile.template == 'simple_retro' %}
 /* Phase 99h: protect the default retro header on its pale textured gradient. */
-html body .blog-header-main--simple-retro .blog-page-title,
-html body .blog-header-main--simple-retro .blog-page-title a,
-html body .blog-header-main--simple-retro .blog-page-subtitle {
-    color: #244d55 !important;
-    -webkit-text-fill-color: #244d55 !important;
-}
-html body .blog-header-main--simple-retro .blog-page-subtitle {
-    opacity: 1;
-}
-{% endif %}
-
-{% if blog.profile.template == 'simple_pattern' and c.blog_title_color == '#ffffff' and c.header_background_mode == 'gradient' and c.header_background_color_1 == '#d98a37' and c.header_background_color_2 == '#b8641e' %}
+{% elif c.header_background_mode == 'color' %}
+/* Phase 99g: keep the default yellow pattern plaque, with opaque readable text. */
+{% else %}
 /* Phase 100b: protect the fresh default orange pattern header. */
+{% endif %}
 html body .blog-header-main--simple .blog-page-title,
 html body .blog-header-main--simple .blog-page-title a,
 html body .blog-header-main--simple .blog-page-subtitle {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
+    color: {{ simple_titles.header }} !important;
+    -webkit-text-fill-color: {{ simple_titles.header }} !important;
 }
 html body .blog-header-main--simple .blog-page-subtitle {
     opacity: 1;

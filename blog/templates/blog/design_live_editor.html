@@ -780,6 +780,8 @@
 </template>
 {% endif %}
 {% endif %}
+{% simple_title_palette active_design_template active_design_customization as simple_titles %}
+{% if simple_titles %}{{ simple_titles|json_script:"editorSimpleTitles" }}{% endif %}
 <script>
 window.designLiveEditorDefaults = {
     blog: {
@@ -822,6 +824,6 @@ window.designLiveEditorConfig = {
     }
 };
 </script>
-<script src="{% static 'blog/js/design_live_editor.js' %}?v=20261229-title3"></script>
+<script src="{% static 'blog/js/design_live_editor.js' %}?v=20261230-simple"></script>
 </body>
 </html>

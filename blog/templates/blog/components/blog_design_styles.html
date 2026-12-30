@@ -696,9 +696,9 @@ footer {
     border: 1px solid {{ blog_preferences.active_design_customization.content_border_color|default:'#d9c8ad' }};
     box-shadow: 0 8px 24px rgba(80, 58, 33, 0.12);
     {% if blog_preferences.active_design_customization.header_background_mode == 'gradient' %}
-    background: linear-gradient({{ blog_preferences.active_design_customization.header_background_gradient_direction|default:'to bottom' }}, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d98a37' }}, {{ blog_preferences.active_design_customization.header_background_color_2|default:'#b8641e' }});
+    background: linear-gradient({{ blog_preferences.active_design_customization.header_background_gradient_direction|default:'to bottom' }}, var(--preview-header-1, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d98a37' }}), var(--preview-header-2, {{ blog_preferences.active_design_customization.header_background_color_2|default:'#b8641e' }}));
     {% else %}
-    background: {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d98a37' }};
+    background: var(--preview-header-1, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d98a37' }});
     {% endif %}
 }
 
@@ -1202,9 +1202,9 @@ textarea.form-control:focus {
         linear-gradient(135deg, rgba(255,255,255,0.12) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 75%, transparent 75%, transparent),
         linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04)),
         {% if blog_preferences.active_design_customization.header_background_mode == 'gradient' %}
-        linear-gradient({{ blog_preferences.active_design_customization.header_background_gradient_direction|default:'to bottom' }}, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d8dccf' }}, {{ blog_preferences.active_design_customization.header_background_color_2|default:'#c6ccb9' }});
+        linear-gradient({{ blog_preferences.active_design_customization.header_background_gradient_direction|default:'to bottom' }}, var(--preview-header-1, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d8dccf' }}), var(--preview-header-2, {{ blog_preferences.active_design_customization.header_background_color_2|default:'#c6ccb9' }}));
         {% else %}
-        linear-gradient(180deg, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d8dccf' }}, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d8dccf' }});
+        linear-gradient(180deg, var(--preview-header-1, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d8dccf' }}), var(--preview-header-1, {{ blog_preferences.active_design_customization.header_background_color_1|default:'#d8dccf' }}));
         {% endif %}
 }
 

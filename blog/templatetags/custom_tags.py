@@ -249,6 +249,44 @@ def _surface_ink(background, *choices):
 
 
 @register.simple_tag
+def simple_title_palette(theme, design):
+    """Provide the same factory overrides to published pages and editor resets."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if theme not in {"simple_pattern", "simple_image", "simple_retro"} or not isinstance(design, dict):
+        return None
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    solid = {"simple_pattern": "#ffd561", "simple_image": "#c8b16b"}.get(theme)
+    mode = design.get("header_background_mode")
+    first = design.get("header_background_color_1")
+    header = None
+    if mode == "color" and solid and first == solid:
+        header = "#3f3128"
+    elif (mode == "gradient" and defaults["header_background_mode"] == mode
+          and first == defaults["header_background_color_1"]
+          and design.get("header_background_color_2") == defaults["header_background_color_2"]):
+        header = "#244d55" if theme == "simple_retro" else "#000000"
+
+    paper = "#2f6870" if theme == "simple_retro" else "#2f6479"
+    original = defaults["post_title_color"]
+    post = None
+    if design.get("post_title_color") == original:
+        if design.get("content_background_color") == defaults["content_background_color"]:
+            post = paper
+        elif reader := reader_palette(theme, design):
+            post = _surface_ink(reader["background"], original, reader["ink"])
+    return {
+        "header": header,
+        "default_header": design.get("blog_title_color") == defaults["blog_title_color"],
+        "solid": solid,
+        "solid_ink": "#3f3128",
+        "paper": paper,
+        "factory_surface": design.get("content_background_color") == defaults["content_background_color"],
+        "post": post,
+    }
+
+
+@register.simple_tag
 def sidebar_heading_surface(design, panel):
     """Preserve the selected heading color, changing its surface only if needed."""
     from blog.services import _is_valid_hex_color

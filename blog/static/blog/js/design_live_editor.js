@@ -5,6 +5,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const frameShell = document.getElementById('designLiveFrameShell') || document.querySelector('.live-editor-frame-shell');
     const defaults = window.designLiveEditorDefaults || {};
     const config = window.designLiveEditorConfig || {};
+    const titleData = document.getElementById('editorSimpleTitles');
+    const simpleTitles = titleData && JSON.parse(titleData.textContent);
+    const headerInput = document.getElementById('editor_header_background_color_1');
+
+    function changedHeader() {
+        return headerInput && headerInput.value !== headerInput.defaultValue.toLowerCase();
+    }
+
     const tabButtons = document.querySelectorAll('[data-editor-tab]');
     const tabPanels = document.querySelectorAll('[data-editor-panel]');
     const uploadInput = document.querySelector('[data-live-background-upload]');
@@ -185,7 +193,18 @@ document.addEventListener('DOMContentLoaded', function () {
         const gradientDirection = (document.querySelector('[name="outer_background_gradient_direction"]') || {}).value || 'to bottom';
         const pattern = (document.querySelector('[name="outer_background_pattern"]') || {}).value || 'paper';
         const systemImage = (document.querySelector('[name="outer_background_image"]') || {}).value || '';
-        const headerColor = (document.querySelector('[name="header_background_color_1"]') || {}).value || '#d98a37';
+        // Leave the saved gradient intact until the header swatch changes.
+        let headerCss = '';
+        if (changedHeader()) {
+            const color = headerInput.value;
+            if (config.activeTemplate === 'simple_retro') {
+                headerCss = `--preview-header-1:${color}; --preview-header-2:${color};`;
+            } else if (config.activeTemplate === 'simple_pattern') {
+                headerCss = `background:${color} !important;`;
+            } else {
+                headerCss = `--preview-header-1:${color};`;
+            }
+        }
         const contentColor = (document.querySelector('[name="content_background_color"]') || {}).value || '#fffefb';
         const boxColor = (document.querySelector('[name="box_background_color"]') || {}).value || '#fffefb';
         const systemImageUrl = (config.systemImageAssets || {})[systemImage] || '';
@@ -220,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function () {
             body { ${bodyCss} }
             body::before { ${beforeCss} }
             body::after { ${afterCss} }
-            .blog-header-main--simple { background:${headerColor} !important; }
+            .blog-header-main--simple { ${headerCss} }
             .blog-post-entry { background:${contentColor} !important; }
             .calendar-box,
             .archive-box,
@@ -255,9 +274,29 @@ document.addEventListener('DOMContentLoaded', function () {
     const postSizeValue = String(postSize.value || '32').replace('px', '') + 'px';
     const boxSizeValue = String(boxSize.value || '13').replace('px', '') + 'px';
 
+    let blogInk = blogColor.value;
+    let postInk = postColor.value;
+    let headerOverride = null;
+    if (simpleTitles) {
+        if (blogInk === defaults.blog.color.toLowerCase()) {
+            headerOverride = simpleTitles.header;
+            if (changedHeader()) {
+                headerOverride = headerInput.value === simpleTitles.solid ? simpleTitles.solid_ink : null;
+            }
+            if (headerOverride) blogInk = headerOverride;
+        }
+        const surface = document.getElementById('editor_content_background_color');
+        const panel = document.getElementById('editorDefaultDateStyle');
+        if (surface && panel && postInk === defaults.post.color.toLowerCase()) {
+            postInk = surface.value === panel.dataset.defaultSurface
+                ? simpleTitles.paper
+                : previewSurfaceInk(surface.value, panel.dataset, surface.value, 0)(postInk);
+        }
+    }
+
     [doc.documentElement, doc.body].forEach(function (target) {
         target.style.setProperty('--blog-title-font', blogFont);
-        target.style.setProperty('--blog-title-color', blogColor.value);
+        target.style.setProperty('--blog-title-color', blogInk);
         target.style.setProperty('--blog-title-size', blogSizeValue);
 
         target.style.setProperty('--post-title-font', postFont);
@@ -293,14 +332,14 @@ document.addEventListener('DOMContentLoaded', function () {
         .blog-header-main .blog-page-title,
         .blog-header-main .blog-page-title a {
             font-family: ${blogFont} !important;
-            color: ${blogColor.value} !important;
-            -webkit-text-fill-color: ${blogColor.value} !important;
+            color: ${blogInk} !important;
+            -webkit-text-fill-color: ${blogInk} !important;
             font-size: ${blogSizeValue} !important;
         }
 
         .blog-page-subtitle {
-            color: ${blogColor.value} !important;
-            -webkit-text-fill-color: ${blogColor.value} !important;
+            color: ${blogInk} !important;
+            -webkit-text-fill-color: ${blogInk} !important;
         }
 
         .blog-post-entry h1,
@@ -362,8 +401,8 @@ document.addEventListener('DOMContentLoaded', function () {
     '.blog-page-title, .blog-page-title *, .blog-page-title a, .blog-page-title a *, .blog-page-title .blog-link, .blog-page-title .blog-link *, .blog-header-main .blog-page-title, .blog-header-main .blog-page-title *, .blog-header-main .blog-page-title a, .blog-header-main .blog-page-title a *',
     {
       'font-family': blogFont,
-      'color': blogColor.value,
-      '-webkit-text-fill-color': blogColor.value,
+      'color': blogInk,
+      '-webkit-text-fill-color': blogInk,
       'font-size': blogSizeValue
     }
   );
@@ -371,8 +410,8 @@ document.addEventListener('DOMContentLoaded', function () {
   applyDirectLiveStyle(
     '.blog-page-subtitle, .blog-page-subtitle *, .blog-subtitle, .blog-subtitle *',
     {
-      'color': blogColor.value,
-      '-webkit-text-fill-color': blogColor.value
+      'color': blogInk,
+      '-webkit-text-fill-color': blogInk
     }
   );
 
@@ -395,6 +434,13 @@ document.addEventListener('DOMContentLoaded', function () {
       'font-size': boxSizeValue
     }
   );
+  if (simpleTitles) {
+    applyDirectLiveStyle('.blog-page-subtitle', { opacity: headerOverride ? '1' : '0.82' });
+    applyDirectLiveStyle('.blog-post-title, .blog-post-title a', {
+      'color': postInk,
+      '-webkit-text-fill-color': postInk
+    });
+  }
   // BLOGPLATFORM_DIRECT_TITLE_STYLE_END
 
 resizeIframe();
@@ -416,8 +462,8 @@ resizeIframe();
         }
     }
 
-    // Match post_date_ink on Simple cards while the background is still unsaved.
-    function previewDateInk(surface, palette, tint, amount) {
+    // Match the published date and title ink on Simple cards while the background is still unsaved.
+    function previewSurfaceInk(surface, palette, tint, amount) {
         const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
         const luminance = rgb => rgb.reduce((sum, channel, i) => {
             const c = channel / 255;
@@ -441,7 +487,7 @@ resizeIframe();
         if (!readable(body, background, 4.5)) body = fallback(background);
         const choose = preferred =>
             [preferred, body].find(ink => readable(ink, backing, 4.57)) || fallback(backing);
-        return [choose(palette.day), choose(palette.text)];
+        return choose;
     }
 
     function defaultDateStyle(doc, style, effect, color1, color2) {
@@ -454,7 +500,8 @@ resizeIframe();
         const input = document.getElementById('editor_content_background_color');
         if (config.supportsBackgroundEditor && input) {
             // Simple Pattern and Image tint the whole card. Retro is inline.
-            [day, text] = previewDateInk(input.value, panel.dataset, color2, style === 'card' ? 0.12 : 0);
+            const choose = previewSurfaceInk(input.value, panel.dataset, color2, style === 'card' ? 0.12 : 0);
+            [day, text] = [choose(day), choose(text)];
         }
         doc.documentElement.style.setProperty('--preview-date-day', day);
         doc.documentElement.style.setProperty('--preview-date-text', text);
@@ -623,6 +670,7 @@ updateDateEditorMode();
         function refreshBackground() {
             updateModeBlocks();
             updateBackgroundPreview();
+            if (input === headerInput || input.name === 'content_background_color') applyTitlePreviewValues();
             if (input.name === 'content_background_color') applyDatePreviewValues();
         }
         input.addEventListener('input', refreshBackground);

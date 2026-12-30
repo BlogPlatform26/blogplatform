@@ -396,6 +396,33 @@ class DesignLiveEditorWorkflowTests(TestCase):
         )
         self.assertFalse(UserBlogPreference.objects.filter(user=self.user).exists())
 
+    def test_unrelated_background_saves_preserve_both_header_stops(self):
+        for theme in ("simple_pattern", "simple_retro"):
+            self.activate_template(theme)
+            factory = normalize_design_customizations(None)[theme]
+            self.assertEqual(factory["header_background_mode"], "gradient")
+            for design in (
+                factory,
+                dict(factory, header_background_color_1="#abc123", header_background_color_2="#123abc"),
+                dict(factory, header_background_mode="color", header_background_color_1="#ffd561"),
+            ):
+                # Seed explicitly, since low user IDs may inherit legacy JSON palettes.
+                set_blog_preferences(self.user, {"design_customizations": {theme: design}})
+                initial = self.client.get(self.url).context["active_design_customization"]
+                self.assertEqual(initial["header_background_color_1"], design["header_background_color_1"])
+                for swatch in (design["header_background_color_1"].upper(), None):
+                    with self.subTest(theme=theme, mode=design["header_background_mode"], swatch=swatch):
+                        data = {"save_background_settings": "1", "content_background_color": "#14283b"}
+                        if swatch:
+                            data["header_background_color_1"] = swatch
+                        response = self.client.post(self.url, data)
+                        self.assertRedirects(response, self.url + "?section=pozadine", fetch_redirect_response=False)
+                        saved = self.stored_customizations()[theme]
+                        self.assertEqual(saved["content_background_color"], "#14283b")
+                        for key in design:
+                            if key.startswith("header_background_"):
+                                self.assertEqual(saved[key], design[key], key)
+
     def test_pattern_and_retro_background_saves_use_allowed_modes_and_one_header_color(self):
         cases = (
             ("simple_pattern", "gradient"),

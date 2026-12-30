@@ -50,3 +50,25 @@ class FactorySimplePostTitleContrastTests(TestCase):
                 })
                 html = self.client.get(reverse("user_blog", args=[author.username]), follow=True).content.decode()
                 self.assertNotIn("Phase 100d:", html)
+
+    def test_dark_article_uses_readable_factory_title_and_preserves_explicit_ink(self):
+        for theme in ("simple_pattern", "simple_image", "simple_retro"):
+            with self.subTest(theme=theme):
+                owner = User.objects.create_user(username="ink_" + theme)
+                owner.profile.template = theme
+                owner.profile.save(update_fields=["template"])
+                post = Post.objects.create(author=owner, title="Dark paper", content="<p>Story</p>", status="published")
+                design = {"content_background_color": "#14283b"}
+                for custom in (False, True):
+                    if custom:
+                        design["post_title_color"] = "#345678"
+                    set_blog_preferences(owner, {"design_customizations": {theme: design}})
+                    for url in (reverse("user_blog", args=[owner.username]), reverse("post_detail", args=[post.pk])):
+                        html = self.client.get(url, follow=True).content.decode()
+                        rule = "html body .blog-post-entry .blog-post-title a {"
+                        if custom:
+                            self.assertNotIn(rule, html)
+                            self.assertIn("--post-title-color: #345678", html)
+                        else:
+                            expected = "#4a9aa6" if theme == "simple_retro" else "#ffffff"
+                            self.assertIn(rule + "\n    color: " + expected + " !important", html)

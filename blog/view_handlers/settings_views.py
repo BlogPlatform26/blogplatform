@@ -1906,20 +1906,27 @@ def design_live_editor_titles(request):
 
                 messages.success(request, 'Pozadine su vraćene na default.')
             else:
+                # These editors submit a single header swatch even on article-only saves.
+                single_header = active_template in {'simple_pattern', 'simple_retro'}
                 for field_name in background_fields:
+                    if single_header and field_name.startswith('header_background_'):
+                        continue
                     if field_name in request.POST:
                         current_design[field_name] = request.POST.get(field_name)
+
+                header_color = request.POST.get('header_background_color_1', '').strip().lower()
+                previous_color = current_design.get('header_background_color_1', '').strip().lower()
+                if single_header and header_color and header_color != previous_color:
+                    current_design.update(
+                        header_background_mode='color',
+                        header_background_color_1=header_color,
+                        header_background_color_2=header_color,
+                    )
 
                 selected_mode = str(current_design.get('outer_background_mode') or '').strip()
                 if selected_mode not in allowed_background_modes and allowed_background_modes:
                     current_design['outer_background_mode'] = allowed_background_modes[0]
                     selected_mode = allowed_background_modes[0]
-
-                if active_template in {'simple_pattern', 'simple_retro'}:
-                    current_design['header_background_mode'] = 'color'
-                    header_color = str(request.POST.get('header_background_color_1') or current_design.get('header_background_color_1') or default_active_design_raw.get('header_background_color_1') or '#d98a37').strip()
-                    current_design['header_background_color_1'] = header_color
-                    current_design['header_background_color_2'] = header_color
 
                 if request.POST.get('delete_simple_background_image') == '1' and profile.simple_background_image:
                     profile.simple_background_image.delete(save=False)
