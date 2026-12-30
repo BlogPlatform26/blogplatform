@@ -1,0 +1,67 @@
+<style id="publishedBoxStyles">
+/* Keep user content inside its column. Tables keep their own scroll region. */
+.sidebar-box:is(.sidebar-left-align, .sidebar-right-align),
+.magazin-sidebar-section--box,
+.soho-sidebar-section:has(> .soho-sidebar-box-content) {
+    overflow-wrap: anywhere;
+}
+:is(.sidebar-box-content, .magazin-sidebar-box-content, .soho-sidebar-box-content, .sa-box-content) a[href] {
+    scroll-margin-block: 8px;
+}
+:is(.sidebar-box-content, .magazin-sidebar-box-content, .soho-sidebar-box-content, .sa-box-content) a[href]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    text-decoration: underline;
+}
+:is(.magazin-sidebar-box-content, .soho-sidebar-box-content, .sa-box-content) a[href] {
+    color: inherit;
+    text-decoration: underline;
+}
+
+{% if blog.profile.template == 'simple_retro' %}
+.blog-main-layout-row--simple-retro .sidebar-box-content {
+    color: var(--retro-profile-ink);
+}
+.blog-main-layout-row--simple-retro .sidebar-box-content a[href] {
+    color: var(--retro-profile-link);
+    text-decoration: underline;
+}
+{% endif %}
+
+{% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' or blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' or blog.profile.template == 'simple_retro' or blog.profile.template == 'polarna_svjetlost' %}
+.sidebar-box:is(.sidebar-left-align, .sidebar-right-align) .sidebar-box-content blockquote {
+    color: inherit;
+    background: transparent;
+}
+{% endif %}
+
+{% if blog.profile.template == 'planine_u_magli' or blog.profile.template == 'polarna_svjetlost' %}
+/* Bound the reading surface independently of the photograph and title override. */
+.sidebar-box:is(.sidebar-left-align, .sidebar-right-align) > .sidebar-box-content {
+    background: {% if blog.profile.template == 'planine_u_magli' %}#f1f5fb{% else %}#123047{% endif %};
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+}
+{% if blog.profile.template == 'planine_u_magli' %}
+.sidebar-box .sidebar-box-content a[href] {
+    color: #43566c !important;
+    text-decoration: underline;
+}
+{% if blog_preferences.active_design_customization.box_title_color == '#6c7d8f' %}
+html body .sidebar-box:is(.sidebar-left-align, .sidebar-right-align) > .sidebar-box-title {
+    background: #f1f5fb;
+    color: #43566c !important;
+    -webkit-text-fill-color: currentColor !important;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+{% endif %}
+{% elif blog_preferences.active_design_customization.box_title_color == '#d6efff' %}
+.sidebar-box:is(.sidebar-left-align, .sidebar-right-align) > .sidebar-box-title {
+    background: #123047 !important;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+{% endif %}
+{% endif %}
+</style>

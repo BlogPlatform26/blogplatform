@@ -1117,6 +1117,9 @@
         margin-bottom: 0;
     }
 </style>
+{% if blog %}
+    {% include "blog/components/published_box_styles.html" %}
+{% endif %}
 <style id="blogplatformStrongBlockquoteStyle">
     .blog-rich-content blockquote,
     .card-body .blog-rich-content blockquote,

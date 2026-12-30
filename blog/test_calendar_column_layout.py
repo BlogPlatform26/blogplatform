@@ -67,10 +67,13 @@ class CalendarColumnLayoutTests(TestCase):
                     css = " ".join(response.content.decode(response.charset).split())
                     self.assertIn(
                         ".sidebar-box:is(.sidebar-left-align, .sidebar-right-align) "
-                        "{ max-width: 100%; overflow-wrap: anywhere; }", css,
+                        "{ max-width: 100%; }", css,
                     )
                     self.assertIn(".blog-post-header .blog-post-title { overflow-wrap: anywhere; }", css)
-                    self.assertIn(".sidebar-box-content a:focus-visible { outline: 2px solid currentColor;", css)
+                    panel = css.split('id="publishedBoxStyles">', 1)[1].split('</style>', 1)[0]
+                    self.assertIn('overflow-wrap: anywhere;', panel)
+                    self.assertIn('scroll-margin-block: 8px;', panel)
+                    self.assertIn('a[href]:focus-visible { outline: 2px solid currentColor;', panel)
 
     def test_sidebar_space_is_reserved_only_for_left_layouts(self):
         for theme in ("default", "dark", "classic"):

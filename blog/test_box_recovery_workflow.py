@@ -27,6 +27,45 @@ class BoxRecoveryWorkflowTests(TestCase):
         for unsafe in ('position', 'onclick', '<script', 'alert('):
             self.assertNotIn(unsafe, self.box.content)
 
+    def test_formatted_box_on_list_and_detail_keeps_user_title_overrides(self):
+        from blog.models import Post
+        from blog.services import get_default_design_customizations, set_blog_preferences
+
+        post = Post.objects.create(author=self.owner, title="Test", status="published")
+        html = ('<blockquote><p>Quoted text</p></blockquote>'
+                '<ol><li><a href="/profile/">' + 'Profile' * 10 + '</a></li></ol>')
+        result = self.client.post(reverse("edit_box", args=[self.box.pk]), {
+            "title": "Notes", "content": html, "position": "right",
+        })
+        self.assertEqual(result.status_code, 302)
+        for theme, surface in (("planine_u_magli", "#f1f5fb"), ("polarna_svjetlost", "#123047")):
+            self.owner.profile.template = theme
+            self.owner.profile.save(update_fields=["template"])
+            designs = get_default_design_customizations()
+            for custom in (False, True):
+                if custom:
+                    designs[theme]["box_title_color"] = "#abc123"
+                    designs[theme]["post_title_color"] = "#135789"
+                set_blog_preferences(self.owner, {"design_customizations": designs})
+                for url in (reverse("user_blog", args=[self.owner.username]),
+                            reverse("post_detail", args=[post.pk])):
+                    with self.subTest(theme=theme, custom=custom, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertContains(response, "<blockquote><p>Quoted text</p></blockquote>")
+                        self.assertContains(response, "Profile" * 10)
+                        css = response.content.decode().split('id="publishedBoxStyles">', 1)[1].split("</style>", 1)[0]
+                        self.assertIn(f"background: {surface};", css)
+                        self.assertEqual("> .sidebar-box-title" in css, not custom)
+                        if theme == "polarna_svjetlost":
+                            self.assertEqual("background: #123047 !important;" in css, not custom)
+                            self.assertEqual(
+                                ".blog-post-entry .blog-rich-content { --post-title-color: #123047; }"
+                                in " ".join(response.content.decode().split()), not custom,
+                            )
+                        if custom:
+                            self.assertContains(response, "#abc123")
+                            self.assertContains(response, "#135789")
+
     def test_invalid_edit_retains_draft_without_changing_saved_box(self):
         response = self.client.post(reverse('edit_box', args=[self.box.pk]), {
             'title': '   ', 'content': '<p>Unsaved draft must survive</p>', 'position': 'right'})

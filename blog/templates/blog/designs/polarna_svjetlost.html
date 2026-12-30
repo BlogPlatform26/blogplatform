@@ -529,6 +529,13 @@ html body .blog-post-entry .blog-post-title {
     box-shadow: inset 0 0 0 1px rgba(241, 251, 255, 0.14);
 }
 
+{% if blog_preferences.active_design_customization.post_title_color|lower == '#edf8ff' %}
+/* Headings inside the article sit on light paper, unlike the post title. */
+.blog-post-entry .blog-rich-content {
+    --post-title-color: #123047;
+}
+{% endif %}
+
 html body .blog-post-entry .blog-rich-content,
 html body .blog-post-entry .post-author-link {
     color: #123047 !important;

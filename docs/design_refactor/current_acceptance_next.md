@@ -1,10 +1,10 @@
 # Focused next acceptance work
 
-## Current scope on 2026-12-30
+## Current scope on 2026-12-31
 
 Use the [journey matrix](current_user_journey_matrix.md) and [route requirements](phase102t_user_route_acceptance.md) alongside the dated evidence below. The goal still covers all 37 designs and U01–U12 with desktop preservation. The older entries below record previous decisions and handoffs. Later evidence supersedes their next steps for the same fixtures.
 
-- Use the [sidebar results](sidebar_columns_and_titles.md) for user box text, links and long post titles. Check how supported rich content from the box editor fits published columns, including list and detail pages. Preserve the completed navigation, photo, Simple preview, reader control and keyboard results in the dated entries below. Continue unverified backgrounds and roles in related groups.
+- Use the [sidebar results](sidebar_columns_and_titles.md) for user box text, links and long post titles. Reuse the published box checks below. Compare in-article headings and nested links with actual article backing across other photo designs, retaining the Polar factory repair and custom guards. Preserve the completed navigation, photo, Simple preview, reader control and keyboard results in the dated entries below. Continue unverified backgrounds and roles in related groups.
 - U08 remains partial. The [account checks](account_confirmation_retry.md) cover deactivation and pending cancellation. The current deletion page is informational and rejects POST. Adding a scheduling operation would require a product decision.
 - For U09 see [reset recovery](live_editor_reset_recovery.md) and [simulated playback](ambient_widget_controls.md). Device playback and physical touch remain separate from simulated input. Keep outstanding custom settings, gradient pixel evidence and the remaining cross-design checks open.
 - Reuse the [U04 controls](author_remaining_control_focus.md), [U11 core](notification_core_acceptance.md), [Default keyboard](factory_default_keyboard.md), [calendar keyboard](calendar_return_focus.md), [wide targets](wide_touch_calendar.md) and [calendar pointer return](calendar_pointer_return.md) results within their recorded scope.
@@ -315,3 +315,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-30 [Profile targets](wide_profile_controls.md). 42 pairs. Next fix Default right box excess of 14 px at 992. Retain U08, physical input and remaining 37 designs and U01–U12 scope.
 
 2026-12-30 [Sidebar columns and titles](sidebar_columns_and_titles.md). U05 and U06, 96 pairs across six layouts. Document overflow fell from 36 cases to zero and title intrusions from 20 to zero. Intentional wrapping on narrow desktop columns and long content. Continue supported rich content in user boxes, other design families, U08, device and gradient checks within the full 37-design U01–U12 scope.
+
+2026-12-31 [Published box formatting](published_box_formatting.md). U06 and U05, 110 pairs on 11 designs. Document overflow fell from 34 pages to zero, local excess from 120 boxes to zero. Polar article h4 contrast rose from 1.026 to 12.980. Desktop wrapping and color changes intentional. Retain rapid Retro keyboard scrolling at 320, gradient and device evidence, other photo article interiors, U08 and the full 37-design U01–U12 scope.

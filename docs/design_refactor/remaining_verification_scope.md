@@ -439,3 +439,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-30 [Profile targets](wide_profile_controls.md). 42 pairs. Next fix Default right box excess of 14 px at 992. Retain U08, physical input and remaining 37 designs and U01–U12 scope.
 
 2026-12-30 [Sidebar columns and titles](sidebar_columns_and_titles.md). U05 and U06, 96 pairs across six layouts. Document overflow fell from 36 cases to zero and title intrusions from 20 to zero. Intentional wrapping on narrow desktop columns and long content. Continue supported rich content in user boxes, other design families, U08, device and gradient checks within the full 37-design U01–U12 scope.
+
+2026-12-31 [Published box formatting](published_box_formatting.md). U06 and U05, 110 pairs on 11 designs. Document overflow fell from 34 pages to zero, local excess from 120 boxes to zero. Polar article h4 contrast rose from 1.026 to 12.980. Desktop wrapping and color changes intentional. Retain rapid Retro keyboard scrolling at 320, gradient and device evidence, other photo article interiors, U08 and the full 37-design U01–U12 scope.
