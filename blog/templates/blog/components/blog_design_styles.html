@@ -949,8 +949,70 @@ hr {
 
 {% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' %}
 {% with palette=blog_preferences.active_design_customization %}
+{% simple_panel_palette blog.profile.template palette as panel %}
+.blog-main-layout-row {
+    --panel-surface: {{ panel.surface }};
+    --panel-text: {{ panel.body }};
+    --panel-link: {{ panel.link }};
+    --panel-weekday: {{ panel.weekday }};
+    --panel-month: {{ panel.calendar|default:'var(--box-title-color)' }};
+    --panel-name: {% if panel.premium == "solid" %}none{% elif panel.premium == "light" %}var(--simple-name-light){% else %}var(--simple-name-dark){% endif %};
+    --panel-name-fill: {% if panel.premium == "solid" %}currentColor{% else %}transparent{% endif %};
+    --panel-crown: {% if panel.premium == "solid" %}currentColor{% elif panel.premium == "light" %}#ffedac{% else %}#835000{% endif %};
+    {% if panel.custom %}--panel-arrow: transparent;{% endif %}
+}
+/* Archive and box captions keep their light gradient, even on dark panels. */
+.archive-box--simple .archive-title,
+.sidebar-box .sidebar-box-title {
+    background-color: #fffefb;
+}
+.calendar-box--simple .calendar-title {
+    --box-title-color: var(--panel-month);
+}
+.calendar-box--simple .calendar-month-nav-link {
+    background: var(--panel-arrow, rgba(255,255,255,.26));
+}
+.calendar-box--simple .calendar-month-nav-link:hover {
+    background: var(--panel-arrow, rgba(255,255,255,.38));
+}
+.calendar-box--simple .calendar-weekdays {
+    color: var(--panel-weekday);
+}
+.blog-main-layout-row :is(.sidebar-box-content, .archive-empty) {
+    color: var(--panel-text);
+}
+.blog-main-layout-row .sidebar-box-content a[href] {
+    color: var(--panel-link);
+    text-decoration: underline;
+}
+.blog-main-layout-row .sidebar-box-content a[href]:focus-visible,
+.calendar-box--simple .calendar-month-nav-link:focus-visible {
+    outline: 2px solid var(--panel-text);
+}
+.blog-main-layout-row .sidebar-box-content a[href]:focus-visible {
+    outline-offset: 2px;
+}
+.blog-profile-panel--simple :is(.blog-profile-panel__author-link, .blog-profile-panel__blog-name, .blog-profile-panel__note) {
+    opacity: 1;
+}
+.blog-profile-panel--simple .blog-profile-panel__name {
+    --simple-name-gradient: var(--panel-name);
+    --simple-name-fill: var(--panel-name-fill);
+    --simple-crown: var(--panel-crown);
+}
+.blog-main-right-column .blog-profile-panel--simple {
+    color: var(--panel-text);
+    background: var(--panel-surface);
+    border: 1px solid {{ palette.box_border_color|default:'#ddd5c9' }};
+    border-radius: 16px;
+    padding: 12px;
+}
+.blog-profile-panel--simple :is(a, button):focus-visible {
+    outline: 2px solid var(--panel-text);
+    outline-offset: 3px;
+}
+
 {% if palette.body_text_color|lower == '#57534e' and palette.box_background_color|lower == '#fffefb' %}
-.blog-main-right-column .blog-profile-panel--simple,
 .blog-posts-shell--simple .blog-pagination,
 .blog-posts-shell--simple > .page-top-align > p {
     background: {{ palette.box_background_color }};
@@ -977,8 +1039,7 @@ hr {
     background: #3d6274;
     color: #fff;
 }
-.blog-posts-shell--simple .blog-pagination a:focus-visible,
-.blog-profile-panel--simple :is(a, button):focus-visible {
+.blog-posts-shell--simple .blog-pagination a:focus-visible {
     outline: 2px solid #244659;
     outline-offset: 3px;
 }
@@ -1140,12 +1201,12 @@ textarea.form-control:focus {
     --simple-name-fill: {% if name_ink == "solid" %}currentColor{% else %}transparent{% endif %};
     --simple-crown: {% if name_ink == "solid" %}currentColor{% elif name_ink == "light" %}#ffedac{% else %}#835000{% endif %};
 }
-html body :is(.blog-post-entry .post-author-link, .blog-main-right-column--simple-retro .blog-profile-panel__name) .premium-username {
+html body :is(.blog-post-entry .post-author-link, .blog-profile-panel--simple .blog-profile-panel__name) .premium-username {
     background-image: var(--simple-name-gradient) !important;
     color: inherit !important;
     -webkit-text-fill-color: var(--simple-name-fill) !important;
 }
-html body :is(.blog-post-entry .post-author-link, .blog-main-right-column--simple-retro .blog-profile-panel__name) .premium-crown-icon {
+html body :is(.blog-post-entry .post-author-link, .blog-profile-panel--simple .blog-profile-panel__name) .premium-crown-icon {
     color: var(--simple-crown) !important;
     filter: none;
     transform: none;

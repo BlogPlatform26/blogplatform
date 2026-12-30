@@ -428,6 +428,43 @@ def post_date_ink(theme, design):
     return _surface_ink(day, primary, reader["ink"]), _surface_ink(text, secondary, reader["ink"])
 
 
+def _premium_ink_on(surface):
+    backing = _luminance(surface) + 0.05
+    if backing / (_luminance("#835000") + 0.05) >= 4.5:
+        return "dark"
+    if (_luminance("#f1e2ac") + 0.05) / backing >= 4.5:
+        return "light"
+    return "solid"
+
+
+@register.simple_tag
+def simple_panel_palette(theme, design):
+    """Pattern and Image boxes are painted independently of the article."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    if theme not in {"simple_pattern", "simple_image"} or not isinstance(design, dict):
+        return None
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    surface = design.get("box_background_color")
+    if not _is_valid_hex_color(surface):
+        surface = defaults["box_background_color"]
+    surface = surface.strip().lower()
+    body = design.get("body_text_color")
+    if not _is_valid_hex_color(body):
+        body = defaults["body_text_color"]
+    body = _surface_ink(surface, body.strip())
+    title = defaults["box_title_color"]
+    return {
+        "surface": surface,
+        "body": body,
+        "link": _surface_ink(surface, "#3d6274", body),
+        "weekday": _surface_ink(surface, "#675e55", body),
+        "calendar": _surface_ink(surface, title, body) if design.get("box_title_color", title) == title else None,
+        "premium": _premium_ink_on(surface),
+        "custom": surface != defaults["box_background_color"],
+    }
+
+
 @register.simple_tag
 def premium_comment_ink(theme, design):
     """Choose a name gradient only on known comment backings."""
@@ -439,12 +476,7 @@ def premium_comment_ink(theme, design):
     if reader:
         # Custom reader cards have an opaque backing. The brightest dark
         # stop and the channel minima of the light stops bound the gradients.
-        backing = _luminance(reader["background"]) + 0.05
-        if backing / (_luminance("#835000") + 0.05) >= 4.5:
-            return "dark"
-        if (_luminance("#f1e2ac") + 0.05) / backing >= 4.5:
-            return "light"
-        return "solid"
+        return _premium_ink_on(reader["background"])
 
     # These themes paint an opaque comment card independently of the
     # article colors. Use the card even when the owner edits the article.

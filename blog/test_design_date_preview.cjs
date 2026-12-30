@@ -42,7 +42,7 @@ function preview(mobile = true, simple = false) {
         body: { dataset: {} },
         querySelector: selector => fields[selector.match(/^\[name="(.+)"\]$/)?.[1]],
         querySelectorAll(selector) {
-            if (selector.includes('[data-live-background-color]')) return [background];
+            if (selector.includes('[data-live-background-color]')) return [background, fields.box_background_color].filter(Boolean);
             if (selector === '[data-reset-card]') return [reset];
             return [];
         },
@@ -58,7 +58,7 @@ function preview(mobile = true, simple = false) {
         classList: { toggle(key, value) { sidebar[key] = value; } },
     };
     if (simple) {
-        window.designLiveEditorConfig.activeTemplate = 'simple_retro';
+        window.designLiveEditorConfig.activeTemplate = simple === true ? 'simple_retro' : simple;
         for (const part of ['blog', 'post', 'box']) {
             fields[part + '_title_color'] = { value: '#4a9aa6' };
             fields[part + '_title_size'] = { value: '24' };
@@ -69,10 +69,18 @@ function preview(mobile = true, simple = false) {
         Object.assign(nodes.editorDefaultDateStyle.dataset, {
             body: '#5c564d', defaultBody: '#5c564d', defaultSurface: '#fbfaf6',
         });
+        if (simple !== true) {
+            fields.box_title_color.value = window.designLiveEditorDefaults.box.color = '#4c5961';
+            nodes.editorDefaultDateStyle.dataset.defaultBox = '#fffefb';
+            nodes.editorDefaultDateStyle.dataset.body = '#57534e';
+            nodes.editor_box_background_color = fields.box_background_color = {
+                name: 'box_background_color', value: '#fffefb', addEventListener(type, fn) { this[type] = fn; },
+            };
+        }
         nodes.editorSimpleTitles = { textContent: JSON.stringify({ paper: '#2f6870' }) };
         nodes.editorReaderStyle = { content: { textContent: 'reader rules' } };
         contentDocument.querySelectorAll = selector => {
-            if (selector === '.blog-main-right-column--simple-retro') return [sidebar];
+            if (selector === '.blog-main-right-column--simple-retro' || selector === '.blog-main-layout-row') return [sidebar];
             const key = selector.includes('[id^="comments-"]') ? 'comments'
                 : selector.includes('.blog-post-entry h4') ? 'article' : '';
             return key ? [{ classList: { contains: () => false }, style: { setProperty(name, value) {
@@ -165,5 +173,29 @@ test('Retro sidebar follows unsaved paper, manual titles and reset without chang
         assert.equal(p.sidebar['has-custom-paper'], paper !== '#fbfaf6');
         assert.equal(p.sidebar['--box-title-color'], expected);
         assert.equal(p.fields.box_title_color.value, title);
+    }
+});
+
+test('Image and Pattern panels respond to box changes independently of article color', () => {
+    for (const theme of ['simple_image', 'simple_pattern']) {
+        const p = preview(true, theme);
+        const box = p.fields.box_background_color;
+        for (const [surface, title, ink, month] of [
+            ['#14283b', '#4c5961', '#ffffff', '#ffffff'],
+            ['#14283b', '#bf7040', '#ffffff', '#bf7040'],
+            ['#777777', '#4c5961', '#000000', '#000000'],
+            ['#fffefb', '#4c5961', '#57534e', '#4c5961'],
+        ]) {
+            p.fields.box_title_color.value = title;
+            box.value = surface;
+            box.input();
+            assert.equal(p.sidebar['--box-title-color'], title);
+            assert.equal(p.sidebar['--panel-text'], ink);
+            assert.equal(p.sidebar['--panel-month'], month);
+            assert.equal(p.sidebar['--panel-surface'], surface);
+            assert.equal(p.sidebar['--panel-arrow'], surface === '#fffefb' ? 'initial' : 'transparent');
+            assert.equal(p.fields.box_title_color.value, title);
+            assert.equal(p.background.value, p.background.defaultValue);
+        }
     }
 });

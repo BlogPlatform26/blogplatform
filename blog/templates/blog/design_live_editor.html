@@ -775,6 +775,7 @@
 <template id="editorDefaultDateStyle" data-day="{{ date_ink.0 }}" data-text="{{ date_ink.1 }}"
           data-body="{{ active_design_customization.body_text_color }}"
           data-default-body="{{ default_active_design_customization.body_text_color }}"
+          data-default-box="{{ default_active_design_customization.box_background_color }}"
           data-default-surface="{{ default_active_design_customization.content_background_color }}">
     {% include "blog/components/post_date_ink.html" with date_scope="html:has(#blogplatform-live-date-override-style)" day_ink="var(--preview-date-day)" text_ink="var(--preview-date-text)" surface=date_surface only %}
 </template>
@@ -827,6 +828,6 @@ window.designLiveEditorConfig = {
     }
 };
 </script>
-<script src="{% static 'blog/js/design_live_editor.js' %}?v=20261230-retro-sidebar"></script>
+<script src="{% static 'blog/js/design_live_editor.js' %}?v=20261230-simple-panels2"></script>
 </body>
 </html>

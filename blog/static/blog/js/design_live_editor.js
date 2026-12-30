@@ -287,6 +287,28 @@ document.addEventListener('DOMContentLoaded', function () {
         resizeIframe();
     }
 
+    function updateSimplePanels(doc, panel, title) {
+        const input = document.getElementById('editor_box_background_color');
+        if (!input) return;
+        const surface = input.value;
+        const { choose, premium } = previewSurfacePalette(surface, { body: panel.dataset.body });
+        const month = title === defaults.box.color.toLowerCase() ? choose(title) : title;
+        doc.querySelectorAll('.blog-main-layout-row').forEach(row => {
+            const style = row.style;
+            // The layout row has its own saved caption color below the body.
+            style.setProperty('--box-title-color', title);
+            style.setProperty('--panel-surface', surface);
+            style.setProperty('--panel-text', choose(panel.dataset.body));
+            style.setProperty('--panel-link', choose('#3d6274'));
+            style.setProperty('--panel-weekday', choose('#675e55'));
+            style.setProperty('--panel-month', month);
+            style.setProperty('--panel-arrow', surface === panel.dataset.defaultBox ? 'initial' : 'transparent');
+            style.setProperty('--panel-name', premium === 'solid' ? 'none' : 'var(--simple-name-' + premium + ')');
+            style.setProperty('--panel-name-fill', premium === 'solid' ? 'currentColor' : 'transparent');
+            style.setProperty('--panel-crown', premium === 'light' ? '#ffedac' : premium === 'dark' ? '#835000' : 'currentColor');
+        });
+    }
+
     function applyTitlePreviewValues() {
     const doc = getIframeDocument();
     if (!doc || !doc.body || !doc.documentElement) return;
@@ -310,9 +332,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const postSizeValue = String(postSize.value || '32').replace('px', '') + 'px';
     const boxSizeValue = String(boxSize.value || '13').replace('px', '') + 'px';
 
-    // Let Retro resolve box titles against the sidebar's current paper.
+    // Simple calendars and caption strips may have different backings.
     const retro = config.activeTemplate === 'simple_retro';
-    const boxInk = retro ? 'var(--box-title-color)' : boxColor.value;
+    const boxInk = simpleTitles ? 'var(--box-title-color)' : boxColor.value;
     let blogInk = blogColor.value;
     let postInk = postColor.value;
     let commentInk;
@@ -342,13 +364,15 @@ document.addEventListener('DOMContentLoaded', function () {
             if (postInk === defaults.post.color.toLowerCase()) {
                 postInk = paper ? simpleTitles.paper : choose(postInk);
             }
-            if (config.activeTemplate === 'simple_retro') {
+            if (retro) {
                 const ink = boxColor.value === defaults.box.color.toLowerCase()
                     ? choose(boxColor.value) : boxColor.value;
                 doc.querySelectorAll('.blog-main-right-column--simple-retro').forEach(column => {
                     column.classList.toggle('has-custom-paper', !paper);
                     column.style.setProperty('--box-title-color', ink);
                 });
+            } else {
+                updateSimplePanels(doc, panel, boxColor.value);
             }
             // Custom reader surfaces use their body ink independently of the title.
             commentInk = paper && panel.dataset.body === panel.dataset.defaultBody ? postInk : body;
@@ -453,7 +477,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function applyDirectLiveStyle(selector, styles) {
     doc.querySelectorAll(selector).forEach(function (element) {
       // Calendar arrows have their own font size on the published blog.
-      if (retro && element.classList.contains('calendar-month-nav-link')) return;
+      if (simpleTitles && element.classList.contains('calendar-month-nav-link')) return;
       Object.keys(styles).forEach(function (property) {
         element.style.setProperty(property, styles[property], 'important');
       });
@@ -738,7 +762,8 @@ updateDateEditorMode();
         function refreshBackground() {
             updateModeBlocks();
             updateBackgroundPreview();
-            if (input === headerInput || input.name === 'content_background_color') applyTitlePreviewValues();
+            if (input === headerInput || input.name === 'content_background_color' ||
+                (simpleTitles && input.name === 'box_background_color')) applyTitlePreviewValues();
             if (input.name === 'content_background_color') applyDatePreviewValues();
         }
         input.addEventListener('input', refreshBackground);

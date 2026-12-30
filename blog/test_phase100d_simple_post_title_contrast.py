@@ -103,3 +103,33 @@ class FactorySimplePostTitleContrastTests(TestCase):
                     else:
                         self.assertNotIn(rule, html)
                         self.assertIn("--box-title-color: " + title, html)
+
+    def test_simple_panel_colors_follow_box_background_independently_of_article(self):
+        for theme in ("simple_pattern", "simple_image"):
+            owner = User.objects.create_user(username="panel_" + theme)
+            owner.profile.template = theme
+            owner.profile.save(update_fields=["template"])
+            post = Post.objects.create(author=owner, title="Paper", content="<p>Story</p>", status="published")
+            for surface, expected, premium in (
+                ("#14283b", "#ffffff", "light"),
+                ("#777777", "#000000", None),
+                ("#fffefb", "#57534e", "dark"),
+            ):
+                with self.subTest(theme=theme, surface=surface):
+                    design = {"box_background_color": surface, "content_background_color": "#14283b"}
+                    set_blog_preferences(owner, {"design_customizations": {theme: design}})
+                    for url in (reverse("user_blog", args=[owner.username]), reverse("post_detail", args=[post.pk])):
+                        html = self.client.get(url, follow=True).content.decode()
+                        self.assertIn(".blog-main-right-column .blog-profile-panel--simple {", html)
+                        self.assertIn(f"--panel-surface: {surface};", html)
+                        self.assertIn(f"--panel-text: {expected};", html)
+                        gradient = f"var(--simple-name-{premium})" if premium else "none"
+                        self.assertIn(f"--panel-name: {gradient};", html)
+                        month = "#4c5961" if surface == "#fffefb" else expected
+                        self.assertIn(f"--panel-month: {month};", html)
+
+            design.update(box_background_color="#14283b", box_title_color="#bf7040")
+            set_blog_preferences(owner, {"design_customizations": {theme: design}})
+            html = self.client.get(reverse("user_blog", args=[owner.username]), follow=True).content.decode()
+            self.assertIn("--panel-month: var(--box-title-color);", html)
+            self.assertIn("--box-title-color: #bf7040;", html)
