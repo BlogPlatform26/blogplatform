@@ -312,3 +312,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2026-12-30 [Pattern and Image panels](simple_pattern_image_panels.md). U05 and U09, 192 pairs. Fixed 168 profile backing discrepancies, restored readable box content, matched calendar and title previews. Intentional desktop card padding, wrapping and color changes. Preserve the pagination guard. Continue reader actions, other custom and optional surfaces, device and gradient evidence, U08 and the full 37-design U01–U12 scope.
 
 2026-12-30 [Simple reader actions](simple_reader_actions.md). U05, 84 pairs. Following text minimum rose from 1.005 to 4.689 and menu icon minimum from 1.257 to 4.689. All 24 keyboard paths returned focus. Desktop color changes intentional, geometry preserved. Continue wide touch controls, other palettes and roles, physical input and gradient evidence, U08 and the full 37-design U01–U12 scope.
+
+2026-12-30 [Profile targets](wide_profile_controls.md). 42 pairs. Next fix Default right box excess of 14 px at 992. Retain U08, physical input and remaining 37 designs and U01–U12 scope.

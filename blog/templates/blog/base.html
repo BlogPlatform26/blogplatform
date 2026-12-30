@@ -4127,6 +4127,16 @@ body #globalNavbar .notif-badge {
     }
 }
 
+@media (max-width: 991.98px), (any-pointer: coarse) {
+    :is(.blog-profile-panel__actions, .magazin-profile-actions, .soho-profile-actions) :is(button, a[role="button"]) {
+        min-width: 48px;
+        min-height: 48px;
+    }
+    .blog-profile-panel__actions {
+        flex-wrap: wrap;
+    }
+}
+
 html body .post-actions :is(a, button):focus-visible,
 html body a.bp-all-comments:focus-visible,
 html body .comment-item :is(button, textarea, .bp-mention-link):focus-visible,
@@ -4134,14 +4144,14 @@ html body .comment-item .comment-header .comment-author > a:focus-visible,
 html body .comment-item.bp-modern-comment-item .comment-action-btn:focus-visible,
 html body .comment-row :is(button, textarea):focus-visible,
 html body .comment-row.bp-modern-comment-form-row textarea.form-control:focus-visible,
-html body .blog-profile-panel__actions :is(button, a):focus-visible {
+html body :is(.blog-profile-panel__actions, .magazin-profile-actions, .soho-profile-actions) :is(button, a):focus-visible {
     outline: 3px solid #163b76 !important;
     outline-offset: 2px !important;
     box-shadow: 0 0 0 5px white !important;
 }
 
 /* The profile menu can align flush with the left viewport edge. */
-html body .blog-profile-panel__actions .dropdown-item:focus-visible {
+html body :is(.blog-profile-panel__actions, .magazin-profile-actions, .soho-profile-actions) .dropdown-item:focus-visible {
     outline-offset: -4px !important;
     box-shadow: none !important;
 }

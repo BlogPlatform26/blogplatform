@@ -33,6 +33,12 @@ class CalendarResponsiveTargetsContractTests(TestCase):
                 content = response.content.decode()
 
                 self.assertEqual(response.status_code, 200)
+                self.assertRegex(
+                    content,
+                    r'@media \(max-width: 991.98px\), \(any-pointer: coarse\)\s*\{\s*'
+                    r':is\(\.blog-profile-panel__actions, \.magazin-profile-actions, \.soho-profile-actions\) '
+                    r':is\(button, a\[role="button"\]\)\s*\{\s*min-width: 48px;\s*min-height: 48px;',
+                )
                 self.assertIn("BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_START", content)
                 targets = content.split("BLOGPLATFORM_MOBILE_CALENDAR_TARGETS_START", 1)[1]
                 touch, archive = targets.split("@media (max-width: 991.98px) {", 1)

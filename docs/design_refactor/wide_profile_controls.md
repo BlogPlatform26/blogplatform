@@ -1,0 +1,5 @@
+# U05 profile controls
+
+42 paired signed-in lists at 320, 390, 768, 992 and 1440 by 900, including additional wide snapshots with only any-pointer coarse forced true. Simple Image, Magazin, Studio, Default, Planine and Retro. The first three included open menus. Tab, Enter, Tab and Escape returned focus across 21 paths per build. No submissions. The 320 Magazin viewport now contains the menu and trigger. Its long name wraps intentionally even on desktop (1440 row scroll width 381 to 241). Menu focus strengthened for Studio and Magazin.
+
+66 undersized touch readings became zero at 48 px minimum. Mouse desktop resting dimensions unchanged. Sampled child fills, backings, opacity and font sizes and weights matched. No final action overlaps or offscreen controls. Default right box still exceeds the document by 14 px at 992 with both inputs. Physical touch and detail variants remain separate. Restarted local snapshots after edits, logged out synthetic sessions, rolled back, closed tabs and reset viewport. Evidence in z/work/wide-profiles-{before,after,comparison}.json and wide-profiles-verified-*.txt.
