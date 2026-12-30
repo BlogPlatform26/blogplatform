@@ -2,6 +2,12 @@
 <style>
 {% article_palette blog.profile.template blog_preferences.active_design_customization as article %}
 {% if article %}
+{% if article.paper or article.heading %}
+.blog-post-entry .blog-rich-content {
+    {% if article.paper %}background-color: {{ article.paper }};{% endif %}
+    {% if article.heading %}--post-title-color: {{ article.heading }};{% endif %}
+}
+{% endif %}
 {% if article.ink %}
 .blog-post-entry .blog-rich-content {
     color: {{ article.ink }};
@@ -13,10 +19,6 @@
 }
 .blog-post-entry .blog-rich-content a[href]:hover {
     text-decoration-thickness: 2px;
-}
-.blog-post-entry .blog-rich-content a[href]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
 }
 {% endif %}
 

@@ -43,6 +43,50 @@ class PublishedContentLayoutTests(TestCase):
                 self.assertContains(response, "background-color:#202020")
         self.assertIsNone(article_palette("sumska_svjetlost", {}))
 
+    def test_text_only_articles_wrap_and_keep_custom_title_and_paper(self):
+        from blog.services import get_default_design_customizations, set_blog_preferences
+        from blog.templatetags.custom_tags import _luminance, article_palette
+
+        owner = User.objects.create_user(username="photo-article")
+        word = "Chapter" * 10
+        content = sanitize_post_html(
+            f'<h3><a href="/profile/"><strong>Title</strong></a></h3>'
+            f'<h4>{word}</h4><ul><li><a href="/profile/">{word}</a></li></ul>'
+        )
+        post = Post.objects.create(author=owner, title="Main", content=content, status="published")
+        for theme in ("iznad_oblaka", "nebeski_mir", "planine_u_magli", "vodopad_u_magli"):
+            owner.profile.template = theme
+            owner.profile.save(update_fields=["template"])
+            designs = get_default_design_customizations()
+            design = designs[theme]
+            palette = article_palette(theme, design)
+            paper = palette.get("paper", "#fff7fc")
+            for ink in (palette["heading"], palette["accent"]):
+                levels = [_luminance(value) + 0.05 for value in (paper, ink)]
+                self.assertGreaterEqual(max(levels) / min(levels), 4.5, theme)
+            if theme != "iznad_oblaka":
+                for field in ("body_text_color", "content_background_color"):
+                    self.assertIsNone(article_palette(theme, {**design, field: "#14283b"}))
+            for custom in (False, True):
+                if custom:
+                    design["post_title_color"] = "#123abc"
+                    self.assertNotIn("heading", article_palette(theme, design))
+                set_blog_preferences(owner, {"design_customizations": designs})
+                for name, arg in (("user_blog", owner.username), ("post_detail", post.pk)):
+                    with self.subTest(theme=theme, route=name, custom=custom):
+                        response = self.client.get(reverse(name, args=[arg]), follow=True)
+                        self.assertContains(response, word, count=2)
+                        css = " ".join(response.content.decode().split())
+                        self.assertIn(".blog-rich-content { overflow-wrap: anywhere; }", css)
+                        self.assertIn(".blog-rich-content a[href]:focus-visible", css)
+                        if "paper" in palette:
+                            self.assertIn(".blog-post-entry .blog-rich-content { background-color: "
+                                          + paper + ";", css)
+                        heading = "--post-title-color: " + palette["heading"] + ";"
+                        self.assertEqual(heading in css, not custom)
+                        if custom:
+                            self.assertIn("--post-title-color: #123abc;", css)
+
     def test_wide_editor_content_keeps_markup_in_posts_and_boxes(self):
         owner = User.objects.create_user(username="wide-editor-owner")
         content = sanitize_post_html(

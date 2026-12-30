@@ -222,8 +222,32 @@ def reader_palette(theme, design):
 @register.simple_tag
 def article_palette(theme, design):
     """Match inline links to the article surface, independently of navigation."""
-    if theme == "iznad_oblaka":
-        return {"accent": "#46527d"}
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    # Inner headings inherit the post title variable, but can sit on different paper.
+    if theme in {"iznad_oblaka", "nebeski_mir", "planine_u_magli", "vodopad_u_magli"}:
+        defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+        settings = design or {}
+
+        def factory(name):
+            return str(settings.get(name, defaults[name])).lower() == defaults[name].lower()
+
+        if theme == "iznad_oblaka":
+            palette = {"accent": "#46527d"}
+            if factory("post_title_color"):
+                palette["heading"] = "#514956"
+            return palette
+        if not factory("body_text_color") or not factory("content_background_color"):
+            return None
+        paper, accent = {
+            "nebeski_mir": ("#f1f5fb", "#36567c"),
+            "planine_u_magli": ("#f9fafc", "#43566c"),
+            "vodopad_u_magli": ("#f6f8f3", "#345541"),
+        }[theme]
+        palette = {"paper": paper, "accent": accent}
+        if factory("post_title_color"):
+            palette["heading"] = _surface_ink(paper, defaults["post_title_color"], accent)
+        return palette
     if theme == "polarna_svjetlost":
         return {"accent": "#0e5579"}
     if theme in {"simple_pattern", "simple_image", "simple_retro"}:

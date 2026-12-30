@@ -1,5 +1,16 @@
 {% comment %}Published editor HTML in posts and user boxes. Keep widget tables separate.{% endcomment %}
 <style>
+/* Long titles and links must wrap even in text-only posts. */
+.blog-rich-content {
+    overflow-wrap: anywhere;
+}
+.blog-rich-content a[href] {
+    scroll-margin-block: 8px;
+}
+.blog-rich-content a[href]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
 /* Oversized content must not set the minimum width of a grid track. */
 :is(.blog-rich-content, [class$="-box-content"]:not(.live-analytics-widget *)):has(img, table, pre) {
     contain: inline-size;
