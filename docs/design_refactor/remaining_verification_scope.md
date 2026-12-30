@@ -437,3 +437,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-30 [Simple reader actions](simple_reader_actions.md). U05, 84 pairs. Following text minimum rose from 1.005 to 4.689 and menu icon minimum from 1.257 to 4.689. All 24 keyboard paths returned focus. Desktop color changes intentional, geometry preserved. Continue wide touch controls, other palettes and roles, physical input and gradient evidence, U08 and the full 37-design U01–U12 scope.
 
 2026-12-30 [Profile targets](wide_profile_controls.md). 42 pairs. Next fix Default right box excess of 14 px at 992. Retain U08, physical input and remaining 37 designs and U01–U12 scope.
+
+2026-12-30 [Sidebar columns and titles](sidebar_columns_and_titles.md). U05 and U06, 96 pairs across six layouts. Document overflow fell from 36 cases to zero and title intrusions from 20 to zero. Intentional wrapping on narrow desktop columns and long content. Continue supported rich content in user boxes, other design families, U08, device and gradient checks within the full 37-design U01–U12 scope.

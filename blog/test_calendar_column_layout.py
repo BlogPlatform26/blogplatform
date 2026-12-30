@@ -44,6 +44,34 @@ class CalendarColumnLayoutTests(TestCase):
                 self.assertContains(response, "a.calendar-day:focus { scroll-margin-block: 8px; }", count=1)
                 self.assertContains(response, 'class="calendar-day calendar-day-has-post')
 
+    def test_fixed_sidebar_boxes_and_titles_fit_narrow_columns(self):
+        from blog.models import UserBox
+
+        UserBox.objects.create(
+            user=self.author, position="right", order=0, title="Panel" * 12,
+            content='<p><a href="/profile/">' + "Profil" * 12 + "</a></p>",
+        )
+        self.post.title = "Naslov" * 12
+        self.post.save(update_fields=["title"])
+        for theme in ("default", "classic", "dark", "default_right", "classic_right", "dark_right"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, self.post.title)
+                    self.assertContains(response, "Profil" * 12)
+                    css = " ".join(response.content.decode(response.charset).split())
+                    self.assertIn(
+                        ".sidebar-box:is(.sidebar-left-align, .sidebar-right-align) "
+                        "{ max-width: 100%; overflow-wrap: anywhere; }", css,
+                    )
+                    self.assertIn(".blog-post-header .blog-post-title { overflow-wrap: anywhere; }", css)
+                    self.assertIn(".sidebar-box-content a:focus-visible { outline: 2px solid currentColor;", css)
+
     def test_sidebar_space_is_reserved_only_for_left_layouts(self):
         for theme in ("default", "dark", "classic"):
             for suffix in ("", "_right"):
