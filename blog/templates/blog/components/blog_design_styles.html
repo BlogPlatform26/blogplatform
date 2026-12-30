@@ -1119,6 +1119,38 @@ textarea.form-control:focus {
     border-radius: 12px;
 }
 
+/* A long signature is a flex item. Allow both the item and Premium text to wrap. */
+.blog-post-entry .post-author-line,
+.blog-post-entry .post-author-link :is(.premium-name-wrap, .premium-username) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.blog-post-entry .post-author-link a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* The Retro identity and byline share the article surface. */
+{% premium_comment_ink blog.profile.template blog_preferences.active_design_customization as name_ink %}
+.blog-main-layout-row {
+    --simple-name-dark: linear-gradient(90deg, #6420b3, #97207f 45%, #835000);
+    --simple-name-light: linear-gradient(90deg, #f1e6ff, #ffe2ff 45%, #ffedac);
+    --simple-name-gradient: {% if name_ink == "solid" %}none{% elif name_ink == "light" %}var(--simple-name-light){% else %}var(--simple-name-dark){% endif %};
+    --simple-name-fill: {% if name_ink == "solid" %}currentColor{% else %}transparent{% endif %};
+    --simple-crown: {% if name_ink == "solid" %}currentColor{% elif name_ink == "light" %}#ffedac{% else %}#835000{% endif %};
+}
+html body :is(.blog-post-entry .post-author-link, .blog-main-right-column--simple-retro .blog-profile-panel__name) .premium-username {
+    background-image: var(--simple-name-gradient) !important;
+    color: inherit !important;
+    -webkit-text-fill-color: var(--simple-name-fill) !important;
+}
+html body :is(.blog-post-entry .post-author-link, .blog-main-right-column--simple-retro .blog-profile-panel__name) .premium-crown-icon {
+    color: var(--simple-crown) !important;
+    filter: none;
+    transform: none;
+}
+
 /* Phase 99d: color the actual author anchor, not just its wrapper. */
 .post-author-link,
 .post-author-link a,
@@ -1331,15 +1363,30 @@ textarea.form-control:focus {
     border-bottom: 1px solid rgba(125, 118, 105, 0.18) !important;
 }
 
+.blog-main-layout-row--simple-retro {
+    --retro-profile-ink: {{ article.ink|default:'#5c564d' }};
+    --retro-profile-link: {{ article.accent|default:'#2f6870' }};
+}
 .blog-main-right-column--simple-retro .blog-profile-panel__name {
-    color: #4ca1ae;
     font-size: 1rem;
+}
+.blog-main-right-column--simple-retro .blog-profile-panel :is(.blog-profile-panel__name, .blog-profile-panel__author-link) {
+    color: var(--retro-profile-link);
+    opacity: 1;
+}
+.blog-main-right-column--simple-retro .blog-profile-panel :is(.blog-profile-panel__name, .blog-profile-panel__author-link):is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+.blog-main-right-column--simple-retro .blog-profile-panel a:focus-visible {
+    outline: 2px solid var(--retro-profile-ink);
+    outline-offset: 2px;
 }
 
 .blog-main-right-column--simple-retro .blog-profile-panel__blog-name,
 .blog-main-right-column--simple-retro .blog-profile-panel__stats,
 .blog-main-right-column--simple-retro .blog-profile-panel__note {
-    color: #6e665c;
+    color: var(--retro-profile-ink);
+    opacity: 1;
     font-size: 0.84rem;
 }
 

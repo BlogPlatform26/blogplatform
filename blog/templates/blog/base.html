@@ -1402,84 +1402,7 @@ html body :is(.blog-post-entry, .soho-post-entry) {
     --bp-reader-accent: {{ reader.accent }};
     --bp-reader-bg: {{ reader.background }};
 }
-html body :is(.blog-post-entry, .soho-post-entry) :is(
-    .post-author-line,
-    .post-actions,
-    .vote-login,
-    .vote-results,
-    .vote-form,
-    [id^="comments-"] > h6,
-    [id^="comments-"] p.text-muted,
-    .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body,
-    .comment-row textarea.comment-textarea,
-    .comment-edit-form textarea.form-control
-) {
-    background: var(--bp-reader-bg) !important;
-    color: var(--bp-reader-ink) !important;
-    -webkit-text-fill-color: currentColor !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) :is(
-    .post-actions > span,
-    .vote-form .form-check-label,
-    .vote-results .poll-result > span,
-    .vote-results > strong,
-    .vote-results .quiz-results li,
-    .comment-header .comment-author,
-    .comment-item.bp-modern-comment-item .comment-time,
-    .comment-body .comment-text,
-    .comment-text .bp-comment-word
-) {
-    color: var(--bp-reader-ink) !important;
-    -webkit-text-fill-color: currentColor !important;
-    opacity: 1 !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) :is(
-    .post-author-link a,
-    .vote-login a,
-    a.bp-all-comments,
-    .post-actions a,
-    .post-actions button.btn-link,
-    .comment-header .comment-author a,
-    .comment-text a
-) {
-    color: var(--bp-reader-accent) !important;
-    -webkit-text-fill-color: currentColor !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) .vote-form button.blog-action-outline {
-    color: var(--bp-reader-accent) !important;
-    background: var(--bp-reader-bg) !important;
-    border-color: var(--bp-reader-accent) !important;
-    -webkit-text-fill-color: currentColor !important;
-    /* Inverting foreground and background through a fade loses all contrast. */
-    transition: none;
-}
-html body :is(.blog-post-entry, .soho-post-entry) .vote-form button.blog-action-outline:is(:hover, :active) {
-    background: var(--bp-reader-accent) !important;
-    color: var(--bp-reader-bg) !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) .post-actions i {
-    color: inherit !important;
-    -webkit-text-fill-color: currentColor !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) .comment-row textarea.comment-textarea::placeholder {
-    color: inherit !important;
-    opacity: 1 !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) :is(
-    .comment-row.bp-modern-comment-form-row textarea.comment-textarea,
-    .comment-edit-form textarea.form-control
-) {
-    border-color: var(--bp-reader-ink) !important;
-}
-html body :is(.blog-post-entry, .soho-post-entry) :is(
-    .post-actions a,
-    .post-actions button,
-    .comment-row textarea,
-    .comment-edit-form textarea
-):focus-visible {
-    outline: 2px solid var(--bp-reader-ink) !important;
-    outline-offset: 2px;
-}
+{% include "blog/components/reader_surfaces.html" %}
 {% endif %}
 {% if blog.profile.template == 'default' or blog.profile.template == 'default_right' %}
 @media (min-width: 576.01px) {
@@ -3659,6 +3582,8 @@ body,
 .blog-main-layout-row,
 .blog-posts-shell { --post-title-color: {{ simple_titles.post }}; }
 {% else %}
+/* Match the shared heading color on custom paper as well as the actual title. */
+.blog-post-entry .blog-rich-content { --post-title-color: {{ simple_titles.post }}; }
 html body .blog-post-entry .blog-post-title,
 html body .blog-post-entry .blog-post-title a {
     color: {{ simple_titles.post }} !important;

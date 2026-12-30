@@ -71,4 +71,8 @@ class FactorySimplePostTitleContrastTests(TestCase):
                             self.assertIn("--post-title-color: #345678", html)
                         else:
                             expected = "#4a9aa6" if theme == "simple_retro" else "#ffffff"
+                            self.assertIn(".blog-post-entry .blog-rich-content { --post-title-color: " + expected, html)
+                            if theme == "simple_retro":
+                                self.assertIn("--retro-profile-ink: #ffffff;", html)
+                                self.assertIn("--retro-profile-link: #ffffff;", html)
                             self.assertIn(rule + "\n    color: " + expected + " !important", html)

@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = readFileSync(join(__dirname, 'static/blog/js/design_live_editor.js'), 'utf8');
 
-function preview(mobile = true) {
+function preview(mobile = true, simple = false) {
     const properties = new Map();
     const style = { setProperty: (key, value) => properties.set(key, value) };
     const sheets = {};
@@ -52,8 +52,32 @@ function preview(mobile = true) {
         designLiveEditorDefaults: { date }, designLiveEditorConfig: { supportsBackgroundEditor: true },
         matchMedia: () => ({ matches: mobile }), addEventListener() {},
     };
+    const heading = {};
+    if (simple) {
+        window.designLiveEditorConfig.activeTemplate = 'simple_retro';
+        for (const part of ['blog', 'post', 'box']) {
+            fields[part + '_title_color'] = { value: '#4a9aa6' };
+            fields[part + '_title_size'] = { value: '24' };
+            window.designLiveEditorDefaults[part] = { color: '#4a9aa6' };
+        }
+        background.defaultValue = background.value = '#fbfaf6';
+        Object.assign(nodes.editorDefaultDateStyle.dataset, {
+            body: '#5c564d', defaultBody: '#5c564d', defaultSurface: '#fbfaf6',
+        });
+        nodes.editorSimpleTitles = { textContent: JSON.stringify({ paper: '#2f6870' }) };
+        nodes.editorReaderStyle = { content: { textContent: 'reader rules' } };
+        contentDocument.querySelectorAll = selector => {
+            const key = selector.includes('[id^="comments-"]') ? 'comments'
+                : selector.includes('.blog-post-entry h4') ? 'article' : '';
+            return key ? [{ style: { setProperty(name, value) {
+                if (name === '-webkit-text-fill-color') heading[key] = value;
+            } } }] : [];
+        };
+    }
     vm.runInNewContext(source, { document, window, setTimeout: fn => fn() });
-    return { fields, background, reset, frame: nodes.designLivePreviewFrame,
+    return { fields, background, reset, heading,
+        reader: () => sheets['design-live-editor-dynamic-style'].textContent,
+        frame: nodes.designLivePreviewFrame,
         ink: () => ['day', 'text'].map(key => properties.get('--preview-date-' + key)),
         css: () => sheets['blogplatform-live-date-override-style'].textContent };
 }
@@ -98,4 +122,25 @@ test('a temporary scrollbar cannot shrink the desktop preview on repeated edits'
         assert.equal(p.frame.style.width, Math.max(1360, width) + 'px');
     }
     assert.equal(preview().frame.style.width, '320px');
+});
+
+test('Simple preview matches paper, custom reader surface and return without saving', () => {
+    const p = preview(true, true);
+    assert.deepEqual(p.heading, { article: '#2f6870', comments: '#2f6870' });
+    p.background.value = '#14283b';
+    p.background.input();
+    assert.deepEqual(p.heading, { article: '#4a9aa6', comments: '#ffffff' });
+    assert.match(p.reader(), /reader rules/);
+    assert.match(p.reader(), /transition-property: box-shadow/);
+    assert.match(p.reader(), /--retro-profile-link: #ffffff/);
+    assert.match(p.reader(), /--simple-name-gradient: var\(--simple-name-light\)/);
+    p.background.value = '#777777';
+    p.background.change();
+    assert.deepEqual(p.heading, { article: '#000000', comments: '#000000' });
+    assert.match(p.reader(), /--simple-name-gradient: none/);
+    p.background.value = p.background.defaultValue;
+    p.background.input();
+    assert.doesNotMatch(p.reader(), /reader rules/);
+    assert.deepEqual(p.heading, { article: '#2f6870', comments: '#2f6870' });
+    assert.equal(p.fields.post_title_color.value, '#4a9aa6');
 });

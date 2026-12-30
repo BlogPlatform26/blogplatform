@@ -178,6 +178,39 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function readerPreviewCss(color) {
+        const panel = document.getElementById('editorDefaultDateStyle');
+        const sheet = document.getElementById('editorReaderStyle');
+        const input = document.getElementById('editor_content_background_color');
+        if (!simpleTitles || !panel || !sheet || !input || color === input.defaultValue.toLowerCase()) return '';
+
+        const retro = config.activeTemplate === 'simple_retro';
+        const { body, accent, premium } = previewSurfacePalette(color, panel.dataset);
+        const link = accent(retro ? '#2f6870' : '#3d6d86');
+        const factory = color === panel.dataset.defaultSurface && panel.dataset.body === panel.dataset.defaultBody;
+        // A factory page has no custom reader rules until the user edits its paper.
+        return `
+            ${factory ? '' : sheet.content.textContent}
+            html body .blog-main-layout-row {
+                --simple-name-gradient: ${premium === 'solid' ? 'none' : 'var(--simple-name-' + premium + ')'};
+                --simple-name-fill: ${premium === 'solid' ? 'currentColor' : 'transparent'};
+                --simple-crown: ${premium === 'light' ? '#ffedac' : premium === 'dark' ? '#835000' : 'currentColor'};
+            }
+            html body .blog-main-layout-row--simple-retro {
+                background-color: ${color};
+                --retro-profile-ink: ${body};
+                --retro-profile-link: ${link};
+            }
+            html body .blog-main-layout-row .blog-post-entry {
+                --bp-reader-ink: ${body};
+                --bp-reader-bg: ${color};
+                --bp-reader-accent: ${link};
+            }
+            .blog-post-entry .blog-rich-content { color: ${body}; }
+            .blog-post-entry .blog-rich-content a[href] { color: ${link}; }
+        `;
+    }
+
     function updateBackgroundPreview() {
         if (!config.supportsBackgroundEditor) return;
         const doc = getIframeDocument();
@@ -236,6 +269,9 @@ document.addEventListener('DOMContentLoaded', function () {
         updateSystemImagePreview();
 
         dynamicTag.textContent = `
+            ${readerPreviewCss(contentColor)}
+            /* Ink must switch in the same frame as the paper behind the like button. */
+            .blog-post-entry .post-actions button.btn-link { transition-property: box-shadow; }
             body { ${bodyCss} }
             body::before { ${beforeCss} }
             body::after { ${afterCss} }
@@ -276,6 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let blogInk = blogColor.value;
     let postInk = postColor.value;
+    let commentInk;
     let headerOverride = null;
     if (simpleTitles) {
         let headerSurface = 'transparent';
@@ -284,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
             headerSurface = simpleTitles.header_surface || 'transparent';
             if (changedHeader()) {
                 const color = headerInput.value;
-                const choose = previewSurfaceInk(color, { body: simpleTitles.header_tone }, color, 0);
+                const { choose } = previewSurfacePalette(color, { body: simpleTitles.header_tone });
                 headerOverride = choose(blogInk);
                 headerSurface = config.activeTemplate === 'simple_retro' || simpleTitles.keep_gradient
                     ? color : 'transparent';
@@ -296,10 +333,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const surface = document.getElementById('editor_content_background_color');
         const panel = document.getElementById('editorDefaultDateStyle');
-        if (surface && panel && postInk === defaults.post.color.toLowerCase()) {
-            postInk = surface.value === panel.dataset.defaultSurface
-                ? simpleTitles.paper
-                : previewSurfaceInk(surface.value, panel.dataset, surface.value, 0)(postInk);
+        if (surface && panel) {
+            const { choose, body } = previewSurfacePalette(surface.value, panel.dataset);
+            const paper = surface.value === panel.dataset.defaultSurface;
+            if (postInk === defaults.post.color.toLowerCase()) {
+                postInk = paper ? simpleTitles.paper : choose(postInk);
+            }
+            // Custom reader surfaces use their body ink independently of the title.
+            commentInk = paper && panel.dataset.body === panel.dataset.defaultBody ? postInk : body;
         }
     }
 
@@ -309,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function () {
         target.style.setProperty('--blog-title-size', blogSizeValue);
 
         target.style.setProperty('--post-title-font', postFont);
-        target.style.setProperty('--post-title-color', postColor.value);
+        target.style.setProperty('--post-title-color', postInk);
         target.style.setProperty('--post-title-size', postSizeValue);
 
         target.style.setProperty('--box-title-font', boxFont);
@@ -377,8 +418,8 @@ document.addEventListener('DOMContentLoaded', function () {
         .magazin-post-entry h4 a,
         .magazin-post-entry .blog-post-title {
             font-family: ${postFont} !important;
-            color: ${postColor.value} !important;
-            -webkit-text-fill-color: ${postColor.value} !important;
+            color: ${postInk} !important;
+            -webkit-text-fill-color: ${postInk} !important;
             font-size: ${postSizeValue} !important;
         }
 
@@ -428,8 +469,8 @@ document.addEventListener('DOMContentLoaded', function () {
     '.blog-post-entry h1, .blog-post-entry h1 *, .blog-post-entry h2, .blog-post-entry h2 *, .blog-post-entry h3, .blog-post-entry h3 *, .blog-post-entry h4, .blog-post-entry h4 *, .blog-post-entry h5, .blog-post-entry h5 *, .blog-post-entry h6, .blog-post-entry h6 *, .blog-post-entry h1 a, .blog-post-entry h1 a *, .blog-post-entry h2 a, .blog-post-entry h2 a *, .blog-post-entry h3 a, .blog-post-entry h3 a *, .blog-post-entry h4 a, .blog-post-entry h4 a *, .blog-post-entry h5 a, .blog-post-entry h5 a *, .blog-post-entry h6 a, .blog-post-entry h6 a *, .blog-post-title, .blog-post-title *, .blog-post-title a, .blog-post-title a *, .post-title, .post-title *, .post-title a, .post-title a *, .jus-post h4, .jus-post h4 *, .jus-post h4 a, .jus-post h4 a *, .jus-post .blog-post-title, .jus-post .blog-post-title *, .mj-post h4, .mj-post h4 *, .mj-post h4 a, .mj-post h4 a *, .mj-post .blog-post-title, .mj-post .blog-post-title *, .magazin-post-entry h4, .magazin-post-entry h4 *, .magazin-post-entry h4 a, .magazin-post-entry h4 a *, .magazin-post-entry .blog-post-title, .magazin-post-entry .blog-post-title *',
     {
       'font-family': postFont,
-      'color': postColor.value,
-      '-webkit-text-fill-color': postColor.value,
+      'color': postInk,
+      '-webkit-text-fill-color': postInk,
       'font-size': postSizeValue
     }
   );
@@ -445,10 +486,12 @@ document.addEventListener('DOMContentLoaded', function () {
   );
   if (simpleTitles) {
     applyDirectLiveStyle('.blog-page-subtitle', { opacity: headerOverride ? '1' : '0.82' });
-    applyDirectLiveStyle('.blog-post-title, .blog-post-title a', {
-      'color': postInk,
-      '-webkit-text-fill-color': postInk
-    });
+    if (commentInk) {
+      applyDirectLiveStyle('.blog-post-entry [id^="comments-"] > h6', {
+        'color': commentInk,
+        '-webkit-text-fill-color': commentInk
+      });
+    }
   }
   // BLOGPLATFORM_DIRECT_TITLE_STYLE_END
 
@@ -472,7 +515,7 @@ resizeIframe();
     }
 
     // Match the published date and title ink on Simple cards while the background is still unsaved.
-    function previewSurfaceInk(surface, palette, tint, amount) {
+    function previewSurfacePalette(surface, palette, tint = surface, amount = 0) {
         const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
         const luminance = rgb => rgb.reduce((sum, channel, i) => {
             const c = channel / 255;
@@ -496,7 +539,10 @@ resizeIframe();
         if (!readable(body, background, 4.5)) body = fallback(background);
         const choose = preferred =>
             [preferred, body].find(ink => readable(ink, backing, 4.57)) || fallback(backing);
-        return choose;
+        const accentInk = preferred => readable(preferred, background, 4.5) ? preferred : body;
+        const premium = background / luminance(channels('#835000')) >= 4.5 ? 'dark'
+            : luminance(channels('#f1e2ac')) / background >= 4.5 ? 'light' : 'solid';
+        return { choose, body, accent: accentInk, premium };
     }
 
     function defaultDateStyle(doc, style, effect, color1, color2) {
@@ -509,7 +555,7 @@ resizeIframe();
         const input = document.getElementById('editor_content_background_color');
         if (config.supportsBackgroundEditor && input) {
             // Simple Pattern and Image tint the whole card. Retro is inline.
-            const choose = previewSurfaceInk(input.value, panel.dataset, color2, style === 'card' ? 0.12 : 0);
+            const { choose } = previewSurfacePalette(input.value, panel.dataset, color2, style === 'card' ? 0.12 : 0);
             [day, text] = [choose(day), choose(text)];
         }
         doc.documentElement.style.setProperty('--preview-date-day', day);

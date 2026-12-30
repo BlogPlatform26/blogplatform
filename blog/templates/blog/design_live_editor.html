@@ -781,7 +781,10 @@
 {% endif %}
 {% endif %}
 {% simple_title_palette active_design_template active_design_customization as simple_titles %}
-{% if simple_titles %}{{ simple_titles|json_script:"editorSimpleTitles" }}{% endif %}
+{% if simple_titles %}
+{{ simple_titles|json_script:"editorSimpleTitles" }}
+<template id="editorReaderStyle">{% include "blog/components/reader_surfaces.html" %}</template>
+{% endif %}
 <script>
 window.designLiveEditorDefaults = {
     blog: {
@@ -824,6 +827,6 @@ window.designLiveEditorConfig = {
     }
 };
 </script>
-<script src="{% static 'blog/js/design_live_editor.js' %}?v=20261230-header"></script>
+<script src="{% static 'blog/js/design_live_editor.js' %}?v=20261230-reader2"></script>
 </body>
 </html>
