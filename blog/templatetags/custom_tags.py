@@ -251,7 +251,7 @@ def _surface_ink(background, *choices):
 @register.simple_tag
 def simple_title_palette(theme, design):
     """Provide the same factory overrides to published pages and editor resets."""
-    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
 
     if theme not in {"simple_pattern", "simple_image", "simple_retro"} or not isinstance(design, dict):
         return None
@@ -259,13 +259,24 @@ def simple_title_palette(theme, design):
     solid = {"simple_pattern": "#ffd561", "simple_image": "#c8b16b"}.get(theme)
     mode = design.get("header_background_mode")
     first = design.get("header_background_color_1")
+    tone = "#244d55" if theme == "simple_retro" else "#3f3128"
     header = None
     if mode == "color" and solid and first == solid:
-        header = "#3f3128"
+        header = tone
     elif (mode == "gradient" and defaults["header_background_mode"] == mode
           and first == defaults["header_background_color_1"]
           and design.get("header_background_color_2") == defaults["header_background_color_2"]):
-        header = "#244d55" if theme == "simple_retro" else "#000000"
+        header = tone if theme == "simple_retro" else "#000000"
+
+    # On a custom texture or gradient, protect only the text with the first
+    # stop. The rest of the header retains the selected layers and direction.
+    custom_header = header is None
+    header_surface = None
+    if custom_header and _is_valid_hex_color(first):
+        first = first.strip().lower()
+        header = _surface_ink(first, defaults["blog_title_color"], tone)
+        if theme == "simple_retro" or mode == "gradient":
+            header_surface = first
 
     paper = "#2f6870" if theme == "simple_retro" else "#2f6479"
     original = defaults["post_title_color"]
@@ -278,8 +289,10 @@ def simple_title_palette(theme, design):
     return {
         "header": header,
         "default_header": design.get("blog_title_color") == defaults["blog_title_color"],
-        "solid": solid,
-        "solid_ink": "#3f3128",
+        "custom_header": custom_header,
+        "header_surface": header_surface,
+        "header_tone": tone,
+        "keep_gradient": theme == "simple_image" and mode == "gradient",
         "paper": paper,
         "factory_surface": design.get("content_background_color") == defaults["content_background_color"],
         "post": post,

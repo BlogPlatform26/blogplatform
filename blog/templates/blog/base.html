@@ -3684,8 +3684,18 @@ html body .blog-post-entry .blog-post-title a {
     -webkit-text-fill-color: var(--blog-title-color) !important;
 }
 
+{% if simple_titles %}
+.blog-header-main--simple .blog-page-title a.blog-link,
+.blog-header-main--simple .blog-page-subtitle > span {
+    background-color: var(--simple-title-surface, transparent);
+}
+{% endif %}
 {% if simple_titles.header and simple_titles.default_header %}
-{% if blog.profile.template == 'simple_image' %}
+{% if simple_titles.custom_header %}
+{% if simple_titles.header_surface %}
+.blog-header-main--simple { --simple-title-surface: {{ simple_titles.header_surface }}; }
+{% endif %}
+{% elif blog.profile.template == 'simple_image' %}
 /* Phase 99e: preserve the default gold plaque with opaque, readable text. */
 {% elif blog.profile.template == 'simple_retro' %}
 /* Phase 99h: protect the default retro header on its pale textured gradient. */

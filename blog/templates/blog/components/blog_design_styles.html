@@ -1208,6 +1208,11 @@ textarea.form-control:focus {
         {% endif %}
 }
 
+.blog-header-main--simple-retro .blog-page-subtitle {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .blog-header-main--simple-retro .blog-page-title,
 .blog-header-main--simple-retro .blog-page-title a {
     color: var(--blog-title-color, #4ca1ae) !important;
@@ -1430,11 +1435,6 @@ textarea.form-control:focus {
 }
 
 @media (max-width: 767.98px) {
-    .blog-header-main--simple-retro {
-        min-height: 128px;
-        padding: 28px 20px 24px;
-    }
-
     .blog-main-layout-row--simple-retro {
         padding: 0 20px 24px;
     }
@@ -1452,6 +1452,9 @@ textarea.form-control:focus {
     }
 
     .blog-header-main--simple-retro {
+        flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
         padding: 20px 20px 18px;
     }
 

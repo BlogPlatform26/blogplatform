@@ -278,13 +278,22 @@ document.addEventListener('DOMContentLoaded', function () {
     let postInk = postColor.value;
     let headerOverride = null;
     if (simpleTitles) {
+        let headerSurface = 'transparent';
         if (blogInk === defaults.blog.color.toLowerCase()) {
             headerOverride = simpleTitles.header;
+            headerSurface = simpleTitles.header_surface || 'transparent';
             if (changedHeader()) {
-                headerOverride = headerInput.value === simpleTitles.solid ? simpleTitles.solid_ink : null;
+                const color = headerInput.value;
+                const choose = previewSurfaceInk(color, { body: simpleTitles.header_tone }, color, 0);
+                headerOverride = choose(blogInk);
+                headerSurface = config.activeTemplate === 'simple_retro' || simpleTitles.keep_gradient
+                    ? color : 'transparent';
             }
             if (headerOverride) blogInk = headerOverride;
         }
+        doc.querySelectorAll('.blog-header-main--simple').forEach(header => {
+            header.style.setProperty('--simple-title-surface', headerSurface);
+        });
         const surface = document.getElementById('editor_content_background_color');
         const panel = document.getElementById('editorDefaultDateStyle');
         if (surface && panel && postInk === defaults.post.color.toLowerCase()) {

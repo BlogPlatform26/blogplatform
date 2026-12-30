@@ -15,7 +15,7 @@
     {% endif %}
 </h2>
                 {% if blog.profile.blog_tagline %}
-                    <p class="blog-page-subtitle{% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %} text-white{% endif %}">{{ blog.profile.blog_tagline }}</p>
+                    <p class="blog-page-subtitle{% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %} text-white{% endif %}"><span>{{ blog.profile.blog_tagline }}</span></p>
                 {% endif %}
             </div>
         </div>
@@ -28,7 +28,7 @@
                     {{ blog|blog_link }}
                 </h2>
                 {% if blog.profile.blog_tagline %}
-                    <p class="blog-page-subtitle{% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %} text-white{% endif %}">{{ blog.profile.blog_tagline }}</p>
+                    <p class="blog-page-subtitle{% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %} text-white{% endif %}">{% if blog.profile.template == 'simple_pattern' or blog.profile.template == 'simple_image' %}<span>{{ blog.profile.blog_tagline }}</span>{% else %}{{ blog.profile.blog_tagline }}{% endif %}</p>
                 {% endif %}
             </div>
 
