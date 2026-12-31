@@ -63,6 +63,10 @@ html body .blog-rich-content blockquote a[href] {
     max-width: 100%;
     overflow-x: auto;
 }
+/* Finish scrolling to a table before a quick Shift+Tab can return to the link. */
+html:has(.bp-table-scroll:focus-visible) {
+    scroll-behavior: auto;
+}
 .bp-table-scroll:focus-visible {
     outline: 3px solid #163b76;
     outline-offset: 2px;

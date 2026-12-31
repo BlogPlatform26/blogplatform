@@ -199,4 +199,6 @@ class PublishedContentLayoutTests(TestCase):
                     self.assertContains(response, '<pre><code>sample_code</code></pre>', count=2)
                     self.assertContains(response, 'width="1200" height="800"', count=2)
                     self.assertContains(response, "Tablica s vodoravnim pomicanjem", count=1)
-                    self.assertContains(response, ".bp-table-scroll:focus-visible")
+                    self.assertContains(response, ".bp-table-scroll:focus-visible {")
+                    self.assertContains(response, "html:has(.bp-table-scroll:focus-visible) {\n"
+                                                  "    scroll-behavior: auto;")
