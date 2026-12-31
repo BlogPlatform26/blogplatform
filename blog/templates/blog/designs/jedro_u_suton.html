@@ -111,13 +111,12 @@ nav.navbar .dropdown-menu {
 .jus-post h4 a,
 .jus-post .blog-post-title {
     font-family: Georgia, "Times New Roman", serif;
-    color: #17100b !important;
     font-size: clamp(1.05rem, 1.45vw, 1.35rem);
     line-height: 1.15;
     text-decoration: none;
 }
 
-.jus-post h4 a:hover {
+.jus-post h4 a:hover:not(:where(.blog-rich-content *)) {
     color: #17100b !important;
 }
 
@@ -578,11 +577,9 @@ nav.navbar .dropdown-menu {
 
 /* BLOGPLATFORM_JEDRO_BLACK_TEXT_ONLY_START */
 .jus-theme,
-.jus-theme *,
 .jus-shell,
-.jus-shell *,
 .jus-post,
-.jus-post *,
+:is(.jus-theme, .jus-shell, .jus-post) :not(:where(.blog-rich-content *)),
 .jus-section,
 .jus-section *,
 .jus-box-content,
@@ -607,19 +604,8 @@ nav.navbar .dropdown-menu {
     -webkit-text-fill-color: currentColor !important;
 }
 
-.jus-post h1,
-.jus-post h2,
-.jus-post h3,
-.jus-post h4,
-.jus-post h5,
-.jus-post h6,
-.jus-post h1 *,
-.jus-post h2 *,
-.jus-post h3 *,
-.jus-post h4 *,
-.jus-post h5 *,
-.jus-post h6 *,
-.jus-post h4 a,
+.jus-post :is(h1, h2, h3, h4, h5, h6):not(:where(.blog-rich-content *)),
+.jus-post :is(h1, h2, h3, h4, h5, h6) :not(:where(.blog-rich-content *)),
 .jus-post .blog-post-title {
     color: #17100b !important;
     -webkit-text-fill-color: #17100b !important;
@@ -640,7 +626,7 @@ nav.navbar .dropdown-menu {
 }
 
 .jus-theme a,
-.jus-theme a *,
+.jus-theme a :not(:where(.blog-rich-content *)),
 .post-actions a,
 .post-actions a *,
 .bp-mention-link {
@@ -653,6 +639,13 @@ nav.navbar .dropdown-menu {
 .bp-mention-link:hover {
     color: #042b73 !important;
     -webkit-text-fill-color: #042b73 !important;
+}
+/* Let sanitized inline colors win, including inside emphasis and links. */
+.jus-post .blog-rich-content :where(p, li, blockquote, div, span, strong, em) {
+    color: inherit;
+}
+.jus-post .blog-rich-content * {
+    -webkit-text-fill-color: currentColor !important;
 }
 /* BLOGPLATFORM_JEDRO_BLACK_TEXT_ONLY_END */
 

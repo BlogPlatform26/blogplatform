@@ -3507,11 +3507,18 @@ body,
     font-size: var(--blog-title-size) !important;
 }
 
+/* Jedro article subheadings use title typography but allow inline editor ink. */
+.jus-post .blog-rich-content h4 {
+    font-family: var(--post-title-font) !important;
+    font-size: var(--post-title-size) !important;
+    color: var(--post-title-color);
+}
+
 .blog-post-entry > .d-flex h4,
 .blog-post-entry h4.mb-0,
 .blog-post-title,
 .blog-post-title a,
-.jus-post h4,
+.jus-post h4:not(:where(.blog-rich-content h4)),
 .jus-post h4 a,
 .jus-post .blog-post-title,
 .mj-post h4,
@@ -3662,7 +3669,7 @@ html body .blog-header-main--simple .blog-page-subtitle {
 .blog-post-title a,
 .post-title,
 .post-title a,
-.jus-post h4,
+.jus-post h4:not(:where(.blog-rich-content h4)),
 .jus-post h4 a,
 .jus-post .blog-post-title,
 .mj-post h4,

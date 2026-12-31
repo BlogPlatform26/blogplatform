@@ -56,6 +56,30 @@ class JedroUSutonContrastContractTests(TestCase):
                 self.assertIn("background: #fff7e9 !important;", content)
                 self.assertIn("color: #7a331f !important;", content)
 
+    def test_article_editor_colors_can_override_the_factory_ink(self):
+        from blog.html_sanitizer import sanitize_post_html
+
+        self.author.profile.template = "jedro_u_suton"
+        self.author.profile.save(update_fields=["template"])
+        style = 'style="color:#ffdc00;background-color:#202020;"'
+        self.post.content = sanitize_post_html(
+            f'<h4 {style}><strong>Heading</strong></h4>'
+            f'<p {style}><em>Text</em></p>'
+            f'<p><a href="/profile/"><span {style}>Profile</span></a></p>'
+        )
+        self.post.save(update_fields=["content"])
+        for url in (reverse("user_blog", args=[self.author.username]),
+                    reverse("post_detail", args=[self.post.pk])):
+            with self.subTest(url=url):
+                html = self.client.get(url, follow=True).content.decode()
+                self.assertIn(self.post.content, html)
+                self.assertEqual(html.count(".jus-post h4:not(:where(.blog-rich-content h4))"), 2)
+                self.assertIn(".jus-post .blog-rich-content h4 {", html)
+                css = " ".join(html.split())
+                self.assertIn(":is(.jus-theme, .jus-shell, .jus-post) :not(:where(.blog-rich-content *))", css)
+                self.assertIn(".jus-theme a :not(:where(.blog-rich-content *))", css)
+                self.assertIn(".jus-post .blog-rich-content * { -webkit-text-fill-color: currentColor", css)
+
     def test_existing_mobile_comment_palette_is_preserved(self):
         self.author.profile.template = "jedro_u_suton"
         self.author.profile.save(update_fields=["template"])

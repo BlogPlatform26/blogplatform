@@ -23,7 +23,7 @@ Reconciled 2026-12-26. U01 through U07 and U09 through U12 have representative e
 - [Zlatno desktop archive](zlatno_desktop_archive_surface.md) is closed by831a711; its calendar/profile photo zones remain open. Do not repeat the archive repair.
 - True factory Default fixture2680 has [baseline](factory_default_baseline.md), [phone flow](factory_default_phone_flow.md), [populated containment](default_populated_containment.md) and [date-year contrast](default_date_contrast.md) evidence. See the [Default keyboard results](factory_default_keyboard.md). Gradient raster evidence remains open.
 - For new app changes retain paired320/390/768/1440 actual child fill/backing/font/local overflow/overlap, safe interactions, check/migration/fullsuite and inspected viewport evidence. New failures must be fixed and rechecked; narrow passes cannot close a whole row.
-- See the [current design index](current_design_evidence.md) for all 37 catalog keys. The [December 31 article run](dark_photo_articles.md) passed 423 Django and 42 Node tests. Earlier counts describe their own revisions.
+- See the [current design index](current_design_evidence.md) for all 37 catalog keys. The [December 31 Jedro run](jedro_editor_colors.md) passed 425 Django and 42 Node tests. Earlier counts describe their own revisions.
 
 ## Current photographic-calendar evidence
 
@@ -326,3 +326,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2026-12-31 [Dark photo articles](dark_photo_articles.md). U05 and U07, 32 factory pairs plus 16 override pairs. Minimum ordinary link contrast 11.695. All 64 focus and hover samples passed. Asfaltni quote hover confirmed at 320 and 390. Desktop article backing and link colors changed intentionally. Keep remaining roles, U08, physical device and gradient checks open across 37 designs and U01–U12.
 
 2026-12-31 [Photo article links](photo_article_links.md). Across the remaining 14 designs checked list text at 320 and focus and hover at 390. Five designs received contrast repairs with 60 pairs and 80 interaction checks at four widths. The nine unchanged designs have narrower evidence. Reuse earlier measurements for those nine before checking outstanding detail, wider and custom cases. Keep gradients, physical device evidence, U08 and the full 37-design and U01–U12 scope open.
+
+2026-12-31 [Jedro editor colors](jedro_editor_colors.md). Completed the remaining nine factory article list and detail comparisons by reusing nine phone results and adding 63 views. Fixed forced dark ink on authored backgrounds in Jedro, including desktop. All 16 pairs retained geometry, fonts and control measurements. Keep rapid Retro table focus at 320, gradient and device evidence, custom and role variants, U08 and the full 37-design and U01–U12 scope open.
