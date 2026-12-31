@@ -10,6 +10,9 @@
     outline: 2px solid rgba(255, 255, 255, 0.45);
     outline-offset: 4px;
 }
+#comments-detail > h6 {
+    scroll-margin-top: 8px;
+}
 /* BLOGPLATFORM_COMMENT_ANCHOR_SCROLL_END */
 /* BP modern shared comments — phase26b start */
 .comment-item.bp-modern-comment-item {
@@ -618,7 +621,7 @@ html:has(.bp-modern-comment-form-row textarea:focus) {
 </style>
 <div class="mt-5" id="comments-{% if is_detail %}detail{% else %}{{ post.id }}{% endif %}">
 
-  <h6>Komentari:</h6>
+  <h6{% if is_detail %} tabindex="-1"{% endif %}>Komentari:</h6>
 
   {% if post.author.profile.show_post_comments %}
 

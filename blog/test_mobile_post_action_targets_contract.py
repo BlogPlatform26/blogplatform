@@ -47,6 +47,19 @@ class MobilePostActionTargetsContractTests(TestCase):
         self.assertIn("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", content)
         self.assertIn('class="text-decoration-none js-scroll-to-comments"', content)
 
+    def test_comments_jump_targets_only_the_detail_heading(self):
+        for theme in ("default", "ponocna_elegancija", "jedro_u_suton"):
+            with self.subTest(theme=theme):
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=["template"])
+                listing = self.client.get(reverse("user_blog", args=[self.author.username]))
+                detail = self.client.get(reverse("post_detail", args=[self.post.pk]), follow=True)
+                self.assertContains(listing, "<h6>Komentari:</h6>")
+                self.assertNotContains(listing, '<h6 tabindex="-1">Komentari:</h6>')
+                self.assertContains(detail, '<h6 tabindex="-1">Komentari:</h6>', count=1)
+                self.assertContains(detail, "#comments-detail > h6:focus-visible")
+                self.assertContains(detail, "heading.focus({ preventScroll: true })")
+
     def test_like_label_agrees_with_style_on_list_and_detail(self):
         reader = User.objects.create_user(username="like-reader")
         self.client.force_login(reader)
