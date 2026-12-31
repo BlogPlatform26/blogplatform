@@ -53,6 +53,24 @@ class DesignSettingsMobileTouchContractTests(TestCase):
                 self.assertContains(page, f'<label for="{name}"')
                 self.assertContains(page, f'<select id="{name}"')
 
+    def test_widget_positions_keep_short_labels_and_round_trip(self):
+        self.client.force_login(self.owner)
+        url = reverse("blog_settings") + "?tab=postavke&settings_tab=posjetitelji"
+        for value, label in (
+            ("left_top", "Lijevo gore"),
+            ("left_bottom", "Lijevo dolje"),
+            ("footer_full", "Iznad podnožja"),
+            ("right_top", "Desno gore"),
+            ("right_bottom", "Desno dolje"),
+        ):
+            with self.subTest(value=value):
+                self.client.post(url, {"analytics_widget_side": value})
+                self.assertEqual(get_blog_preferences(self.owner)["analytics_widget_side"], value)
+                page = self.client.get(url)
+                self.assertContains(page, f'<option value="{value}" selected>{label}</option>', html=True)
+                self.assertContains(page, 'name="analytics_widget_side" aria-describedby="widgetPlacementHelp"')
+                self.assertContains(page, 'id="widgetPlacementHelp"', count=1)
+
     def test_keyboard_picker_uses_one_radio_per_design_and_persists_choice(self):
         self.client.force_login(self.owner)
         url = reverse("blog_settings") + "?tab=dizajn&design_tab=predlosci"

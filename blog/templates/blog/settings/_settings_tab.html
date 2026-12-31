@@ -270,14 +270,14 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label for="analytics_widget_side" class="form-label">Položaj widgeta na blogu</label>
-                        <select id="analytics_widget_side" class="form-select" name="analytics_widget_side">
+                        <select id="analytics_widget_side" class="form-select" name="analytics_widget_side" aria-describedby="widgetPlacementHelp">
                             <option value="right_top" {% if blog_preferences.analytics_widget_side == 'right_top' %}selected{% endif %}>Desno gore</option>
                             <option value="right_bottom" {% if blog_preferences.analytics_widget_side == 'right_bottom' %}selected{% endif %}>Desno dolje</option>
-                            <option value="left_top" {% if blog_preferences.analytics_widget_side == 'left_top' %}selected{% endif %}>Lijevo gore (ispod kalendara i arhive)</option>
-                            <option value="left_bottom" {% if blog_preferences.analytics_widget_side == 'left_bottom' %}selected{% endif %}>Lijevo dolje (ispod boxeva)</option>
-                            <option value="footer_full" {% if blog_preferences.analytics_widget_side == 'footer_full' %}selected{% endif %}>Na dnu iznad footera (cijelom širinom)</option>
+                            <option value="left_top" {% if blog_preferences.analytics_widget_side == 'left_top' %}selected{% endif %}>Lijevo gore</option>
+                            <option value="left_bottom" {% if blog_preferences.analytics_widget_side == 'left_bottom' %}selected{% endif %}>Lijevo dolje</option>
+                            <option value="footer_full" {% if blog_preferences.analytics_widget_side == 'footer_full' %}selected{% endif %}>Iznad podnožja</option>
                         </select>
-                        <div class="small text-muted mt-2">Lijevo gore je ispod kalendara i arhive, lijevo dolje je ispod boxeva, a donja varijanta ide u jedan široki red iznad footera.</div>
+                        <div class="small text-muted mt-2" id="widgetPlacementHelp">Lijevo gore widget je ispod kalendara i arhive, a lijevo dolje ispod boxeva. Iznad podnožja zauzima cijelu širinu.</div>
                     </div>
                     <div class="col-md-6">
                         <label for="analytics_stat_card_size" class="form-label">Veličina kartica s brojevima</label>
@@ -332,6 +332,11 @@
         .account-relations .btn-outline-warning {
             --bs-btn-color: #784700;
             --bs-btn-border-color: #995c00;
+        }
+        .account-action, .account-relations button {
+            scroll-margin-block: 8px;
+            /* Keep text legible when the foreground and background swap. */
+            transition: none;
         }
         .account-relations button:focus-visible { outline: 3px solid #163b76; outline-offset: 2px; }
         @media (max-width: 991.98px) {
