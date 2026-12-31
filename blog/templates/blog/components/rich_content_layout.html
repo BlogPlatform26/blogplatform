@@ -1,4 +1,6 @@
 {% comment %}Published editor HTML in posts and user boxes. Keep widget tables separate.{% endcomment %}
+{% load custom_tags %}
+{% photo_article_surface blog.profile.template blog_preferences.active_design_customization as photo_surface %}
 <style>
 /* Long titles and links must wrap even in text-only posts. */
 .blog-rich-content {
@@ -11,6 +13,24 @@
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
+{% if photo_surface %}
+/* Extend the reading surface around the focus outline without moving text. */
+.blog-rich-content:not(:empty) {
+    background-color: {{ photo_surface.paper }};
+    border-radius: 4px;
+    box-shadow: 0 0 0 6px {{ photo_surface.paper }};
+}
+.blog-rich-content a[href]:not(blockquote a) {
+    color: {{ photo_surface.accent }};
+    text-decoration: underline;
+}
+.blog-rich-content a[href]:hover {
+    text-decoration-thickness: 2px;
+}
+.blog-rich-content a[href] :is(strong, em, span) {
+    color: inherit;
+}
+{% endif %}
 /* The quote uses pale paper even on dark cards. Preserve inline editor colors. */
 html body .blog-rich-content blockquote :is(p, li, div, span, strong, em) {
     color: inherit;

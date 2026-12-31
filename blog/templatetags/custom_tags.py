@@ -220,6 +220,27 @@ def reader_palette(theme, design):
 
 
 @register.simple_tag
+def photo_article_surface(theme, design):
+    """Match the article to its theme's solid reading surfaces on dark photos."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    surfaces = {
+        "misticno_jezero": ("#2a123e", "#ffe7be"),
+        "staza_prema_vrhovima": ("#2a2119", "#ffd89c"),
+        "ponocna_elegancija": ("#090f1c", "#f0dfb1"),
+        "neonski_grad": ("#0b081d", "#8de4ff"),
+    }
+    if theme not in surfaces or not isinstance(design, dict):
+        return None
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    for key in ("body_text_color", "content_background_color"):
+        if str(design.get(key, defaults[key])).strip().lower() != defaults[key].lower():
+            return None
+    paper, accent = surfaces[theme]
+    return {"paper": paper, "accent": accent}
+
+
+@register.simple_tag
 def article_palette(theme, design):
     """Match inline links to the article surface, independently of navigation."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS

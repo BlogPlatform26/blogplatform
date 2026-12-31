@@ -445,3 +445,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-31 [Photo article bodies](photo_article_body.md). U05 and U07. In 64 pairs, local overflow fell from 64 to zero and escaped links from 36 to zero. Factory cloud heading contrast rose from 1.019 to 8.190. Main titles and article widths stayed fixed. Intentional desktop wrapping, reading surfaces and focus. Keep other photo families, custom settings, rapid Retro focus, U08, device and gradient checks open within the 37-design U01–U12 scope.
 
 2026-12-31 [Quoted sources](quoted_sources.md). 112 pairs, source contrast 8.230. Continue ordinary links and headings on Mistično, Staza, Ponoćna and Neon, Asfaltni narrow hover, U08 and remaining 37 designs and U01–U12.
+
+2026-12-31 [Dark photo articles](dark_photo_articles.md). U05 and U07, 32 factory pairs plus 16 override pairs. Minimum ordinary link contrast 11.695. All 64 focus and hover samples passed. Asfaltni quote hover confirmed at 320 and 390. Desktop article backing and link colors changed intentionally. Keep remaining roles, U08, physical device and gradient checks open across 37 designs and U01–U12.

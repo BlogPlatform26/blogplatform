@@ -87,6 +87,41 @@ class PublishedContentLayoutTests(TestCase):
                         if custom:
                             self.assertIn("--post-title-color: #123abc;", css)
 
+    def test_dark_photo_articles_keep_heading_and_editor_overrides(self):
+        from blog.services import get_default_design_customizations, set_blog_preferences
+        from blog.templatetags.custom_tags import _luminance, photo_article_surface
+
+        owner = User.objects.create_user(username="photo-article-reader")
+        content = sanitize_post_html(
+            '<h3><a href="/profile/"><strong>Chapter</strong></a></h3>'
+            '<p><a href="/profile/"><span style="color:#ffdc00;background-color:#202020">'
+            'Editor choice</span></a></p>'
+        )
+        post = Post.objects.create(author=owner, title="Main", content=content, status="published")
+        for theme in ("misticno_jezero", "staza_prema_vrhovima", "ponocna_elegancija", "neonski_grad"):
+            owner.profile.template = theme
+            owner.profile.save(update_fields=["template"])
+            designs = get_default_design_customizations()
+            design = designs[theme]
+            palette = photo_article_surface(theme, design)
+            for ink in (design["body_text_color"], design["post_title_color"], palette["accent"]):
+                levels = [_luminance(value) + 0.05 for value in (palette["paper"], ink)]
+                self.assertGreaterEqual(max(levels) / min(levels), 4.5, theme)
+            for key in ("body_text_color", "content_background_color"):
+                self.assertIsNone(photo_article_surface(theme, {**design, key: "#14283b"}))
+            design["post_title_color"] = "#ffe991"
+            set_blog_preferences(owner, {"design_customizations": designs})
+            for name, arg in (("user_blog", owner.username), ("post_detail", post.pk)):
+                with self.subTest(theme=theme, route=name):
+                    response = self.client.get(reverse(name, args=[arg]), follow=True)
+                    css = " ".join(response.content.decode().split())
+                    self.assertIn(".blog-rich-content:not(:empty) { background-color: "
+                                  + palette["paper"] + ";", css)
+                    self.assertIn("a[href]:not(blockquote a) { color: " + palette["accent"], css)
+                    self.assertIn("--post-title-color: #ffe991;", css)
+                    self.assertIn("color:#ffdc00;background-color:#202020", css)
+        self.assertIsNone(photo_article_surface("asfaltni_plamen", {}))
+
     def test_quote_link_and_emphasis_use_the_light_quote_surface(self):
         owner = User.objects.create_user(username="quote-reader")
         content = sanitize_post_html(
