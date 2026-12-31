@@ -1,3 +1,7 @@
+## Current evidence
+
+Use the [December 31 catalog index](current_design_evidence.md) for newer checks across all 37 registered designs and the [journey matrix](current_user_journey_matrix.md) for user flows. Counts below describe earlier audit stages.
+
 [Phase100t](phase100t_vodopad_planine_comment_dates.md) zatvara timestamp P1 Vodopad/Planine: svih32 datuma u16 stanja ima7.35:1 na neprozirnoj lokalnoj podlozi;geometrija i postojeci local overflow identicni100s. Naslovi/komentari/kalendari i druge fotozone jos otvoreni.
 
 [Phase100s](phase100s_vodopad_planine_current_matrix.md) dodaje16 aktualnih stanja Vodopad/Planine s2komentara: timestamp P1 3.42-3.96, uski naslov/comment overflow i tablet kalendari jos otvoreni. Obuhvat15/37 nije15 prolaznih;ostalih22 posebna dizajna trebaju novu matricu. Aplikacija nepromijenjena.

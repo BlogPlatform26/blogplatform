@@ -21,9 +21,9 @@ Reconciled 2026-12-26. U01 through U07 and U09 through U12 have representative e
 
 - All37 design series are coverage, not passes. Remaining photo surfaces, desktop targets, custom palettes and authenticated/optional content stay in [remaining scope](remaining_verification_scope.md).
 - [Zlatno desktop archive](zlatno_desktop_archive_surface.md) is closed by831a711; its calendar/profile photo zones remain open. Do not repeat the archive repair.
-- True factory Default fixture2680 has [baseline](factory_default_baseline.md), [phone flow](factory_default_phone_flow.md), [populated containment](default_populated_containment.md) and [date-year contrast](default_date_contrast.md) evidence. Full keyboard and gradient raster remain open.
+- True factory Default fixture2680 has [baseline](factory_default_baseline.md), [phone flow](factory_default_phone_flow.md), [populated containment](default_populated_containment.md) and [date-year contrast](default_date_contrast.md) evidence. See the [Default keyboard results](factory_default_keyboard.md). Gradient raster evidence remains open.
 - For new app changes retain paired320/390/768/1440 actual child fill/backing/font/local overflow/overlap, safe interactions, check/migration/fullsuite and inspected viewport evidence. New failures must be fixed and rechecked; narrow passes cannot close a whole row.
-- Latest committed form/filter validation:251 tests155.786s for993c789. Calendar-detail validation has253 tests98.515s/check/migrations green and four-width canonical recovery/preservation evidence below. This reconciliation adds no test run. Whole-project completion requires all outstanding cells and the37-design proof matrix.
+- See the [current design index](current_design_evidence.md) for all 37 catalog keys. The [December 31 article run](dark_photo_articles.md) passed 423 Django and 42 Node tests. Earlier counts describe their own revisions.
 
 ## Current photographic-calendar evidence
 

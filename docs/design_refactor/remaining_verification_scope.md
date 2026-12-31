@@ -1,4 +1,6 @@
-## Current scope on 2026-12-30
+## Current scope on 2026-12-31
+
+Use the [37-design index](current_design_evidence.md) for comment input coverage and selected interaction evidence.
 
 See [current priorities](current_acceptance_next.md) and [journey evidence](current_user_journey_matrix.md). Later dated results supersede the corresponding historical entries below. Keep all other requirements open.
 
