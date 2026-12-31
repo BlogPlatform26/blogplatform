@@ -122,6 +122,44 @@ class PublishedContentLayoutTests(TestCase):
                     self.assertIn("color:#ffdc00;background-color:#202020", css)
         self.assertIsNone(photo_article_surface("asfaltni_plamen", {}))
 
+    def test_photo_links_keep_solid_backings_and_respect_custom_palettes(self):
+        from blog.services import get_default_design_customizations, set_blog_preferences
+        from blog.templatetags.custom_tags import _luminance, photo_article_surface
+
+        owner = User.objects.create_user(username="photo-link-reader")
+        post = Post.objects.create(author=owner, title="Links", status="published",
+                                   content='<p><a href="/profile/">Profile</a></p>')
+        defaults = get_default_design_customizations()
+        for theme, existing, body_ink in (
+            ("litica_noci", "#000000", "#d7e4ff"),
+            ("podvodna_tisina", "#010611", "#d5e5ff"),
+            ("nebeska_klasika", None, "#554a44"),
+            ("ruzicasti_vrt", None, "#66575a"),
+            ("stara_aleja", None, "#f7ede0"),
+        ):
+            with self.subTest(theme=theme):
+                owner.profile.template = theme
+                owner.profile.save(update_fields=["template"])
+                design = defaults[theme]
+                palette = photo_article_surface(theme, design)
+                self.assertEqual(palette["paper"] is None, existing is not None)
+                paper = existing or palette["paper"]
+                for ink in (body_ink, palette["accent"]):
+                    levels = [_luminance(value) + 0.05 for value in (paper, ink)]
+                    self.assertGreaterEqual(max(levels) / min(levels), 4.5)
+                for key in ("body_text_color", "content_background_color"):
+                    self.assertIsNone(photo_article_surface(theme, {**design, key: "#14283b"}))
+                rule = ".blog-rich-content a[href]:not(blockquote a) { color: " + palette["accent"]
+                for name, arg in (("user_blog", owner.username), ("post_detail", post.pk)):
+                    response = self.client.get(reverse(name, args=[arg]), follow=True)
+                    css = " ".join(response.content.decode().split())
+                    self.assertIn(rule, css)
+                    self.assertEqual(".blog-rich-content:not(:empty)" in css, existing is None)
+                custom = {**design, "body_text_color": "#14283b"}
+                set_blog_preferences(owner, {"design_customizations": {theme: custom}})
+                response = self.client.get(reverse("post_detail", args=[post.pk]), follow=True)
+                self.assertNotIn(rule, " ".join(response.content.decode().split()))
+
     def test_quote_link_and_emphasis_use_the_light_quote_surface(self):
         owner = User.objects.create_user(username="quote-reader")
         content = sanitize_post_html(

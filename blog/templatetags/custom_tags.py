@@ -221,10 +221,16 @@ def reader_palette(theme, design):
 
 @register.simple_tag
 def photo_article_surface(theme, design):
-    """Match the article to its theme's solid reading surfaces on dark photos."""
+    """Use a theme accent and supply paper only over translucent photos."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
 
     surfaces = {
+        # These two already have opaque article backgrounds.
+        "litica_noci": (None, "#a9d2ff"),
+        "podvodna_tisina": (None, "#9edfff"),
+        "nebeska_klasika": ("#f8f5ee", "#66452d"),
+        "ruzicasti_vrt": ("#fff1f4", "#7a2847"),
+        "stara_aleja": ("#251d18", "#ffcd92"),
         "misticno_jezero": ("#2a123e", "#ffe7be"),
         "staza_prema_vrhovima": ("#2a2119", "#ffd89c"),
         "ponocna_elegancija": ("#090f1c", "#f0dfb1"),

@@ -14,12 +14,14 @@
     outline-offset: 2px;
 }
 {% if photo_surface %}
+{% if photo_surface.paper %}
 /* Extend the reading surface around the focus outline without moving text. */
 .blog-rich-content:not(:empty) {
     background-color: {{ photo_surface.paper }};
     border-radius: 4px;
     box-shadow: 0 0 0 6px {{ photo_surface.paper }};
 }
+{% endif %}
 .blog-rich-content a[href]:not(blockquote a) {
     color: {{ photo_surface.accent }};
     text-decoration: underline;
