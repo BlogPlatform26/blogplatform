@@ -4455,6 +4455,45 @@ html body .blog-date-shell.blog-date-effect-solid :is(.blog-date-year, .blog-dat
     }
 }
 {% endif %}
+{% if blog.profile.template == 'vodopad_u_magli' or blog.profile.template == 'nebeski_mir' or blog.profile.template == 'planine_u_magli' %}
+{% if blog_preferences.active_design_customization.post_date_size|add:0 > 100 %}
+/* Keep the chosen scale and wrap whole date parts inside the stacked header. */
+@media (max-width: 575.98px) {
+    .blog-post-header > .blog-date-shell {
+        min-width: 0 !important;
+        width: max-content;
+    }
+    .blog-post-header .blog-date-main {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+@media (max-width: 430px) {
+    /* A slash on its own line is ambiguous. Use space between the parts. */
+    .blog-post-header .blog-date-inline-sep {
+        display: none;
+    }
+    html body .blog-post-header .blog-date-shell .blog-date-inline {
+        gap: 6px 8px !important;
+    }
+    .blog-post-header .blog-date-shell .blog-date-text {
+        align-items: center !important;
+    }
+    .blog-post-header .blog-date-style-soft .blog-date-main,
+    .blog-post-header :is(.blog-date-style-ribbon, .blog-date-style-corner_tag) .blog-date-inline {
+        padding-inline: 5px !important;
+    }
+}
+{% endif %}
+{% endif %}
+{% if blog.profile.template == 'vodopad_u_magli' %}
+/* Account for the rotated tag corners on the unpadded date shell. */
+@media (max-width: 768px) {
+    .blog-post-header .blog-date-style-corner_tag {
+        padding-inline: 3px;
+    }
+}
+{% endif %}
 {% with date=blog_preferences.active_design_customization %}
 {% if date.post_date_effect == 'solid' %}
 {% if blog.profile.template == 'svemirski_horizont' and date.post_date_color_1 == '#9cc8ff' or blog.profile.template == 'polarna_svjetlost' and date.post_date_color_1 == '#bdefff' %}

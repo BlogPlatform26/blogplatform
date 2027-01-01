@@ -633,6 +633,34 @@ class ActiveDesignRenderMatrixTests(TestCase):
                         self.assertIn("background-image: var(--author-gradient)", html)
                         self.assertIn("color: var(--author-crown)", html)
 
+    def test_scenic_date_wrapping_preserves_selected_scale(self):
+        for theme, scale, wrap in (
+            ("vodopad_u_magli", "170", True),
+            ("planine_u_magli", "120", True),
+            ("nebeski_mir", "101", True),
+            ("nebeski_mir", "100", False),
+            ("planine_u_magli", "70", False),
+            ("default", "170", False),
+        ):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            set_blog_preferences(self.author, {"design_customizations": {
+                theme: {"post_date_size": scale, "post_date_style": "corner_tag"},
+            }})
+            for url in (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            ):
+                with self.subTest(theme=theme, scale=scale, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertEqual(response.status_code, 200)
+                    html = response.content.decode()
+                    self.assertIn(f"--post-date-scale: {scale};", html)
+                    self.assertIn('data-date-style="corner_tag"', html)
+                    self.assertEqual(".blog-post-header .blog-date-inline-sep {" in html, wrap)
+                    self.assertEqual(".blog-post-header .blog-date-style-corner_tag {" in html,
+                                     theme == "vodopad_u_magli")
+
     def test_scenic_factory_post_dates(self):
         for theme, primary, ink, paper in (
             ("vodopad_u_magli", "#789180", "#345541", "#f6f8f3"),
