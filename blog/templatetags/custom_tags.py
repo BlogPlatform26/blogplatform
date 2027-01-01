@@ -275,6 +275,20 @@ _SCENIC_SURFACES = {
 }
 
 
+@register.simple_tag
+def scenic_date_palette(theme, design):
+    """Only add a photo-independent surface for the theme's factory solid date."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if theme not in _SCENIC_SURFACES or not isinstance(design, dict):
+        return None
+    primary = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["post_date_color_1"]
+    if design.get("post_date_effect") != "solid" or design.get("post_date_color_1") != primary:
+        return None
+    paper, ink = _SCENIC_SURFACES[theme]
+    return {"paper": paper, "ink": ink}
+
+
 def _saved_reading_surface(theme, design):
     """Share saved paper and readable ink between the article and its signature."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color

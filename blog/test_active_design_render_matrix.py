@@ -633,6 +633,37 @@ class ActiveDesignRenderMatrixTests(TestCase):
                         self.assertIn("background-image: var(--author-gradient)", html)
                         self.assertIn("color: var(--author-crown)", html)
 
+    def test_scenic_factory_post_dates(self):
+        for theme, primary, ink, paper in (
+            ("vodopad_u_magli", "#789180", "#345541", "#f6f8f3"),
+            ("nebeski_mir", "#97a381", "#36567c", "#f1f5fb"),
+            ("planine_u_magli", "#8ea3bb", "#43566c", "#f9fafc"),
+        ):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            urls = (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            )
+            for color, effect, expected in (
+                (primary, "solid", True),
+                ("#123456", "solid", False),
+                (primary, "duo", False),
+                (primary, "gradient", False),
+            ):
+                set_blog_preferences(self.author, {"design_customizations": {
+                    theme: {"post_date_color_1": color, "post_date_effect": effect},
+                }})
+                for url in urls:
+                    with self.subTest(theme=theme, color=color, effect=effect, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertEqual(response.status_code, 200)
+                        html = response.content.decode()
+                        rule = f"--date-primary: {ink};\n    background: {paper} !important;"
+                        self.assertEqual(rule in html, expected)
+                        if expected:
+                            self.assertIn(".blog-date-inline-sep) {\n    opacity: 1 !important;", html)
+
     def test_polar_and_space_dates_only_back_the_factory_solid_ink(self):
         for theme, primary, other in (
             ("svemirski_horizont", "#9cc8ff", "#bdefff"),

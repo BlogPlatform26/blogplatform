@@ -372,3 +372,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2027-01-01. U05 [Profile contrast on three designs](scenic_profile_contrast.md) covers 120 page pairs and 49 keyboard and hover pairs. Intentional desktop changes include color, focus and crown alignment. Check saved dark article and signature colors on Vodopad and Nebeski next.
 
 2027-01-01. U05 [Vodopad and Nebeski articles and signatures](waterfall_sky_saved_articles.md) covers 120 page pairs and 50 keyboard and hover pairs. Saved #bbbbbb now reaches 8.411 on #112233. Desktop color and focus changes intentional. Factory solid post dates remain open.
+
+2027-01-01. U05 [Post dates on three photographic designs](scenic_post_dates.md) covers 312 list and detail pairs and 12 Tab pairs. The new date contrast includes desktop. Only 12 cases at 320 px changed geometry. The existing 1 px rotated Vodopad corner decoration remains documented.
