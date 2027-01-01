@@ -485,3 +485,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 ## 2027-01-01 U05 stage and night actions and dates
 
 [Nine designs](night_role_actions_and_dates.md) have 288 guest and restricted views and 36 keyboard jumps. The factory solid dates on Svemirski and Polarna now have a dark backing including desktop. On Svemirski the action row also has a tablet-only backing. Keep photographic estimates separate from flat background ratios.
+
+2027-01-01. U05 [polar and space profiles and signatures](polar_space_profile_byline.md) covers eight clipped Premium signatures repaired on two phone widths, identity and byline contrast, saved article colors on both themes and four-width focus comparisons. Desktop label surfaces and crown alignment changed intentionally. Other families using post_actions.html still need a targeted check for names escaping the left article edge.

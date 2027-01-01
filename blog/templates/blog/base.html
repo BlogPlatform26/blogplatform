@@ -4356,6 +4356,51 @@ html body .blog-page-title a.blog-link {
     }
 }
 {% endif %}
+{% if blog.profile.template == 'polarna_svjetlost' or blog.profile.template == 'svemirski_horizont' %}
+/* These labels inherit fixed theme ink even when the article palette changes. */
+.blog-profile-panel__identity,
+.blog-profile-panel__note,
+.blog-profile-panel__dropdown-toggle,
+.blog-post-entry .post-author-line {
+    --author-surface: #0b2037;
+    --author-gradient: linear-gradient(90deg, #f1e6ff, #ffe2ff 45%, #ffedac);
+    --author-crown: #ffedac;
+    background-color: var(--author-surface);
+    border-radius: 4px;
+    box-shadow: 0 0 0 4px var(--author-surface);
+}
+.blog-profile-panel .blog-profile-panel__note {
+    opacity: 1;
+}
+{% if blog.profile.template == 'polarna_svjetlost' %}
+/* Extend the existing pale author link surface behind the entire signature. */
+html body .blog-post-entry .post-author-line {
+    --author-surface: #f1fbff;
+    --author-gradient: linear-gradient(90deg, #6420b3, #97207f 45%, #835000);
+    --author-crown: #835000;
+    color: #123047;
+}
+{% endif %}
+.blog-post-entry .post-author-line,
+.blog-post-entry .post-author-link :is(.premium-name-wrap, .premium-username) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+:is(.blog-profile-panel__name, .blog-post-entry .post-author-link) .premium-username {
+    background-image: var(--author-gradient);
+}
+html body :is(.blog-profile-panel__name, .blog-post-entry .post-author-link) .premium-crown-icon {
+    color: var(--author-crown) !important;
+    transform: none;
+    filter: none;
+}
+.blog-profile-panel__identity a:focus-visible,
+.blog-post-entry .post-author-link a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}
+{% endif %}
 {% with date=blog_preferences.active_design_customization %}
 {% if date.post_date_effect == 'solid' %}
 {% if blog.profile.template == 'svemirski_horizont' and date.post_date_color_1 == '#9cc8ff' or blog.profile.template == 'polarna_svjetlost' and date.post_date_color_1 == '#bdefff' %}

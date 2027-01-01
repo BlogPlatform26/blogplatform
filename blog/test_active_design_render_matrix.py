@@ -584,6 +584,31 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(marker in response.content.decode(), guarded)
 
+    def test_polar_and_space_author_labels_have_local_surfaces(self):
+        for theme in ("polarna_svjetlost", "svemirski_horizont", "default"):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            set_blog_preferences(self.author, {"design_customizations": {
+                theme: {"body_text_color": "#20252a", "content_background_color": "#fffbe5"},
+            }})
+            for url in (reverse("user_blog", args=[self.author.username]),
+                        reverse("post_detail", args=[self.post.pk])):
+                with self.subTest(theme=theme, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertEqual(response.status_code, 200)
+                    html = response.content.decode()
+                    self.assertEqual("--author-surface: #0b2037" in html, theme != "default")
+                    self.assertEqual("--author-surface: #f1fbff" in html, theme == "polarna_svjetlost")
+                    if theme != "default":
+                        self.assertIn("background-image: var(--author-gradient)", html)
+                        self.assertIn("color: var(--author-crown)", html)
+                        self.assertRegex(
+                            html,
+                            r"\.post-author-line,\s*\.blog-post-entry \.post-author-link "
+                            r":is\(\.premium-name-wrap, \.premium-username\)\s*\{"
+                            r"\s*min-width: 0;\s*max-width: 100%;\s*overflow-wrap: anywhere;",
+                        )
+
     def test_polar_and_space_dates_only_back_the_factory_solid_ink(self):
         for theme, primary, other in (
             ("svemirski_horizont", "#9cc8ff", "#bdefff"),
