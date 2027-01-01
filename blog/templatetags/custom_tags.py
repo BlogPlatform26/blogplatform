@@ -268,6 +268,28 @@ def photo_article_surface(theme, design):
     return {"paper": paper, "accent": accent}
 
 
+def _mountain_reading_surface(design):
+    """Share saved paper and readable ink between the article and its signature."""
+    from blog.services import _is_valid_hex_color
+
+    # The factory glass card stays pale even when a dark article color is saved.
+    background = design.get("content_background_color")
+    ink = design.get("body_text_color")
+    if _is_valid_hex_color(background):
+        background = background.strip()
+    elif _is_valid_hex_color(ink) and ink.strip().lower() != "#5f6975":
+        background = "#faf9f7"
+    else:
+        return None
+
+    ink = ink.strip() if _is_valid_hex_color(ink) else "#5f6975"
+    return {
+        "paper": background,
+        "ink": _surface_ink(background, ink, "#5f6975"),
+        "accent": _surface_ink(background, "#43566c", ink),
+    }
+
+
 @register.simple_tag
 def article_palette(theme, design):
     """Match inline links to the article surface, independently of navigation."""
@@ -286,6 +308,15 @@ def article_palette(theme, design):
             if factory("post_title_color"):
                 palette["heading"] = "#514956"
             return palette
+        if theme == "planine_u_magli":
+            from blog.services import _is_valid_hex_color
+
+            surface = _mountain_reading_surface(settings)
+            if surface:
+                title = settings.get("post_title_color")
+                title = title.strip() if _is_valid_hex_color(title) else defaults["post_title_color"]
+                surface["heading"] = _surface_ink(surface["paper"], title, surface["accent"])
+                return surface
         if not factory("body_text_color") or not factory("content_background_color"):
             return None
         paper, accent = {
@@ -513,8 +544,6 @@ def _premium_ink_on(surface):
 @register.simple_tag
 def byline_palette(theme, design):
     """Match the signature surface, which can differ from the article and comments."""
-    from blog.services import _is_valid_hex_color
-
     if theme in {"default", "default_right", "classic", "classic_right", "magazin"}:
         return {"premium": "dark"}
     if theme in {"dark", "dark_right"}:
@@ -525,22 +554,14 @@ def byline_palette(theme, design):
     if theme != "planine_u_magli" or not isinstance(design, dict):
         return None
 
-    # The factory glass card stays pale even when a dark article color is saved.
-    background = design.get("content_background_color")
-    ink = design.get("body_text_color")
-    if _is_valid_hex_color(background):
-        background = background.strip()
-    elif _is_valid_hex_color(ink) and ink.strip().lower() != "#5f6975":
-        background = "#faf9f7"
-    else:
+    surface = _mountain_reading_surface(design)
+    if not surface:
         return {"premium": "dark"}
-
-    ink = ink.strip() if _is_valid_hex_color(ink) else "#5f6975"
     return {
-        "background": background,
-        "ink": _surface_ink(background, ink, "#5f6975"),
-        "accent": _surface_ink(background, "#43566c", ink),
-        "premium": _premium_ink_on(background),
+        "background": surface["paper"],
+        "ink": surface["ink"],
+        "accent": surface["accent"],
+        "premium": _premium_ink_on(surface["paper"]),
     }
 
 

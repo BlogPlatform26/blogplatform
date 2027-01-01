@@ -64,7 +64,7 @@ class PublishedContentLayoutTests(TestCase):
             for ink in (palette["heading"], palette["accent"]):
                 levels = [_luminance(value) + 0.05 for value in (paper, ink)]
                 self.assertGreaterEqual(max(levels) / min(levels), 4.5, theme)
-            if theme != "iznad_oblaka":
+            if theme in ("nebeski_mir", "vodopad_u_magli"):
                 for field in ("body_text_color", "content_background_color"):
                     self.assertIsNone(article_palette(theme, {**design, field: "#14283b"}))
             for custom in (False, True):
@@ -86,6 +86,51 @@ class PublishedContentLayoutTests(TestCase):
                         self.assertEqual(heading in css, not custom)
                         if custom:
                             self.assertIn("--post-title-color: #123abc;", css)
+
+    def test_mountain_article_and_signature_share_saved_paper(self):
+        from blog.services import get_default_design_customizations, set_blog_preferences
+        from blog.templatetags.custom_tags import _luminance, article_palette, byline_palette
+
+        theme = "planine_u_magli"
+        owner = User.objects.create_user(username="mountain-paper")
+        owner.profile.template = theme
+        owner.profile.save(update_fields=["template"])
+        content = sanitize_post_html(
+            '<h4><a href="#comments-detail">Heading</a></h4>'
+            '<p><span style="color:#ffdc00;background-color:#202020">Editor ink</span></p>'
+        )
+        post = Post.objects.create(author=owner, title="Paper", content=content, status="published")
+        for paper, ink, heading in (
+            ("#112233", "#fffbe5", "#fafabc"),
+            ("#112233", "#5f6975", "#617181"),
+            ("#777777", "#ffffff", "#888888"),
+            ("#fffbe5", "#112233", "#123abc"),
+            ("transparent", "#334455", "#617181"),
+            ("transparent", "#fffbe5", "#617181"),
+        ):
+            with self.subTest(paper=paper, ink=ink, heading=heading):
+                designs = get_default_design_customizations()
+                design = designs[theme]
+                design.update(content_background_color=paper, body_text_color=ink, post_title_color=heading)
+                article = article_palette(theme, design)
+                signature = byline_palette(theme, design)
+                self.assertEqual(article["paper"], "#faf9f7" if paper == "transparent" else paper)
+                self.assertEqual(article["paper"], signature["background"])
+                self.assertEqual(article["ink"], signature["ink"])
+                for key in ("ink", "accent", "heading"):
+                    levels = [_luminance(color) + 0.05 for color in (article["paper"], article[key])]
+                    self.assertGreaterEqual(max(levels) / min(levels), 4.5)
+                if ink in ("#fffbe5", "#112233", "#334455") and paper != "transparent":
+                    self.assertEqual(article["ink"], ink)
+                    self.assertEqual(article["heading"], heading)
+                set_blog_preferences(owner, {"design_customizations": designs})
+                for name, arg in (("user_blog", owner.username), ("post_detail", post.pk)):
+                    response = self.client.get(reverse(name, args=[arg]), follow=True)
+                    css = " ".join(response.content.decode().split())
+                    self.assertIn(".blog-post-entry .blog-post-title, .blog-post-entry .blog-rich-content:not(:empty) "
+                                  f"{{ --post-title-color: {article['heading']}; background-color: {article['paper']};", css)
+                    self.assertIn("color:#ffdc00", css)
+                    self.assertIn("background-color:#202020", css)
 
     def test_dark_photo_articles_keep_heading_and_editor_overrides(self):
         from blog.services import get_default_design_customizations, set_blog_preferences

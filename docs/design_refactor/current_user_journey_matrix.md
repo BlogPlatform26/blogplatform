@@ -366,3 +366,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2027-01-01. U05 [shared signature wrapping](shared_byline_wrapping.md) fixed 32 phone cases across Default, Studio, Magazin and Planine in six representative layouts. No geometry changes for the 88 unaffected comparisons including tablet and desktop. The 37-design server contract checks that markup and CSS are present. Premium byline gradient contrast remains open.
 
 2027-01-01. U05 [Premium signature contrast](premium_byline_contrast.md) covers 144 paired list and detail pages and 30 focus and hover comparisons. Desktop colors and focus outlines changed intentionally. No geometry changes. The saved dark Planine article above the signature remains open.
+
+2027-01-01. U05 [Planine saved article colors](mountain_saved_articles.md) covers 88 page pairs and 18 keyboard and pointer comparisons. The saved dark article now reaches 15.519 for the pale body ink. Title and article colors changed intentionally on desktop too. Check the faint profile identity over the photograph separately.

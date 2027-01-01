@@ -2,7 +2,16 @@
 <style>
 {% article_palette blog.profile.template blog_preferences.active_design_customization as article %}
 {% if article %}
-{% if article.paper or article.heading %}
+{% if blog.profile.template == 'planine_u_magli' and article.ink %}
+/* Saved paper extends past the link focus ring, without resizing the column. */
+.blog-post-entry .blog-post-title,
+.blog-post-entry .blog-rich-content:not(:empty) {
+    --post-title-color: {{ article.heading }};
+    background-color: {{ article.paper }};
+    border-radius: 4px;
+    box-shadow: 0 0 0 6px {{ article.paper }};
+}
+{% elif article.paper or article.heading %}
 .blog-post-entry .blog-rich-content {
     {% if article.paper %}background-color: {{ article.paper }};{% endif %}
     {% if article.heading %}--post-title-color: {{ article.heading }};{% endif %}
