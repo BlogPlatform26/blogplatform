@@ -2,7 +2,7 @@
 <style>
 {% article_palette blog.profile.template blog_preferences.active_design_customization as article %}
 {% if article %}
-{% if blog.profile.template == 'planine_u_magli' and article.ink %}
+{% if article.back_title %}
 /* Saved paper extends past the link focus ring, without resizing the column. */
 .blog-post-entry .blog-post-title,
 .blog-post-entry .blog-rich-content:not(:empty) {

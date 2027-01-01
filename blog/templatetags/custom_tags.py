@@ -268,64 +268,63 @@ def photo_article_surface(theme, design):
     return {"paper": paper, "accent": accent}
 
 
-def _mountain_reading_surface(design):
-    """Share saved paper and readable ink between the article and its signature."""
-    from blog.services import _is_valid_hex_color
+_SCENIC_SURFACES = {
+    "planine_u_magli": ("#f9fafc", "#43566c"),
+    "vodopad_u_magli": ("#f6f8f3", "#345541"),
+    "nebeski_mir": ("#f1f5fb", "#36567c"),
+}
 
-    # The factory glass card stays pale even when a dark article color is saved.
+
+def _saved_reading_surface(theme, design):
+    """Share saved paper and readable ink between the article and its signature."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
+
+    paper, accent = _SCENIC_SURFACES[theme]
+    default_ink = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["body_text_color"]
     background = design.get("content_background_color")
     ink = design.get("body_text_color")
+    ink = ink.strip() if _is_valid_hex_color(ink) else default_ink
     if _is_valid_hex_color(background):
-        background = background.strip()
-    elif _is_valid_hex_color(ink) and ink.strip().lower() != "#5f6975":
-        background = "#faf9f7"
-    else:
+        paper = background.strip()
+    elif ink.lower() == default_ink:
         return None
+    elif theme == "planine_u_magli":
+        paper = "#faf9f7"
 
-    ink = ink.strip() if _is_valid_hex_color(ink) else "#5f6975"
     return {
-        "paper": background,
-        "ink": _surface_ink(background, ink, "#5f6975"),
-        "accent": _surface_ink(background, "#43566c", ink),
+        "paper": paper,
+        "ink": _surface_ink(paper, ink, default_ink, accent),
+        "accent": _surface_ink(paper, accent, ink),
     }
 
 
 @register.simple_tag
 def article_palette(theme, design):
     """Match inline links to the article surface, independently of navigation."""
-    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color
 
     # Inner headings inherit the post title variable, but can sit on different paper.
-    if theme in {"iznad_oblaka", "nebeski_mir", "planine_u_magli", "vodopad_u_magli"}:
+    if theme == "iznad_oblaka" or theme in _SCENIC_SURFACES:
         defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
-        settings = design or {}
-
-        def factory(name):
-            return str(settings.get(name, defaults[name])).lower() == defaults[name].lower()
-
+        settings = design if isinstance(design, dict) else {}
+        title = settings.get("post_title_color", defaults["post_title_color"])
+        factory_title = str(title).lower() == defaults["post_title_color"].lower()
         if theme == "iznad_oblaka":
             palette = {"accent": "#46527d"}
-            if factory("post_title_color"):
+            if factory_title:
                 palette["heading"] = "#514956"
             return palette
-        if theme == "planine_u_magli":
-            from blog.services import _is_valid_hex_color
 
-            surface = _mountain_reading_surface(settings)
-            if surface:
-                title = settings.get("post_title_color")
-                title = title.strip() if _is_valid_hex_color(title) else defaults["post_title_color"]
-                surface["heading"] = _surface_ink(surface["paper"], title, surface["accent"])
-                return surface
-        if not factory("body_text_color") or not factory("content_background_color"):
-            return None
-        paper, accent = {
-            "nebeski_mir": ("#f1f5fb", "#36567c"),
-            "planine_u_magli": ("#f9fafc", "#43566c"),
-            "vodopad_u_magli": ("#f6f8f3", "#345541"),
-        }[theme]
+        surface = _saved_reading_surface(theme, settings)
+        if surface:
+            title = title.strip() if _is_valid_hex_color(title) else defaults["post_title_color"]
+            surface["heading"] = _surface_ink(surface["paper"], title, surface["accent"])
+            surface["back_title"] = True
+            return surface
+
+        paper, accent = _SCENIC_SURFACES[theme]
         palette = {"paper": paper, "accent": accent}
-        if factory("post_title_color"):
+        if factory_title:
             palette["heading"] = _surface_ink(paper, defaults["post_title_color"], accent)
         return palette
     if theme == "polarna_svjetlost":
@@ -546,14 +545,9 @@ def scenic_profile_palette(theme, design):
     """Provide solid backing for profile text shown directly over bright photos."""
     from blog.services import _is_valid_hex_color
 
-    surfaces = {
-        "planine_u_magli": ("#f9fafc", "#43566c"),
-        "vodopad_u_magli": ("#f6f8f3", "#345541"),
-        "nebeski_mir": ("#f1f5fb", "#36567c"),
-    }
-    if theme not in surfaces:
+    if theme not in _SCENIC_SURFACES:
         return None
-    paper, accent = surfaces[theme]
+    paper, accent = _SCENIC_SURFACES[theme]
     settings = design if isinstance(design, dict) else {}
     saved = settings.get("content_background_color")
     ink = settings.get("body_text_color")
@@ -575,12 +569,17 @@ def byline_palette(theme, design):
     if theme == "soho":
         reader = reader_palette(theme, design)
         return {"premium": _premium_ink_on(reader["background"]) if reader else "dark"}
-    if theme != "planine_u_magli" or not isinstance(design, dict):
+    if theme not in _SCENIC_SURFACES or not isinstance(design, dict):
         return None
 
-    surface = _mountain_reading_surface(design)
+    surface = _saved_reading_surface(theme, design)
     if not surface:
-        return {"premium": "dark"}
+        if theme == "planine_u_magli":
+            return {"premium": "dark"}
+        # The signature lies outside the opaque factory article on the glass card.
+        paper, accent = _SCENIC_SURFACES[theme]
+        ink = "#475569" if theme == "nebeski_mir" else "#5f675d"
+        return {"background": paper, "ink": ink, "accent": accent, "premium": "dark"}
     return {
         "background": surface["paper"],
         "ink": surface["ink"],

@@ -495,3 +495,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2027-01-01. U05 [Planine saved article colors](mountain_saved_articles.md) covers 88 page pairs and 18 keyboard and pointer comparisons. The saved dark article now reaches 15.519 for the pale body ink. Title and article colors changed intentionally on desktop too. Check the faint profile identity over the photograph separately.
 
 2027-01-01. U05 [Profile contrast on three designs](scenic_profile_contrast.md) covers 120 page pairs and 49 keyboard and hover pairs. Intentional desktop changes include color, focus and crown alignment. Check saved dark article and signature colors on Vodopad and Nebeski next.
+
+2027-01-01. U05 [Vodopad and Nebeski articles and signatures](waterfall_sky_saved_articles.md) covers 120 page pairs and 50 keyboard and hover pairs. Saved #bbbbbb now reaches 8.411 on #112233. Desktop color and focus changes intentional. Factory solid post dates remain open.

@@ -64,9 +64,6 @@ class PublishedContentLayoutTests(TestCase):
             for ink in (palette["heading"], palette["accent"]):
                 levels = [_luminance(value) + 0.05 for value in (paper, ink)]
                 self.assertGreaterEqual(max(levels) / min(levels), 4.5, theme)
-            if theme in ("nebeski_mir", "vodopad_u_magli"):
-                for field in ("body_text_color", "content_background_color"):
-                    self.assertIsNone(article_palette(theme, {**design, field: "#14283b"}))
             for custom in (False, True):
                 if custom:
                     design["post_title_color"] = "#123abc"
@@ -86,6 +83,48 @@ class PublishedContentLayoutTests(TestCase):
                         self.assertEqual(heading in css, not custom)
                         if custom:
                             self.assertIn("--post-title-color: #123abc;", css)
+
+    def test_waterfall_and_sky_back_saved_articles_and_signatures(self):
+        from blog.services import get_default_design_customizations, set_blog_preferences
+        from blog.templatetags.custom_tags import _luminance, article_palette, byline_palette
+
+        owner = User.objects.create_user(username="saved-waterfall")
+        post = Post.objects.create(author=owner, title="Paper", content="<p>Text</p>", status="published")
+        for theme, paper in (("vodopad_u_magli", "#f6f8f3"), ("nebeski_mir", "#f1f5fb")):
+            owner.profile.template = theme
+            owner.profile.save(update_fields=["template"])
+            for bg, ink, premium in (("transparent", None, "dark"), ("transparent", "#14283b", "dark"),
+                                     ("#14283b", None, "light"), ("#112233", "#bbbbbb", "light"),
+                                     ("#777777", "#fffbe5", "solid"), ("#fffbe5", "#334455", "dark")):
+                with self.subTest(theme=theme, bg=bg, ink=ink):
+                    designs = get_default_design_customizations()
+                    design = designs[theme]
+                    design["content_background_color"] = bg
+                    if ink:
+                        design["body_text_color"] = ink
+                    article = article_palette(theme, design)
+                    signature = byline_palette(theme, design)
+                    self.assertEqual(article["paper"], paper if bg == "transparent" else bg)
+                    self.assertEqual(signature["background"], article["paper"])
+                    self.assertEqual(signature["premium"], premium)
+                    saved = ink is not None or bg != "transparent"
+                    self.assertEqual(bool(article.get("back_title")), saved)
+                    if saved:
+                        self.assertEqual(article["ink"], signature["ink"])
+                    if ink and bg != "#777777":
+                        self.assertEqual(article["ink"], ink)
+                    for color in (article["heading"], article["accent"], signature["ink"], signature["accent"]):
+                        levels = [_luminance(value) + 0.05 for value in (article["paper"], color)]
+                        self.assertGreaterEqual(max(levels) / min(levels), 4.5)
+                    set_blog_preferences(owner, {"design_customizations": designs})
+                    for name, arg in (("user_blog", owner.username), ("post_detail", post.pk)):
+                        response = self.client.get(reverse(name, args=[arg]), follow=True)
+                        css = " ".join(response.content.decode().split())
+                        self.assertIn("html body .post-author-line { background-color: "
+                                      + signature["background"] + ";", css)
+                        self.assertEqual("Factory body ink stays readable" in css, theme == "nebeski_mir" and not saved)
+                        if saved:
+                            self.assertIn(".blog-post-entry .blog-rich-content { color: " + article["ink"] + ";", css)
 
     def test_mountain_article_and_signature_share_saved_paper(self):
         from blog.services import get_default_design_customizations, set_blog_preferences
