@@ -584,6 +584,36 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(marker in response.content.decode(), guarded)
 
+    def test_scenic_profile_uses_legible_local_colors(self):
+        from blog.templatetags.custom_tags import _luminance, scenic_profile_palette
+
+        for theme, paper in (("planine_u_magli", "#f9fafc"), ("vodopad_u_magli", "#f6f8f3"),
+                             ("nebeski_mir", "#f1f5fb")):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            for bg, ink, expected, mode in (
+                ("transparent", "#334455", "#334455", "dark"),
+                ("#112233", "#bbbbbb", "#bbbbbb", "light"),
+                ("#777777", "#fffbe5", "#000000", "solid"),
+            ):
+                design = {"body_text_color": ink, "content_background_color": bg}
+                colors = scenic_profile_palette(theme, design)
+                self.assertEqual(colors["paper"], paper if bg == "transparent" else bg)
+                self.assertEqual(colors["ink"], expected)
+                self.assertEqual(colors["premium"], mode)
+                levels = [_luminance(colors[key]) + 0.05 for key in ("paper", "ink")]
+                self.assertGreaterEqual(max(levels) / min(levels), 4.5)
+                set_blog_preferences(self.author, {"design_customizations": {theme: design}})
+                for url in (reverse("user_blog", args=[self.author.username]),
+                            reverse("post_detail", args=[self.post.pk])):
+                    with self.subTest(theme=theme, url=url, bg=bg):
+                        response = self.client.get(url, follow=True)
+                        self.assertContains(response, f"--profile-paper: {colors['paper']};")
+                        self.assertContains(response, f"--profile-ink: {expected};")
+                        self.assertContains(response, ".blog-profile-panel__identity a:focus-visible")
+        self.assertIsNone(scenic_profile_palette("polarna_svjetlost", {}))
+        self.assertIsNone(scenic_profile_palette("default", {}))
+
     def test_polar_and_space_author_labels_have_local_surfaces(self):
         for theme in ("polarna_svjetlost", "svemirski_horizont", "default"):
             self.author.profile.template = theme

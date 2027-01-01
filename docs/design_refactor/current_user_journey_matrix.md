@@ -368,3 +368,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2027-01-01. U05 [Premium signature contrast](premium_byline_contrast.md) covers 144 paired list and detail pages and 30 focus and hover comparisons. Desktop colors and focus outlines changed intentionally. No geometry changes. The saved dark Planine article above the signature remains open.
 
 2027-01-01. U05 [Planine saved article colors](mountain_saved_articles.md) covers 88 page pairs and 18 keyboard and pointer comparisons. The saved dark article now reaches 15.519 for the pale body ink. Title and article colors changed intentionally on desktop too. Check the faint profile identity over the photograph separately.
+
+2027-01-01. U05 [Profile contrast on three designs](scenic_profile_contrast.md) covers 120 page pairs and 49 keyboard and hover pairs. Intentional desktop changes include color, focus and crown alignment. Check saved dark article and signature colors on Vodopad and Nebeski next.

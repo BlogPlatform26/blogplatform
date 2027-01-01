@@ -542,6 +542,30 @@ def _premium_ink_on(surface):
 
 
 @register.simple_tag
+def scenic_profile_palette(theme, design):
+    """Provide solid backing for profile text shown directly over bright photos."""
+    from blog.services import _is_valid_hex_color
+
+    surfaces = {
+        "planine_u_magli": ("#f9fafc", "#43566c"),
+        "vodopad_u_magli": ("#f6f8f3", "#345541"),
+        "nebeski_mir": ("#f1f5fb", "#36567c"),
+    }
+    if theme not in surfaces:
+        return None
+    paper, accent = surfaces[theme]
+    settings = design if isinstance(design, dict) else {}
+    saved = settings.get("content_background_color")
+    ink = settings.get("body_text_color")
+    background = saved.strip() if _is_valid_hex_color(saved) else paper
+    return {
+        "paper": background,
+        "ink": _surface_ink(background, ink.strip() if _is_valid_hex_color(ink) else accent, accent),
+        "premium": _premium_ink_on(background),
+    }
+
+
+@register.simple_tag
 def byline_palette(theme, design):
     """Match the signature surface, which can differ from the article and comments."""
     if theme in {"default", "default_right", "classic", "classic_right", "magazin"}:
