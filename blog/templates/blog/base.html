@@ -246,6 +246,24 @@
         color:var(--analytics-page-row-color, inherit);
         font-size:12px;
     }
+    .live-analytics-widget a.analytics-statistics-link[href] {
+        min-height: 48px;
+        max-width: 100%;
+        /* Leave room for reflow when a scrollbar narrows the tablet layout. */
+        scroll-margin-block: 8px min(15vh, 120px);
+    }
+    /* A rapid return from the previous link must not finish scrolling away. */
+    html:has(.analytics-statistics-link:focus-visible),
+    html:has(.analytics-statistics-link):has(.blog-profile-panel__name:focus-visible) {
+        scroll-behavior: auto;
+    }
+    .analytics-map-wrapper .analytics-map-unavailable {
+        background: #f1f5fb;
+        color: #334155 !important;
+        -webkit-text-fill-color: currentColor !important;
+        border-radius: 12px;
+        padding: 12px;
+    }
     .analytics-map-wrapper{
 
         width:100%;
@@ -2208,6 +2226,17 @@ html body .blog-date-shell.blog-date-effect-gradient .blog-date-inline-sep { opa
 
     function renderAnalyticsMap(container, points) {
         const style = container.dataset.mapStyle || 'map';
+        const available = style === 'globe' ? window.Globe : window.L;
+        const wrapper = container.closest('[data-analytics-map-wrapper]');
+        const message = wrapper.querySelector('.analytics-map-unavailable');
+        message.hidden = Boolean(available);
+        container.closest('.analytics-map-card').hidden = !available;
+        if (!available) {
+            message.textContent = points.length
+                ? 'Prikaz lokacija trenutačno nije dostupan.'
+                : 'Još nema spremljenih lokacija.';
+            return;
+        }
         if (style === 'globe') {
             renderGlobe(container, points);
         } else {
@@ -4178,6 +4207,7 @@ body #globalNavbar .notif-badge {
 }
 
 html body .post-actions :is(a, button):focus-visible,
+html body a.analytics-statistics-link:focus-visible,
 html body a.bp-all-comments:focus-visible,
 #comments-detail > h6:focus-visible,
 html body .comment-item :is(button, textarea, .bp-mention-link):focus-visible,

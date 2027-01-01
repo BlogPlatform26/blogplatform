@@ -38,3 +38,22 @@ class VisitorCounterTests(TestCase):
         page = self.client.get(url)
         self.assertContains(page, "--box-title-color: #14283b")
         self.assertNotContains(page, "--analytics-stat-label-color: var(--analytics-stat-value-color)")
+
+    def test_map_statistics_destination_is_only_linked_for_owner(self):
+        owner = User.objects.create_user(username="map_owner")
+        reader = User.objects.create_user(username="map_reader")
+        set_blog_preferences(owner, {"analytics_map_enabled": True, "analytics_geo_enabled": False})
+        blog_url = reverse("user_blog", args=[owner.username])
+        stats_url = reverse("blog_settings") + "?tab=statistika"
+        link = f'href="{stats_url}#statistics-country-breakdown"'
+        guest_page = self.client.get(blog_url)
+        self.assertContains(guest_page, 'class="analytics-map-unavailable small" hidden', count=1)
+        self.assertNotContains(guest_page, link)
+        self.client.force_login(reader)
+        self.assertNotContains(self.client.get(blog_url), link)
+        self.client.force_login(owner)
+        self.assertContains(self.client.get(blog_url), link, count=1)
+        destination = self.client.get(stats_url)
+        self.assertContains(destination, 'id="statistics-country-breakdown" tabindex="-1"', count=1)
+        self.assertContains(destination, 'aria-labelledby="statistics-country-heading"', count=1)
+        self.assertContains(destination, 'id="statistics-country-heading"', count=1)

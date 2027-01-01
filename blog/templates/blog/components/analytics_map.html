@@ -1,5 +1,6 @@
 {% with selected_variant=map_variant|default:'map' %}
 <div class="analytics-map-wrapper analytics-map-wrapper--{{ selected_variant }}" data-analytics-map-wrapper data-map-variant="{{ selected_variant }}">
+    <div class="analytics-map-unavailable small" hidden></div>
     <div class="analytics-map-card analytics-map-card--{{ selected_variant }}">
         <div
             class="analytics-map-canvas analytics-map-canvas--{{ selected_variant }}"

@@ -10,6 +10,10 @@
             max-width: 100%;
             white-space: normal;
         }
+        #statistics-country-breakdown:focus-visible {
+            outline: 3px solid #174b84;
+            outline-offset: -3px;
+        }
         .statistics-table-wrap:focus-visible {
             outline: 3px solid #174b84;
             outline-offset: 3px;
@@ -505,11 +509,12 @@
             </div>
         </div>
 
-        <div class="col-12 mt-2" id="statistics-country-breakdown">
+        <div class="col-12 mt-2" id="statistics-country-breakdown" tabindex="-1"
+             role="region" aria-labelledby="statistics-country-heading">
             <div class="statistics-card p-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
-                        <h5 class="mb-1">Odakle dolaze posjetitelji</h5>
+                        <h5 class="mb-1" id="statistics-country-heading">Odakle dolaze posjetitelji</h5>
                         <div class="text-muted small">Grad i država računaju se iz približne lokacije koju je posjetitelj dopustio.</div>
                     </div>
                     <span class="badge bg-light text-dark border">{{ live_analytics.month_unique|default:0 }} posjetitelja / 30 dana</span>
