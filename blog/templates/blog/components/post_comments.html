@@ -608,7 +608,7 @@ html:has(.bp-modern-comment-form-row textarea:focus) {
 
 .bp-mention-link {
     scroll-margin-block: 8px;
-    {% if blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %}
+    {% if blog.profile.template|inherit_comment_mention_color %}
     color: inherit !important;
     -webkit-text-fill-color: currentColor !important;
     {% else %}

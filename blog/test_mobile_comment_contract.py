@@ -317,6 +317,44 @@ class MobileCommentContractTests(TestCase):
                     self.assertIn(f"color: {accent} !important", rule)
                     self.assertIn("scroll-margin-block: 8px", html)
 
+    def test_stage_and_night_comment_colors_follow_the_card(self):
+        from blog.templatetags.custom_tags import _luminance, premium_comment_ink
+
+        # Round translucent channels up after compositing over white.
+        defaults = get_default_design_customizations()
+        for theme, card, inherit in (
+            ("dimni_akordi", "#362925", True),
+            ("kraljevska_pozornica", "#3a1c23", False),
+            ("svemirski_horizont", "#212835", True),
+            ("polarna_svjetlost", "#f1fbff", False),
+            ("neonski_grad", "#242134", True),
+            ("carobna_ljubicasta", "#38254c", True),
+            ("sjene_ulice", "#241813", False),
+            ("mjesecev_ples", "#241b18", True),
+            ("asfaltni_plamen", "#21140e", False),
+        ):
+            with self.subTest(theme=theme):
+                light = theme != "polarna_svjetlost"
+                mode = "light" if light else "dark"
+                design = dict(defaults[theme], content_background_color="#fffbe5", body_text_color="#20252a")
+                for palette in (defaults[theme], design):
+                    self.assertEqual(premium_comment_ink(theme, palette), mode)
+                bound = "#f1e2ac" if light else "#835000"
+                lo, hi = sorted(_luminance(c) + 0.05 for c in (bound, card))
+                self.assertGreaterEqual(hi / lo, 4.5)
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=["template"])
+                set_blog_preferences(self.author, {"design_customizations": {theme: design}})
+                for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, "linear-gradient(90deg, " + ("#f1e6ff" if light else "#6420b3"))
+                    html = response.content.decode()
+                    rule = html.partition(".bp-mention-link {")[2].partition("}")[0]
+                    self.assertEqual("color: inherit !important" in rule, inherit)
+                    if theme in {"svemirski_horizont", "neonski_grad"}:
+                        rgb = "8, 16, 30" if theme == "svemirski_horizont" else "11, 8, 29"
+                        self.assertIn(f"background: rgba({rgb}, 0.90) !important", html)
+
     def test_premium_comment_ink_matches_known_factory_surfaces(self):
         from blog.templatetags.custom_tags import premium_comment_ink
 

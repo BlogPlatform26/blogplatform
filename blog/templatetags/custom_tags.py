@@ -538,6 +538,15 @@ def simple_panel_palette(theme, design):
     }
 
 
+@register.filter
+def inherit_comment_mention_color(theme):
+    """Use the readable comment text color instead of purple on dark cards."""
+    return theme in {
+        "dark", "dark_right", "dimni_akordi", "svemirski_horizont",
+        "neonski_grad", "carobna_ljubicasta", "mjesecev_ples",
+    }
+
+
 @register.simple_tag
 def premium_comment_ink(theme, design):
     """Choose a name gradient only on known comment backings."""
@@ -551,12 +560,17 @@ def premium_comment_ink(theme, design):
         # stop and the channel minima of the light stops bound the gradients.
         return _premium_ink_on(reader["background"])
 
-    # These themes paint an opaque comment card independently of the
-    # article colors. Use the card even when the owner edits the article.
-    if theme in {"vecer_uz_jezero", "vecer_zaljubljenih", "ponocna_elegancija",
-                 "staza_prema_vrhovima", "misticno_jezero", "stara_aleja"}:
+    # These cards are independent of article colors. The translucent dark
+    # ones retain at least 90% of the theme color even over a white photo.
+    if theme in {
+        "vecer_uz_jezero", "vecer_zaljubljenih", "ponocna_elegancija",
+        "staza_prema_vrhovima", "misticno_jezero", "stara_aleja",
+        "dimni_akordi", "kraljevska_pozornica", "svemirski_horizont",
+        "neonski_grad", "carobna_ljubicasta", "sjene_ulice",
+        "mjesecev_ples", "asfaltni_plamen",
+    }:
         return "light"
-    if theme in {"ruzicasti_vrt", "nebeska_klasika"}:
+    if theme in {"ruzicasti_vrt", "nebeska_klasika", "polarna_svjetlost"}:
         return "dark"
     if theme == "magazin":
         # The comment card stays opaque #fffaf5 even on a dark article.
