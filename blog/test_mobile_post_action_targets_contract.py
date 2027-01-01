@@ -76,6 +76,24 @@ class MobilePostActionTargetsContractTests(TestCase):
                 listing = self.client.get(reverse("user_blog", args=[self.author.username]))
                 self.assertNotContains(listing, 'id="comments-detail"')
 
+    def test_space_action_backing_is_scoped_to_the_tablet_layout(self):
+        self.author.profile.template = "svemirski_horizont"
+        self.author.profile.save(update_fields=["template"])
+        for url in (
+            reverse("user_blog", args=[self.author.username]),
+            reverse("post_detail", args=[self.post.pk]),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                css = response.content.decode()
+                backing = "background-color: rgba(4, 12, 28, 0.76);"
+                self.assertEqual(css.count(backing), 1)
+                before = css.partition(backing)[0]
+                self.assertTrue(before.rstrip().endswith(".blog-post-entry .post-actions {"))
+                query = before.rpartition("@media")[2].partition("{")[0]
+                self.assertEqual(query.strip(), "(min-width: 768px) and (max-width: 991.98px)")
+
     def test_like_label_agrees_with_style_on_list_and_detail(self):
         reader = User.objects.create_user(username="like-reader")
         self.client.force_login(reader)

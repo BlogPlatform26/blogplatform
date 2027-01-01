@@ -524,6 +524,12 @@ select.form-select:focus {
 
 /* Phase 85d: give the 44px calendar links a real tablet row, not a clipped grid. */
 @media (min-width: 768px) and (max-width: 991.98px) {
+    /* Short posts put this row over bright city lights in the tablet layout. */
+    .blog-post-entry .post-actions {
+        background-color: rgba(4, 12, 28, 0.76);
+        border-radius: 8px;
+    }
+
     html body .blog-main-content-column {
         order: 1;
         flex: 0 0 100%;

@@ -584,6 +584,36 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(marker in response.content.decode(), guarded)
 
+    def test_polar_and_space_dates_only_back_the_factory_solid_ink(self):
+        for theme, primary, other in (
+            ("svemirski_horizont", "#9cc8ff", "#bdefff"),
+            ("polarna_svjetlost", "#bdefff", "#9cc8ff"),
+        ):
+            self.author.profile.template = theme
+            self.author.profile.save(update_fields=["template"])
+            urls = (
+                reverse("user_blog", args=[self.author.username]),
+                reverse("post_detail", args=[self.post.pk]),
+            )
+            for ink, effect, expected in (
+                (primary, "solid", True),
+                (other, "solid", False),
+                ("#123456", "solid", False),
+                (primary, "duo", False),
+                (primary, "gradient", False),
+            ):
+                set_blog_preferences(self.author, {"design_customizations": {
+                    theme: {"post_date_color_1": ink, "post_date_effect": effect},
+                }})
+                for url in urls:
+                    with self.subTest(theme=theme, ink=ink, effect=effect, url=url):
+                        response = self.client.get(url, follow=True)
+                        self.assertEqual(response.status_code, 200)
+                        content = response.content.decode()
+                        self.assertEqual("background: #0b2037 !important;" in content, expected)
+                        if expected:
+                            self.assertIn(".blog-date-inline-sep) {\n    opacity: 1;", content)
+
     def test_cloud_factory_reading_surfaces_preserve_custom_palette(self):
         self.author.profile.template = "iznad_oblaka"
         self.author.profile.save(update_fields=["template"])

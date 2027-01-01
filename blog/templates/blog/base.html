@@ -4356,6 +4356,19 @@ html body .blog-page-title a.blog-link {
     }
 }
 {% endif %}
+{% with date=blog_preferences.active_design_customization %}
+{% if date.post_date_effect == 'solid' %}
+{% if blog.profile.template == 'svemirski_horizont' and date.post_date_color_1 == '#9cc8ff' or blog.profile.template == 'polarna_svjetlost' and date.post_date_color_1 == '#bdefff' %}
+/* Keep factory dates legible over the planet rim and ice. */
+html body .blog-date-shell.blog-date-effect-solid {
+    background: #0b2037 !important;
+}
+html body .blog-date-shell.blog-date-effect-solid :is(.blog-date-year, .blog-date-inline-year, .blog-date-inline-sep) {
+    opacity: 1;
+}
+{% endif %}
+{% endif %}
+{% endwith %}
 {% if blog.profile.template == 'iznad_oblaka' %}
 {% if blog_preferences.active_design_customization.post_date_color_1 == '#f4c9d9' and blog_preferences.active_design_customization.post_date_effect == 'solid' %}
 /* Factory cloud dates need an opaque reading surface over the photograph. */
