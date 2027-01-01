@@ -22,17 +22,17 @@ Every registered design has comment input evidence. The linked reports describe 
 | 14 | Vodopad u magli | `vodopad_u_magli` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md) |
 | 15 | Planine u magli | `planine_u_magli` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Wide calendar](wide_touch_calendar.md), [Back via keyboard](calendar_return_focus.md) |
 | 16 | Nebeski mir | `nebeski_mir` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md) |
-| 17 | Svemirski horizont | `svemirski_horizont` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md) |
+| 17 | Svemirski horizont | `svemirski_horizont` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
 | 18 | Zlatni horizont | `zlatni_horizont` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
 | 19 | Iznad oblaka | `iznad_oblaka` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
 | 20 | Šumska svjetlost | `sumska_svjetlost` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
-| 21 | Polarna svjetlost | `polarna_svjetlost` | [Night](night_comment_fields.md) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
+| 21 | Polarna svjetlost | `polarna_svjetlost` | [Night](night_comment_fields.md) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
 | 22 | Zlatno polje | `zlatno_polje` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Video fix](video_frame_reactions.md) |
-| 23 | Neonski grad | `neonski_grad` | [Night](night_comment_fields.md) | [Dark article](dark_photo_articles.md), [Video fix](video_frame_reactions.md) |
+| 23 | Neonski grad | `neonski_grad` | [Night](night_comment_fields.md) | [Dark article](dark_photo_articles.md), [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
 | 24 | Polje lavande | `polje_lavande` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
-| 25 | Čarobni sumrak | `carobna_ljubicasta` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md) |
-| 26 | Kraljevska pozornica | `kraljevska_pozornica` | [Stage](photo_comment_fields_and_likes.md) | [Video fix](video_frame_reactions.md) |
-| 27 | Dimni akordi | `dimni_akordi` | [Stage](photo_comment_fields_and_likes.md) | — |
+| 25 | Čarobni sumrak | `carobna_ljubicasta` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
+| 26 | Kraljevska pozornica | `kraljevska_pozornica` | [Stage](photo_comment_fields_and_likes.md) | [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
+| 27 | Dimni akordi | `dimni_akordi` | [Stage](photo_comment_fields_and_likes.md) | [Names and mentions](stage_night_comment_names.md) |
 | 28 | Nebeska klasika | `nebeska_klasika` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
 | 29 | Ponoćna elegancija | `ponocna_elegancija` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
 | 30 | Ružičasti vrt | `ruzicasti_vrt` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md) |
@@ -40,9 +40,9 @@ Every registered design has comment input evidence. The linked reports describe 
 | 32 | Staza prema vrhovima | `staza_prema_vrhovima` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md) |
 | 33 | Jedro u suton | `jedro_u_suton` | [Photo](photo_comment_contrast.md) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
 | 34 | Mistična laguna | `misticno_jezero` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
-| 35 | Sjene ulice | `sjene_ulice` | [Night](night_comment_fields.md) | — |
-| 36 | Mjesečev ples | `mjesecev_ples` | [Night](night_comment_fields.md) | — |
-| 37 | Asfaltni plamen | `asfaltni_plamen` | [Night](night_comment_fields.md) | [Wide calendar](wide_touch_calendar.md), [Source hover](dark_photo_articles.md) |
+| 35 | Sjene ulice | `sjene_ulice` | [Night](night_comment_fields.md) | [Names and mentions](stage_night_comment_names.md) |
+| 36 | Mjesečev ples | `mjesecev_ples` | [Night](night_comment_fields.md) | [Names and mentions](stage_night_comment_names.md) |
+| 37 | Asfaltni plamen | `asfaltni_plamen` | [Night](night_comment_fields.md) | [Wide calendar](wide_touch_calendar.md), [Source hover](dark_photo_articles.md), [Names and mentions](stage_night_comment_names.md) |
 
 ## How to select the next checks
 
