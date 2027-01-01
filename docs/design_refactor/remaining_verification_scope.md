@@ -1,4 +1,4 @@
-## Current scope on 2026-12-31
+## Current scope on 2027-01-01
 
 Use the [37-design index](current_design_evidence.md) for comment input coverage and selected interaction evidence.
 
@@ -461,3 +461,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2026-12-31 [Comments keyboard destination](comment_jump_focus.md). Guest and restricted reader detail activation on seven photo designs at 390, plus Ponoćna guest and Jedro restricted at 320, 768 and 1440. Offscreen keyboard focus fell from 18 of 20 to zero. Intentional focus transfer and ring include desktop. All 400 paired element measurements matched. Preserve other roles, palette and physical device checks, U08 and the full 37-design and U01–U12 scope.
 
 2026-12-31 [Visitor placement and account focus](visitor_widget_choices.md). Shortened clipped choices at 320 and kept the explanation linked. Restored ring clearance at 390 and 768. Verified 52 keyboard stops per build and five desktop hovers. Desktop resting layout held. Continue published visitor widgets, other roles, custom palettes and device checks. U08 and the full 37-design and U01–U12 scope remain open.
+
+2027-01-01 [Published visitor counters](published_visitor_counters.md). Twelve Default placement comparisons plus 40 lower right pairs across nine catalog themes and one legacy template. Fixed wrapping, a 6 px desktop overrun and contrast on specific themes. The sampled widget widths, horizontal positions and fonts held. Continue the owner statistics link and empty map without location requests, other palettes, device evidence, U08 and the full 37-design and U01–U12 scope.

@@ -20,6 +20,28 @@ MONTHS_HR = {
 }
 
 
+# These photo themes use translucent counters over a changing image.
+_VISITOR_SURFACES = {
+    "iznad_oblaka": "#fff7fc",
+    "planine_u_magli": "#f1f5fb",
+    "sumska_svjetlost": "#e1efd5",
+    "vodopad_u_magli": "#edf3e9",
+    "nebeski_mir": "#f1f5fb",
+}
+
+
+@register.simple_tag
+def visitor_surface(theme, design):
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if theme not in _VISITOR_SURFACES or not isinstance(design, dict):
+        return None
+    defaults = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]
+    if all(design.get(key) == defaults[key] for key in ("box_title_color", "box_background_color")):
+        return _VISITOR_SURFACES[theme]
+    return None
+
+
 # Fixed calendar colors are independent of the author's post date settings.
 _PHOTO_TODAY = {
     "planine_u_magli": ("#455364", "#e2eaf4"),

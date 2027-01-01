@@ -178,6 +178,28 @@
         --analytics-stat-label-size: 11px;
         --analytics-stat-radius: 14px;
     }
+    /* A narrow desktop column can be smaller than a phone sidebar. */
+    .live-analytics-section--stats {
+        container: visitor-counters / inline-size;
+    }
+    @container visitor-counters (max-width: 233px) {
+        .live-analytics-stats--large {
+            --analytics-stat-gap: 6px;
+            --analytics-stat-card-padding-x: 3px;
+        }
+    }
+    @container visitor-counters (max-width: 202px) {
+        .live-analytics-stats {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .live-analytics-stat-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-evenly;
+            gap: 4px;
+        }
+    }
     .live-analytics-stat-card{
         border:1px solid var(--analytics-stat-card-border, rgba(0,0,0,0.08));
         border-radius:var(--analytics-stat-radius);
@@ -203,6 +225,14 @@
         display:flex;
         flex-direction:column;
         gap:6px;
+    }
+    .live-analytics-page-row > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .live-analytics-page-row > strong {
+        flex-shrink: 0;
+        max-width: 100%;
     }
     .live-analytics-page-row{
         display:flex;
@@ -4507,6 +4537,26 @@ html body .blog-header-main .blog-page-subtitle {
     .blog-main-layout-row > .blog-main-left-column { order: 1; }
     .blog-main-layout-row > .blog-main-right-column { order: 2; }
     .blog-main-layout-row .page-top-align { margin-top: 24px; }
+}
+{% endif %}
+
+{% visitor_surface blog.profile.template blog_preferences.active_design_customization as visitor_paper %}
+{% if visitor_paper %}
+.live-analytics-widget .sidebar-box-content {
+    background: {{ visitor_paper }};
+    --analytics-stat-label-color: var(--analytics-stat-value-color);
+}
+html body .live-analytics-widget .small.fw-semibold {
+    color: var(--analytics-stat-value-color) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+{% elif blog.profile.template == 'dark' or blog.profile.template == 'dark_right' %}
+.live-analytics-widget .text-muted {
+    color: #ccc !important;
+}
+{% elif blog.profile.template == 'nebeska_klasika' %}
+.live-analytics-widget {
+    --analytics-stat-label-color: #584d46;
 }
 {% endif %}
 
