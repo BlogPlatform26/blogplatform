@@ -465,3 +465,7 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2027-01-01 [Published visitor counters](published_visitor_counters.md). Twelve Default placement comparisons plus 40 lower right pairs across nine catalog themes and one legacy template. Fixed wrapping, a 6 px desktop overrun and contrast on specific themes. The sampled widget widths, horizontal positions and fonts held. Continue the owner statistics link and empty map without location requests, other palettes, device evidence, U08 and the full 37-design and U01–U12 scope.
 
 2027-01-01 [Visitor map and owner link](visitor_map_statistics.md). Verified the missing-library fallback in 16 owner pairs and four guest views. All 16 owner links reached 48 px with visible focus. Enter focused the named statistics region on all four widths. External map rendering and device behavior remain separate. Keep U08, remaining roles and custom palettes and the 37-design and U01–U12 scope open.
+
+## 2027-01-01 U05 saved colors on seven photo designs
+
+[Saved article colors and comment cards](photo_saved_reader_palettes.md) covers 224 list and detail views with three saved pairs and factory settings. No changes were needed for the sampled fields, timestamps or reaction controls. Keyboard checks include settled desktop Edit and Delete. Other roles, designs and hardware input remain separate.

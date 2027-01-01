@@ -33,13 +33,13 @@ Every registered design has comment input evidence. The linked reports describe 
 | 25 | Čarobni sumrak | `carobna_ljubicasta` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md) |
 | 26 | Kraljevska pozornica | `kraljevska_pozornica` | [Stage](photo_comment_fields_and_likes.md) | [Video fix](video_frame_reactions.md) |
 | 27 | Dimni akordi | `dimni_akordi` | [Stage](photo_comment_fields_and_likes.md) | — |
-| 28 | Nebeska klasika | `nebeska_klasika` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Action states](photo_reader_action_states.md), [Video control case](video_frame_reactions.md) |
-| 29 | Ponoćna elegancija | `ponocna_elegancija` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Video control case](video_frame_reactions.md) |
-| 30 | Ružičasti vrt | `ruzicasti_vrt` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Action states](photo_reader_action_states.md) |
-| 31 | Stara aleja | `stara_aleja` | [Photo](photo_comment_contrast.md) | [Action states](photo_reader_action_states.md), [Wide calendar](wide_touch_calendar.md), [Video control case](video_frame_reactions.md) |
-| 32 | Staza prema vrhovima | `staza_prema_vrhovima` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md) |
-| 33 | Jedro u suton | `jedro_u_suton` | [Photo](photo_comment_contrast.md) | [Action states](photo_reader_action_states.md), [Video control case](video_frame_reactions.md) |
-| 34 | Mistična laguna | `misticno_jezero` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Video control case](video_frame_reactions.md) |
+| 28 | Nebeska klasika | `nebeska_klasika` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
+| 29 | Ponoćna elegancija | `ponocna_elegancija` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
+| 30 | Ružičasti vrt | `ruzicasti_vrt` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md) |
+| 31 | Stara aleja | `stara_aleja` | [Photo](photo_comment_contrast.md) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Wide calendar](wide_touch_calendar.md), [Video control case](video_frame_reactions.md) |
+| 32 | Staza prema vrhovima | `staza_prema_vrhovima` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md) |
+| 33 | Jedro u suton | `jedro_u_suton` | [Photo](photo_comment_contrast.md) | [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
+| 34 | Mistična laguna | `misticno_jezero` | [Photo](photo_comment_contrast.md) | [Dark article](dark_photo_articles.md), [Action states](photo_reader_action_states.md), [Saved colors](photo_saved_reader_palettes.md), [Video control case](video_frame_reactions.md) |
 | 35 | Sjene ulice | `sjene_ulice` | [Night](night_comment_fields.md) | — |
 | 36 | Mjesečev ples | `mjesecev_ples` | [Night](night_comment_fields.md) | — |
 | 37 | Asfaltni plamen | `asfaltni_plamen` | [Night](night_comment_fields.md) | [Wide calendar](wide_touch_calendar.md), [Source hover](dark_photo_articles.md) |
