@@ -16,6 +16,14 @@ class MobilePostActionTargetsContractTests(TestCase):
             status="published",
         )
 
+    def assert_signature_wraps(self, content):
+        self.assertIn('<span class="post-author-line">', content)
+        self.assertRegex(
+            content,
+            r"\.post-author-line,\s*\.post-author-line :is\(\.premium-name-wrap, \.premium-username\)"
+            r"\s*\{\s*min-width: 0;\s*max-width: 100%;\s*overflow-wrap: anywhere;",
+        )
+
     def test_every_registered_design_receives_shared_mobile_action_contract(self):
         url = reverse("user_blog", args=[self.author.username])
 
@@ -27,6 +35,7 @@ class MobilePostActionTargetsContractTests(TestCase):
                 content = response.content.decode(response.charset)
 
                 self.assertEqual(response.status_code, 200)
+                self.assert_signature_wraps(content)
                 desktop = content.partition("(min-width: 992px) and (hover: hover) and (pointer: fine)")[2]
                 links = desktop.partition("html body .post-actions > a {")[2].partition("}")[0]
                 self.assertIn("padding-block: 2px;", links)
@@ -45,6 +54,7 @@ class MobilePostActionTargetsContractTests(TestCase):
         content = response.content.decode(response.charset)
         self.assertEqual(response.status_code, 200)
         self.assertIn("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", content)
+        self.assert_signature_wraps(content)
         self.assertIn('class="text-decoration-none js-scroll-to-comments"', content)
 
     def test_comments_jump_targets_only_the_detail_heading(self):

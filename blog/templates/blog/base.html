@@ -4222,6 +4222,14 @@ body #globalNavbar .notif-badge {
     }
 }
 
+/* The end-aligned signature can overflow to the left without widening the page. */
+.post-author-line,
+.post-author-line :is(.premium-name-wrap, .premium-username) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 /* Finish keyboard scrolling before Enter moves focus to the discussion. */
 html:has(#comments-detail):has(:is(.post-author-link, .post-actions) :focus-visible) {
     scroll-behavior: auto;
@@ -4381,12 +4389,6 @@ html body .blog-post-entry .post-author-line {
     color: #123047;
 }
 {% endif %}
-.blog-post-entry .post-author-line,
-.blog-post-entry .post-author-link :is(.premium-name-wrap, .premium-username) {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
 :is(.blog-profile-panel__name, .blog-post-entry .post-author-link) .premium-username {
     background-image: var(--author-gradient);
 }

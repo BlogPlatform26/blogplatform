@@ -602,12 +602,6 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     if theme != "default":
                         self.assertIn("background-image: var(--author-gradient)", html)
                         self.assertIn("color: var(--author-crown)", html)
-                        self.assertRegex(
-                            html,
-                            r"\.post-author-line,\s*\.blog-post-entry \.post-author-link "
-                            r":is\(\.premium-name-wrap, \.premium-username\)\s*\{"
-                            r"\s*min-width: 0;\s*max-width: 100%;\s*overflow-wrap: anywhere;",
-                        )
 
     def test_polar_and_space_dates_only_back_the_factory_solid_ink(self):
         for theme, primary, other in (
