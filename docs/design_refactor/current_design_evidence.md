@@ -17,19 +17,19 @@ Every registered design has comment input evidence. The linked reports describe 
 | 9 | Simple Retro | `simple_retro` | [Core](core_comment_contrast.md) | [Custom backgrounds](reader_custom_backgrounds.md), [Wide calendar](wide_touch_calendar.md), [Post dates](core_post_dates.md) |
 | 10 | Studio | `soho` | [Core](core_comment_contrast.md) | [Custom backgrounds](reader_custom_backgrounds.md), [Wide calendar](wide_touch_calendar.md), [Post dates](core_post_dates.md) |
 | 11 | Magazin | `magazin` | [Core](core_comment_contrast.md) | [Wide calendar](wide_touch_calendar.md), [Video control case](video_frame_reactions.md), [Post dates](core_post_dates.md) |
-| 12 | Litica u noći | `litica_noci` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | — |
-| 13 | Podvodna tišina | `podvodna_tisina` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | — |
-| 14 | Vodopad u magli | `vodopad_u_magli` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md) |
-| 15 | Planine u magli | `planine_u_magli` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Wide calendar](wide_touch_calendar.md), [Back via keyboard](calendar_return_focus.md) |
-| 16 | Nebeski mir | `nebeski_mir` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md) |
+| 12 | Litica u noći | `litica_noci` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Names and mentions](scenic_comment_names_and_actions.md) |
+| 13 | Podvodna tišina | `podvodna_tisina` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Names and mentions](scenic_comment_names_and_actions.md) |
+| 14 | Vodopad u magli | `vodopad_u_magli` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Names and mentions](scenic_comment_names_and_actions.md) |
+| 15 | Planine u magli | `planine_u_magli` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Wide calendar](wide_touch_calendar.md), [Back via keyboard](calendar_return_focus.md), [Names and mentions](scenic_comment_names_and_actions.md) |
+| 16 | Nebeski mir | `nebeski_mir` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Names and mentions](scenic_comment_names_and_actions.md) |
 | 17 | Svemirski horizont | `svemirski_horizont` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
-| 18 | Zlatni horizont | `zlatni_horizont` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
-| 19 | Iznad oblaka | `iznad_oblaka` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
-| 20 | Šumska svjetlost | `sumska_svjetlost` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
+| 18 | Zlatni horizont | `zlatni_horizont` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md), [Names and mentions](scenic_comment_names_and_actions.md) |
+| 19 | Iznad oblaka | `iznad_oblaka` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md), [Names and mentions](scenic_comment_names_and_actions.md) |
+| 20 | Šumska svjetlost | `sumska_svjetlost` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md), [Names and mentions](scenic_comment_names_and_actions.md) |
 | 21 | Polarna svjetlost | `polarna_svjetlost` | [Night](night_comment_fields.md) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
-| 22 | Zlatno polje | `zlatno_polje` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Video fix](video_frame_reactions.md) |
+| 22 | Zlatno polje | `zlatno_polje` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Video fix](video_frame_reactions.md), [Names and mentions](scenic_comment_names_and_actions.md) |
 | 23 | Neonski grad | `neonski_grad` | [Night](night_comment_fields.md) | [Dark article](dark_photo_articles.md), [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
-| 24 | Polje lavande | `polje_lavande` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md) |
+| 24 | Polje lavande | `polje_lavande` | [Photo](photo_comment_contrast.md#twelve-catalog-designs) | [Article](photo_article_body.md), [Video fix](video_frame_reactions.md), [Names and mentions](scenic_comment_names_and_actions.md) |
 | 25 | Čarobni sumrak | `carobna_ljubicasta` | [Night](night_comment_fields.md) | [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
 | 26 | Kraljevska pozornica | `kraljevska_pozornica` | [Stage](photo_comment_fields_and_likes.md) | [Video fix](video_frame_reactions.md), [Names and mentions](stage_night_comment_names.md) |
 | 27 | Dimni akordi | `dimni_akordi` | [Stage](photo_comment_fields_and_likes.md) | [Names and mentions](stage_night_comment_names.md) |

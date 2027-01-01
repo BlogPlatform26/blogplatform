@@ -538,12 +538,41 @@ def simple_panel_palette(theme, design):
     }
 
 
+# Keep the comment card independent of the photograph and the article palette.
+_PHOTO_COMMENT_CARDS = {
+    "litica_noci": "#10192a",
+    "podvodna_tisina": "#111b2b",
+    "vodopad_u_magli": "#f4f5ef",
+    "planine_u_magli": "#f3f6fa",
+    "nebeski_mir": "#f9fbff",
+    "zlatni_horizont": "#251a13",
+    "iznad_oblaka": "#fff7fc",
+}
+
+
+@register.simple_tag
+def photo_comment_card(theme, design):
+    background = _PHOTO_COMMENT_CARDS.get(theme)
+    if not background:
+        return None
+    card = {"background": background}
+    # These themes inherit article ink even when the comment card stays dark.
+    if theme in {"litica_noci", "podvodna_tisina"}:
+        from blog.services import _is_valid_hex_color
+
+        ink = design.get("body_text_color") if isinstance(design, dict) else None
+        fallback = "#d5e5ff"
+        card["ink"] = _surface_ink(background, ink.strip(), fallback) if _is_valid_hex_color(ink) else fallback
+    return card
+
+
 @register.filter
 def inherit_comment_mention_color(theme):
     """Use the readable comment text color instead of purple on dark cards."""
     return theme in {
         "dark", "dark_right", "dimni_akordi", "svemirski_horizont",
         "neonski_grad", "carobna_ljubicasta", "mjesecev_ples",
+        "litica_noci", "podvodna_tisina", "zlatni_horizont",
     }
 
 
@@ -560,6 +589,9 @@ def premium_comment_ink(theme, design):
         # stop and the channel minima of the light stops bound the gradients.
         return _premium_ink_on(reader["background"])
 
+    if theme in _PHOTO_COMMENT_CARDS:
+        return _premium_ink_on(_PHOTO_COMMENT_CARDS[theme])
+
     # These cards are independent of article colors. The translucent dark
     # ones retain at least 90% of the theme color even over a white photo.
     if theme in {
@@ -570,7 +602,10 @@ def premium_comment_ink(theme, design):
         "mjesecev_ples", "asfaltni_plamen",
     }:
         return "light"
-    if theme in {"ruzicasti_vrt", "nebeska_klasika", "polarna_svjetlost"}:
+    if theme in {
+        "ruzicasti_vrt", "nebeska_klasika", "polarna_svjetlost",
+        "sumska_svjetlost", "zlatno_polje", "polje_lavande",
+    }:
         return "dark"
     if theme == "magazin":
         # The comment card stays opaque #fffaf5 even on a dark article.

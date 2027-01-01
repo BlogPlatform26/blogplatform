@@ -1427,6 +1427,22 @@
     .blog-main-left-column { order: 0; }
 }
 {% endif %}
+{% photo_comment_card blog.profile.template blog_preferences.active_design_customization as card %}
+{% if card %}
+html body [id^="comments-"] .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body {
+    background: {{ card.background }} !important;
+}
+{% if card.ink %}
+html body .comment-item.bp-modern-comment-item .comment-body :is(.comment-text, .bp-comment-text, .bp-comment-word) {
+    color: {{ card.ink }} !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+html body .comment-item.bp-modern-comment-item .comment-body .comment-time {
+    color: #d5e5ff !important;
+    opacity: 1 !important;
+}
+{% endif %}
+{% endif %}
 {% photo_comment_surface blog.profile.template blog_preferences.active_design_customization as comment_bg %}
 {% custom_photo_comment_palette blog.profile.template blog_preferences.active_design_customization as custom_comment %}
 {% if comment_bg or custom_comment %}
@@ -4426,8 +4442,14 @@ html body .blog-header-main .blog-page-subtitle {
 }
 {% endif %}
 {% if blog.profile.template == 'litica_noci' or blog.profile.template == 'podvodna_tisina' %}
-.blog-post-entry .post-actions > span.text-muted {
-    color: #b8c9e5 !important;
+/* Keep action labels and their icon glyphs legible over the night photo. */
+html body .blog-post-entry .post-actions :is(a, button.btn-link, .post-views, span.text-muted) {
+    background: #010611 !important;
+    color: #a9d2ff !important;
+    border-radius: 0.32em;
+}
+html body .blog-post-entry .post-actions :is(a, button.btn-link):is(:hover, :focus-visible) {
+    color: #fff !important;
 }
 
 /* Phase 100q: isolate small timestamps from translucent/photo surfaces. */

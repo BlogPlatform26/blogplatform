@@ -355,6 +355,40 @@ class MobileCommentContractTests(TestCase):
                         rgb = "8, 16, 30" if theme == "svemirski_horizont" else "11, 8, 29"
                         self.assertIn(f"background: rgba({rgb}, 0.90) !important", html)
 
+    def test_scenic_comment_cards_and_names_stay_readable_after_palette_changes(self):
+        from blog.templatetags.custom_tags import photo_comment_card, premium_comment_ink
+
+        defaults = get_default_design_customizations()
+        for theme, background in (
+            ("litica_noci", "#10192a"), ("podvodna_tisina", "#111b2b"),
+            ("zlatni_horizont", "#251a13"), ("vodopad_u_magli", "#f4f5ef"),
+            ("planine_u_magli", "#f3f6fa"), ("nebeski_mir", "#f9fbff"),
+            ("iznad_oblaka", "#fff7fc"), ("sumska_svjetlost", None),
+            ("zlatno_polje", None), ("polje_lavande", None),
+        ):
+            with self.subTest(theme=theme):
+                dark_card = theme in {"litica_noci", "podvodna_tisina", "zlatni_horizont"}
+                design = dict(defaults[theme], content_background_color="#fffbe5", body_text_color="#20252a")
+                for palette in (defaults[theme], design):
+                    self.assertEqual(premium_comment_ink(theme, palette), "light" if dark_card else "dark")
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=["template"])
+                set_blog_preferences(self.author, {"design_customizations": {theme: design}})
+                for url in (reverse("user_blog", args=[self.author.username]), reverse("post_detail", args=[self.post.pk])):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, "linear-gradient(90deg, " + ("#f1e6ff" if dark_card else "#6420b3"))
+                    if background:
+                        self.assertContains(response, f"background: {background} !important")
+                    else:
+                        self.assertIsNone(photo_comment_card(theme, design))
+                    if theme in {"litica_noci", "podvodna_tisina"}:
+                        self.assertContains(response, "color: #a9d2ff !important")
+                        self.assertContains(response, "button.btn-link):is(:hover, :focus-visible)")
+                        self.assertEqual(photo_comment_card(theme, design)["ink"], "#d5e5ff")
+                        for value in (None, "invalid", "#eef4ff"):
+                            card = photo_comment_card(theme, {"body_text_color": value})
+                            self.assertEqual(card["ink"], "#eef4ff" if value == "#eef4ff" else "#d5e5ff")
+
     def test_premium_comment_ink_matches_known_factory_surfaces(self):
         from blog.templatetags.custom_tags import premium_comment_ink
 
@@ -368,7 +402,7 @@ class MobileCommentContractTests(TestCase):
         self.assertIsNone(premium_comment_ink("classic_right", {"body_text_color": "#aaaaaa"}))
         self.assertEqual(premium_comment_ink("magazin", {"content_background_color": "#111111"}), "dark")
         self.assertIsNone(premium_comment_ink("magazin", {"content_background_color": "invalid"}))
-        self.assertIsNone(premium_comment_ink("planine_u_magli", defaults["planine_u_magli"]))
+        self.assertIsNone(premium_comment_ink("unknown", {}))
 
     def test_all_comments_target_only_when_thread_exceeds_preview(self):
         from blog.models import UserRestriction

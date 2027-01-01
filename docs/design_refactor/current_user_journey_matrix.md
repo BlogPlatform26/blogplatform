@@ -348,3 +348,7 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 ## 2027-01-01 U05 published comment names and mentions
 
 [Stage and night designs](stage_night_comment_names.md) covers nine themes, 144 pairs and keyboard focus on names and mentions. Changes to gradients, five mention colors and two card backgrounds include desktop. Seven phone pairs varied vertically without overflow. Other roles and palettes remain separate.
+
+## 2027-01-01 U05 photo comment names and reactions
+
+[Ten photographic designs](scenic_comment_names_and_actions.md) have 160 pairs for names, mentions and controls. Litica and Podvodna also protect comment ink and action hover. Desktop changes are visual. The 15 to 16 px phone header variation remains open.
