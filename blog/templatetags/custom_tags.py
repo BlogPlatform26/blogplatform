@@ -511,6 +511,40 @@ def _premium_ink_on(surface):
 
 
 @register.simple_tag
+def byline_palette(theme, design):
+    """Match the signature surface, which can differ from the article and comments."""
+    from blog.services import _is_valid_hex_color
+
+    if theme in {"default", "default_right", "classic", "classic_right", "magazin"}:
+        return {"premium": "dark"}
+    if theme in {"dark", "dark_right"}:
+        return {"premium": "light"}
+    if theme == "soho":
+        reader = reader_palette(theme, design)
+        return {"premium": _premium_ink_on(reader["background"]) if reader else "dark"}
+    if theme != "planine_u_magli" or not isinstance(design, dict):
+        return None
+
+    # The factory glass card stays pale even when a dark article color is saved.
+    background = design.get("content_background_color")
+    ink = design.get("body_text_color")
+    if _is_valid_hex_color(background):
+        background = background.strip()
+    elif _is_valid_hex_color(ink) and ink.strip().lower() != "#5f6975":
+        background = "#faf9f7"
+    else:
+        return {"premium": "dark"}
+
+    ink = ink.strip() if _is_valid_hex_color(ink) else "#5f6975"
+    return {
+        "background": background,
+        "ink": _surface_ink(background, ink, "#5f6975"),
+        "accent": _surface_ink(background, "#43566c", ink),
+        "premium": _premium_ink_on(background),
+    }
+
+
+@register.simple_tag
 def simple_panel_palette(theme, design):
     """Pattern and Image boxes are painted independently of the article."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS, _is_valid_hex_color

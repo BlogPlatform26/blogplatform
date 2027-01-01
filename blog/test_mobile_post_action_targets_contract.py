@@ -47,6 +47,30 @@ class MobilePostActionTargetsContractTests(TestCase):
                 actions = content.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", 1)[1]
                 self.assertIn("min-height: 48px !important;", actions.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_END", 1)[0])
 
+    def test_premium_byline_uses_the_rendered_surface(self):
+        from blog.templatetags.custom_tags import byline_palette
+
+        for theme in ("default", "default_right", "classic", "classic_right", "magazin"):
+            self.assertEqual(byline_palette(theme, {"content_background_color": "#111111"}), {"premium": "dark"})
+        for theme in ("dark", "dark_right"):
+            self.assertEqual(byline_palette(theme, {"content_background_color": "#ffffff"}), {"premium": "light"})
+        for theme in ("simple_retro", "jedro_u_suton", "polarna_svjetlost", "unknown"):
+            self.assertIsNone(byline_palette(theme, {}))
+
+        for theme in ("soho", "planine_u_magli"):
+            for bg, mode in (("#112233", "light"), ("#777777", "solid"), ("#fffbe5", "dark")):
+                with self.subTest(theme=theme, bg=bg):
+                    palette = byline_palette(theme, {"content_background_color": bg, "body_text_color": "#fffbe5"})
+                    self.assertEqual(palette["premium"], mode)
+                    if theme == "planine_u_magli":
+                        self.assertEqual(palette["background"], bg)
+                        self.assertEqual(palette["ink"], {"light": "#fffbe5", "solid": "#000000", "dark": "#5f6975"}[mode])
+
+        self.assertEqual(byline_palette("planine_u_magli", {"body_text_color": "#5f6975"}), {"premium": "dark"})
+        custom = byline_palette("planine_u_magli", {"body_text_color": "#334455", "content_background_color": "invalid"})
+        self.assertEqual(custom["background"], "#faf9f7")
+        self.assertEqual(custom["ink"], "#334455")
+
     def test_detail_route_uses_same_shared_action_markup(self):
         response = self.client.get(
             reverse("post_detail", args=[self.post.pk]), follow=True

@@ -4230,6 +4230,40 @@ body #globalNavbar .notif-badge {
     overflow-wrap: anywhere;
 }
 
+{% byline_palette blog.profile.template blog_preferences.active_design_customization as byline %}
+{% if byline %}
+{% if byline.background %}
+html body .post-author-line {
+    background-color: {{ byline.background }};
+    color: {{ byline.ink }};
+    border-radius: 4px;
+    box-shadow: 0 0 0 4px {{ byline.background }};
+}
+html body .post-author-line .post-author-link a {
+    color: {{ byline.accent }} !important;
+}
+{% endif %}
+.post-author-line .premium-username {
+    {% if byline.premium == "solid" %}
+    background-image: none;
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+    {% elif byline.premium == "light" %}
+    background-image: linear-gradient(90deg, #f1e6ff, #ffe2ff 45%, #ffedac);
+    {% else %}
+    background-image: linear-gradient(90deg, #6420b3, #97207f 45%, #835000);
+    {% endif %}
+}
+html body .post-author-line .premium-crown-icon {
+    color: {% if byline.premium == "solid" %}inherit{% elif byline.premium == "light" %}#ffedac{% else %}#835000{% endif %} !important;
+    filter: none;
+}
+.post-author-line a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+{% endif %}
+
 /* Finish keyboard scrolling before Enter moves focus to the discussion. */
 html:has(#comments-detail):has(:is(.post-author-link, .post-actions) :focus-visible) {
     scroll-behavior: auto;
