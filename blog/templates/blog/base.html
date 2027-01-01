@@ -4222,6 +4222,11 @@ body #globalNavbar .notif-badge {
     }
 }
 
+/* Finish keyboard scrolling before Enter moves focus to the discussion. */
+html:has(#comments-detail):has(:is(.post-author-link, .post-actions) :focus-visible) {
+    scroll-behavior: auto;
+}
+
 html body .post-actions :is(a, button):focus-visible,
 html body a.analytics-statistics-link:focus-visible,
 html body a.bp-all-comments:focus-visible,

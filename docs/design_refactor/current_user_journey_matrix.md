@@ -352,3 +352,7 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 ## 2027-01-01 U05 photo comment names and reactions
 
 [Ten photographic designs](scenic_comment_names_and_actions.md) have 160 pairs for names, mentions and controls. Litica and Podvodna also protect comment ink and action hover. Desktop changes are visual. The 15 to 16 px phone header variation remains open.
+
+## 2027-01-01 U05 rapid comment navigation
+
+[Rapid comment navigation](rapid_comment_navigation.md) covers 24 detail pairs and 16 list pairs. Negative heading tops fell from ten to zero. The change to keyboard scrolling includes desktop. Litica and Podvodna guest and restricted action contrast verified. Nebeski at 390 stayed stable across ten whole viewport reloads. Document clips changed the client width and reproduced the earlier variation.

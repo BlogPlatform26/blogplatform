@@ -60,6 +60,22 @@ class MobilePostActionTargetsContractTests(TestCase):
                 self.assertContains(detail, "#comments-detail > h6:focus-visible")
                 self.assertContains(detail, "heading.focus({ preventScroll: true })")
 
+    def test_quick_keyboard_jump_does_not_inherit_smooth_scrolling(self):
+        for theme in ("litica_noci", "podvodna_tisina"):
+            with self.subTest(theme=theme):
+                self.author.profile.template = theme
+                self.author.profile.save(update_fields=["template"])
+                detail = self.client.get(reverse("post_detail", args=[self.post.pk]), follow=True)
+                self.assertContains(
+                    detail,
+                    "html:has(#comments-detail):has(:is(.post-author-link, .post-actions) :focus-visible) {"
+                    "\n    scroll-behavior: auto;",
+                )
+                self.assertContains(detail, 'id="comments-detail"')
+                self.assertContains(detail, 'behavior: instant ? "instant" : "smooth"')
+                listing = self.client.get(reverse("user_blog", args=[self.author.username]))
+                self.assertNotContains(listing, 'id="comments-detail"')
+
     def test_like_label_agrees_with_style_on_list_and_detail(self):
         reader = User.objects.create_user(username="like-reader")
         self.client.force_login(reader)
