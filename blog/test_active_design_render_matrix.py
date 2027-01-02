@@ -699,7 +699,11 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertIn('data-date-style="corner_tag"', html)
                     self.assertEqual(".blog-post-header .blog-date-inline-sep {" in html, wrap)
                     self.assertEqual("flex-basis: min(7rem, 100%)" in html,
-                                     theme in {"zlatni_horizont", "iznad_oblaka"})
+                                     theme != "default")
+                    # Default already protects long titles independently of the scenic flex rule.
+                    self.assertRegex(
+                        html, r"\.blog-post-header\s+\.blog-post-title\s*\{[^}]*overflow-wrap:\s*anywhere"
+                    )
                     self.assertEqual(".blog-post-header .blog-date-style-corner_tag {" in html,
                                      theme == "vodopad_u_magli")
 
