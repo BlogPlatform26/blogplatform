@@ -614,6 +614,40 @@ class ActiveDesignRenderMatrixTests(TestCase):
         self.assertIsNone(scenic_profile_palette("polarna_svjetlost", {}))
         self.assertIsNone(scenic_profile_palette("default", {}))
 
+    def test_sunset_cloud_and_forest_profiles_handle_both_paper_colors(self):
+        from blog.services import get_default_design_customizations
+        from blog.templatetags.custom_tags import scenic_profile_palette
+
+        defaults = get_default_design_customizations()
+        for theme, paper, ink, premium in (
+            ("zlatni_horizont", "#1b110d", "#f5dfc6", "light"),
+            ("iznad_oblaka", "#fff7fc", "#5f6670", "dark"),
+            ("sumska_svjetlost", "#f5fbef", "#5d6957", "dark"),
+        ):
+            self.author.profile.template = theme
+            self.author.profile.is_premium = True
+            self.author.profile.save(update_fields=["template", "is_premium"])
+            for overrides, expected in (
+                ({}, (paper, ink, premium)),
+                ({"content_background_color": "#182033", "body_text_color": "#eef4ff"},
+                 ("#182033", "#eef4ff", "light")),
+                ({"content_background_color": "#f8f2f1", "body_text_color": "#392047"},
+                 ("#f8f2f1", "#392047", "dark")),
+                ({"content_background_color": "#777777", "body_text_color": "#eeeedd"},
+                 ("#777777", "#000000", "solid")),
+            ):
+                with self.subTest(theme=theme, overrides=overrides):
+                    design = {**defaults[theme], **overrides}
+                    colors = scenic_profile_palette(theme, design)
+                    self.assertEqual((colors["paper"], colors["ink"], colors["premium"]), expected)
+                    set_blog_preferences(self.author, {"design_customizations": {theme: design}})
+                    for url in (reverse("user_blog", args=[self.author.username]),
+                                reverse("post_detail", args=[self.post.pk])):
+                        response = self.client.get(url, follow=True)
+                        self.assertContains(response, f"--profile-paper: {expected[0]};")
+                        self.assertContains(response, f"--profile-ink: {expected[1]};")
+                        self.assertContains(response, ".blog-profile-panel__identity a:focus-visible")
+
     def test_polar_and_space_author_labels_have_local_surfaces(self):
         for theme in ("polarna_svjetlost", "svemirski_horizont", "default"):
             self.author.profile.template = theme

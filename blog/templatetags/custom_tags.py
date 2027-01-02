@@ -582,14 +582,23 @@ def _premium_ink_on(surface):
     return "solid"
 
 
+# Keep profile paper independent of scenic date and reaction rules.
+_PROFILE_SURFACES = {
+    **_SCENIC_SURFACES,
+    "zlatni_horizont": ("#1b110d", "#f0d6bd"),
+    "iznad_oblaka": ("#fff7fc", "#5f6670"),
+    "sumska_svjetlost": ("#f5fbef", "#5d6957"),
+}
+
+
 @register.simple_tag
 def scenic_profile_palette(theme, design):
     """Provide solid backing for profile text shown directly over bright photos."""
     from blog.services import _is_valid_hex_color
 
-    if theme not in _SCENIC_SURFACES:
+    if theme not in _PROFILE_SURFACES:
         return None
-    paper, accent = _SCENIC_SURFACES[theme]
+    paper, accent = _PROFILE_SURFACES[theme]
     settings = design if isinstance(design, dict) else {}
     saved = settings.get("content_background_color")
     ink = settings.get("body_text_color")
