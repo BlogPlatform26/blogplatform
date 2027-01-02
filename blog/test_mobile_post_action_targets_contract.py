@@ -47,6 +47,23 @@ class MobilePostActionTargetsContractTests(TestCase):
                 actions = content.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_START", 1)[1]
                 self.assertIn("min-height: 48px !important;", actions.split("BLOGPLATFORM_MOBILE_POST_ACTION_TARGETS_END", 1)[0])
 
+    def test_photo_signatures_match_the_fixed_author_link_background(self):
+        from blog.templatetags.custom_tags import _luminance, byline_palette
+
+        for theme, paper, mode in (
+            ("zlatni_horizont", "#1b0d07", "light"),
+            ("iznad_oblaka", "#fff7fc", "dark"),
+            ("sumska_svjetlost", "#f5fbef", "dark"),
+        ):
+            for background in ("transparent", "#182033", "#fafafa"):
+                with self.subTest(theme=theme, background=background):
+                    palette = byline_palette(theme, {"content_background_color": background})
+                    self.assertEqual(palette["background"], paper)
+                    self.assertEqual(palette["premium"], mode)
+                    for key in ("ink", "accent"):
+                        levels = [_luminance(color) + 0.05 for color in (palette[key], paper)]
+                        self.assertGreaterEqual(max(levels) / min(levels), 4.5)
+
     def test_premium_byline_uses_the_rendered_surface(self):
         from blog.templatetags.custom_tags import byline_palette
 

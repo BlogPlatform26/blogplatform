@@ -275,17 +275,23 @@ _SCENIC_SURFACES = {
 }
 
 
+_DATE_SURFACES = {
+    **_SCENIC_SURFACES,
+    "sumska_svjetlost": ("#f5fbef", "#354b32"),
+}
+
+
 @register.simple_tag
 def scenic_date_palette(theme, design):
     """Only add a photo-independent surface for the theme's factory solid date."""
     from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
 
-    if theme not in _SCENIC_SURFACES or not isinstance(design, dict):
+    if theme not in _DATE_SURFACES or not isinstance(design, dict):
         return None
     primary = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["post_date_color_1"]
     if design.get("post_date_effect") != "solid" or design.get("post_date_color_1") != primary:
         return None
-    paper, ink = _SCENIC_SURFACES[theme]
+    paper, ink = _DATE_SURFACES[theme]
     return {"paper": paper, "ink": ink}
 
 
@@ -610,9 +616,20 @@ def scenic_profile_palette(theme, design):
     }
 
 
+# These signatures use fixed theme ink even on a custom article background.
+_FIXED_BYLINES = {
+    "zlatni_horizont": ("#1b0d07", "#f0d6bd", "#ffcf9f"),
+    "iznad_oblaka": ("#fff7fc", "#5f6670", "#514956"),
+    "sumska_svjetlost": ("#f5fbef", "#5d6957", "#354b32"),
+}
+
+
 @register.simple_tag
 def byline_palette(theme, design):
     """Match the signature surface, which can differ from the article and comments."""
+    if theme in _FIXED_BYLINES:
+        paper, ink, accent = _FIXED_BYLINES[theme]
+        return {"background": paper, "ink": ink, "accent": accent, "premium": _premium_ink_on(paper)}
     if theme in {"default", "default_right", "classic", "classic_right", "magazin"}:
         return {"premium": "dark"}
     if theme in {"dark", "dark_right"}:

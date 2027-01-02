@@ -672,6 +672,8 @@ class ActiveDesignRenderMatrixTests(TestCase):
             ("vodopad_u_magli", "170", True),
             ("planine_u_magli", "120", True),
             ("nebeski_mir", "101", True),
+            ("sumska_svjetlost", "170", True),
+            ("sumska_svjetlost", "100", False),
             ("nebeski_mir", "100", False),
             ("planine_u_magli", "70", False),
             ("default", "170", False),
@@ -699,6 +701,7 @@ class ActiveDesignRenderMatrixTests(TestCase):
         for theme, primary, ink, paper in (
             ("vodopad_u_magli", "#789180", "#345541", "#f6f8f3"),
             ("nebeski_mir", "#97a381", "#36567c", "#f1f5fb"),
+            ("sumska_svjetlost", "#7ea06c", "#354b32", "#f5fbef"),
             ("planine_u_magli", "#8ea3bb", "#43566c", "#f9fafc"),
         ):
             self.author.profile.template = theme

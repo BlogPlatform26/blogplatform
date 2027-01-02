@@ -384,3 +384,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2027-01-02 U05. [Short post results](short_post_surfaces.md) cover six photo designs and two unchanged controls across 480 pairs, plus 48 Zlatni horizont calendar, date and signature pairs. Reuse these results. Check the profile name and statistics against the bright sunset. Other custom settings, roles and journey gaps remain open.
 
 2027-01-02 U05. [Sunset, cloud and forest profiles](sunset_cloud_forest_profiles.md) cover the previously flagged sunset sidebar and two related designs, including 230 paired views and 62 keyboard stops. Check Premium post signatures on these designs and the forest date separately. Retain the other pending gates.
+
+2027-01-02 U05. [Post signatures and enlarged forest dates](photo_signatures_forest_dates.md) cover three signature palettes and all ten forest date styles at 100 and 170. Reuse 422 paired views and 27 keyboard and hover pairs. Other backgrounds, optional content and journey requirements remain open.
