@@ -671,6 +671,24 @@ _PHOTO_COMMENT_CARDS = {
 
 
 @register.simple_tag
+def discussion_surface(theme, design):
+    """Match the fixed reaction ink when short posts end above the photo fade."""
+    from blog.services import DEFAULT_DESIGN_CUSTOMIZATIONS
+
+    if theme not in _SCENIC_SURFACES and theme not in {"zlatni_horizont", "iznad_oblaka", "sumska_svjetlost"}:
+        return None
+    if not isinstance(design, dict):
+        return None
+    # The forest and cloud actions already have local backgrounds.
+    title = DEFAULT_DESIGN_CUSTOMIZATIONS[theme]["post_title_color"]
+    return {
+        "background": "#ffffff" if theme == "nebeski_mir" else _PHOTO_COMMENT_CARDS.get(theme, "#f5fbef"),
+        "actions": theme in _SCENIC_SURFACES or theme == "zlatni_horizont",
+        "heading": theme != "iznad_oblaka" and design.get("post_title_color") == title,
+    }
+
+
+@register.simple_tag
 def photo_comment_card(theme, design):
     background = _PHOTO_COMMENT_CARDS.get(theme)
     if not background:

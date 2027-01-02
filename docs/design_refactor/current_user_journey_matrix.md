@@ -380,3 +380,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2027-01-02. U05 [Guests and restricted readers](scenic_reader_roles.md). Eight scenic themes, 256 list and detail views with no measured overflow or overlaps, 64 keyboard stops and 40 desktop hover checks. These articles placed the controls below the photo. Short posts over images remain separate.
 
 2027-01-02. U05 [Scenic polls and quizzes](scenic_vote_contrast.md). Repaired six themes and preserved two controls. All 396 four-width pairs kept measured geometry and fonts. Minimum final contrast 5.342. Reuse the recorded long answer, guest, keyboard and hover checks. Short article reactions over photographs remain open.
+
+2027-01-02 U05. [Short post results](short_post_surfaces.md) cover six photo designs and two unchanged controls across 480 pairs, plus 48 Zlatni horizont calendar, date and signature pairs. Reuse these results. Check the profile name and statistics against the bright sunset. Other custom settings, roles and journey gaps remain open.

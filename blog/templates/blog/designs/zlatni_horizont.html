@@ -541,6 +541,29 @@ select.form-select:focus {
     }
 }
 
+{% with palette=blog_preferences.active_design_customization %}
+{% if palette.box_title_color == '#ffd39a' %}
+html body .calendar-box {
+    background: #1b0d07 !important;
+}
+{% endif %}
+@media (min-width: 768px) {
+    {% if palette.post_date_effect == 'solid' and palette.post_date_color_1 == '#ffbf72' %}
+    html body .blog-date-shell.blog-date-effect-solid {
+        background: #1b0d07 !important;
+    }
+    html body .blog-date-shell.blog-date-effect-solid :is(.blog-date-year, .blog-date-inline-year, .blog-date-inline-sep) {
+        opacity: 1;
+    }
+    {% endif %}
+    html body .blog-post-entry .post-author-line {
+        background: #1b0d07;
+        border-radius: 4px;
+        box-shadow: 0 0 0 3px #1b0d07;
+    }
+}
+{% endwith %}
+
 /* Phase 86e: give the tablet calendar a real two-column rail, not a clipped quarter. */
 @media (min-width: 768px) and (max-width: 991.98px) {
     .blog-main-left-column,

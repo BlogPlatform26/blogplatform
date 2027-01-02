@@ -1427,6 +1427,34 @@
     .blog-main-left-column { order: 0; }
 }
 {% endif %}
+{% discussion_surface blog.profile.template blog_preferences.active_design_customization as discussion %}
+{% if discussion %}
+@media (min-width: 768px) {
+    {% if discussion.actions %}
+    /* Show the backing immediately when crossing the tablet breakpoint. */
+    html body .blog-post-entry .post-actions button {
+        transition-property: color, border-color;
+    }
+    html body .blog-post-entry .post-actions :is(a, button),
+    html body .blog-post-entry .post-actions > span,
+    {% endif %}
+    {% if discussion.heading %}
+    html body .blog-post-entry [id^="comments-"] > h6,
+    {% endif %}
+    html body .blog-post-entry [id^="comments-"] > p.small.text-muted {
+        background-color: {{ discussion.background }};
+        border-radius: 4px;
+        box-shadow: 0 0 0 3px {{ discussion.background }};
+    }
+    {% if discussion.heading %}
+    html body .blog-post-entry [id^="comments-"] > h6,
+    {% endif %}
+    html body .blog-post-entry [id^="comments-"] > p.small.text-muted {
+        width: fit-content;
+        max-width: 100%;
+    }
+}
+{% endif %}
 {% photo_comment_card blog.profile.template blog_preferences.active_design_customization as card %}
 {% if card %}
 html body [id^="comments-"] .comment-item.bp-modern-comment-item .comment-body.bp-modern-comment-body {
