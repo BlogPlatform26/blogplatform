@@ -503,3 +503,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2027-01-01. U05 [Enlarged dates on three designs](scenic_enlarged_dates.md) covers 312 pairs, 48 extra breakpoint views and five final keyboard checks. Local excess above 1 px fell from 60 cases to zero. Desktop geometry stayed unchanged.
 
 2027-01-02. U05 [Guests and restricted readers](scenic_reader_roles.md). Eight scenic themes, 256 list and detail views with no measured overflow or overlaps, 64 keyboard stops and 40 desktop hover checks. These articles placed the controls below the photo. Short posts over images remain separate.
+
+2027-01-02. U05 [Scenic polls and quizzes](scenic_vote_contrast.md). Repaired six themes and preserved two controls. All 396 four-width pairs kept measured geometry and fonts. Minimum final contrast 5.342. Reuse the recorded long answer, guest, keyboard and hover checks. Short article reactions over photographs remain open.

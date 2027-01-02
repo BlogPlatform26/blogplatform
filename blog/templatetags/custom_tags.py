@@ -312,6 +312,34 @@ def _saved_reading_surface(theme, design):
     }
 
 
+_VOTE_SURFACES = {
+    **_SCENIC_SURFACES,
+    "zlatni_horizont": ("#1b110d", "#ffcf9f"),
+    "iznad_oblaka": ("#fff7fc", "#46527d"),
+    "sumska_svjetlost": ("#f5fbef", "#354b32"),
+}
+
+
+@register.simple_tag
+def vote_palette(theme, design):
+    """Keep polls and quizzes readable where the post card reveals a photo."""
+    from blog.services import _is_valid_hex_color
+
+    if theme not in _VOTE_SURFACES or not isinstance(design, dict):
+        return None
+    if theme in _SCENIC_SURFACES:
+        saved = _saved_reading_surface(theme, design)
+        if saved:
+            return saved
+    paper, accent = _VOTE_SURFACES[theme]
+    background = design.get("content_background_color")
+    if _is_valid_hex_color(background):
+        paper = background.strip()
+    ink = design.get("body_text_color")
+    ink = _surface_ink(paper, ink.strip() if _is_valid_hex_color(ink) else accent, accent)
+    return {"paper": paper, "ink": ink, "accent": _surface_ink(paper, accent, ink)}
+
+
 @register.simple_tag
 def article_palette(theme, design):
     """Match inline links to the article surface, independently of navigation."""

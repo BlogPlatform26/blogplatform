@@ -1,5 +1,37 @@
 {% load static custom_tags %}
 <style>
+{% vote_palette blog.profile.template blog_preferences.active_design_customization as vote %}
+{% if vote %}
+html body .blog-post-entry :is(.vote-form, .vote-results, .vote-login) {
+    background: {{ vote.paper }};
+    color: {{ vote.ink }};
+    -webkit-text-fill-color: currentColor;
+    border-radius: 4px;
+    box-shadow: 0 0 0 6px {{ vote.paper }};
+}
+html body .blog-post-entry .vote-login a {
+    color: {{ vote.accent }} !important;
+    -webkit-text-fill-color: currentColor;
+    text-decoration: underline;
+}
+html body .blog-post-entry .vote-form button.blog-action-outline {
+    background: {{ vote.paper }} !important;
+    color: {{ vote.accent }} !important;
+    -webkit-text-fill-color: currentColor;
+    border-color: {{ vote.accent }} !important;
+    transition: none;
+}
+html body .blog-post-entry .vote-form button.blog-action-outline:is(:hover, :active) {
+    background: {{ vote.accent }} !important;
+    color: {{ vote.paper }} !important;
+}
+/* Theme rules for post divs otherwise override the alert foreground. */
+html body .blog-post-entry .quiz-feedback {
+    color: var(--bs-alert-color);
+    -webkit-text-fill-color: currentColor;
+}
+{% endif %}
+
 {% article_palette blog.profile.template blog_preferences.active_design_customization as article %}
 {% if article %}
 {% if article.back_title %}

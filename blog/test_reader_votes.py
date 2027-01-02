@@ -64,6 +64,38 @@ class ReaderInteractionTests(TestCase):
                     self.assertContains(response, result)
                     self.assertNotContains(response, 'class="mt-3 vote-form"')
 
+    def test_photo_quiz_feedback_and_saved_vote_colors(self):
+        from blog.services import set_blog_preferences
+
+        post = Post.objects.create(author=self.owner, title="Quiz", post_type="quiz", status="published")
+        option = QuizOption.objects.create(post=post, text="Selected")
+        QuizAnswer.objects.create(post=post, selected_option=option, user=self.reader)
+        self.client.force_login(self.reader)
+        self.owner.profile.template = "vodopad_u_magli"
+        self.owner.profile.save(update_fields=["template"])
+        set_blog_preferences(self.owner, {"design_customizations": {
+            "vodopad_u_magli": {"content_background_color": "#182033", "body_text_color": "#eef4ff"},
+        }})
+        for correct, state in ((False, "danger"), (True, "success")):
+            option.is_correct = correct
+            option.save(update_fields=["is_correct"])
+            for url in (self.blog, reverse("post_detail", args=[post.pk])):
+                with self.subTest(state=state, url=url):
+                    response = self.client.get(url, follow=True)
+                    self.assertContains(response, f'alert-{state} mt-3 quiz-feedback')
+                    self.assertContains(response, ".quiz-feedback {")
+                    self.assertContains(response, ".vote-login) {\n    background: #182033;\n    color: #eef4ff;")
+
+    def test_photo_vote_palette_is_scoped_and_handles_unreadable_saved_ink(self):
+        from blog.templatetags.custom_tags import vote_palette
+
+        self.assertIsNone(vote_palette("zlatno_polje", {}))
+        self.assertIsNone(vote_palette("simple_image", {}))
+        palette = vote_palette("sumska_svjetlost", {
+            "content_background_color": "#101010", "body_text_color": "#111111",
+        })
+        self.assertEqual(palette, {"paper": "#101010", "ink": "#ffffff", "accent": "#ffffff"})
+
     def test_vote_readback_and_repeat_submission(self):
         for kind, option, answer, field, route in [
             ("poll", PollOption, PollVote, "option", "poll_vote"),
