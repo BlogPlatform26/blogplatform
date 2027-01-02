@@ -376,3 +376,5 @@ This review reuses the recorded runs against the [route requirements](phase102t_
 2027-01-01. U05 [Post dates on three photographic designs](scenic_post_dates.md) covers 312 list and detail pairs and 12 Tab pairs. The new date contrast includes desktop. Only 12 cases at 320 px changed geometry. The existing 1 px rotated Vodopad corner decoration remains documented.
 
 2027-01-01. U05 [Enlarged dates on three designs](scenic_enlarged_dates.md) covers 312 pairs, 48 extra breakpoint views and five final keyboard checks. Local excess above 1 px fell from 60 cases to zero. Desktop geometry stayed unchanged.
+
+2027-01-02. U05 [Guests and restricted readers](scenic_reader_roles.md). Eight scenic themes, 256 list and detail views with no measured overflow or overlaps, 64 keyboard stops and 40 desktop hover checks. These articles placed the controls below the photo. Short posts over images remain separate.
