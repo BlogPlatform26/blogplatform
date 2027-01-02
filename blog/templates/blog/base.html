@@ -4483,7 +4483,26 @@ html body .blog-date-shell.blog-date-effect-solid :is(.blog-date-year, .blog-dat
     }
 }
 {% endif %}
-{% if blog.profile.template == 'vodopad_u_magli' or blog.profile.template == 'nebeski_mir' or blog.profile.template == 'planine_u_magli' or blog.profile.template == 'sumska_svjetlost' %}
+{% if blog.profile.template == 'zlatni_horizont' or blog.profile.template == 'iznad_oblaka' %}
+/* The article column narrows when the sidebars return. Keep the title readable. */
+.blog-post-header .blog-post-title {
+    overflow-wrap: anywhere;
+}
+@media (min-width: 576px) {
+    .blog-post-header {
+        flex-wrap: wrap;
+        /* Preserve the original gap and date margin together on a shared row. */
+        column-gap: 2rem !important;
+    }
+    .blog-post-header > :first-child {
+        flex-basis: min(7rem, 100%) !important;
+    }
+    .blog-post-header > .blog-date-shell {
+        margin-left: 0 !important;
+    }
+}
+{% endif %}
+{% if blog.profile.template == 'vodopad_u_magli' or blog.profile.template == 'nebeski_mir' or blog.profile.template == 'planine_u_magli' or blog.profile.template == 'sumska_svjetlost' or blog.profile.template == 'zlatni_horizont' or blog.profile.template == 'iznad_oblaka' %}
 {% if blog_preferences.active_design_customization.post_date_size|add:0 > 100 %}
 /* Keep the chosen scale and wrap whole date parts inside the stacked header. */
 @media (max-width: 575.98px) {

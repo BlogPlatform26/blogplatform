@@ -674,6 +674,10 @@ class ActiveDesignRenderMatrixTests(TestCase):
             ("nebeski_mir", "101", True),
             ("sumska_svjetlost", "170", True),
             ("sumska_svjetlost", "100", False),
+            ("zlatni_horizont", "170", True),
+            ("zlatni_horizont", "100", False),
+            ("iznad_oblaka", "120", True),
+            ("iznad_oblaka", "70", False),
             ("nebeski_mir", "100", False),
             ("planine_u_magli", "70", False),
             ("default", "170", False),
@@ -694,6 +698,8 @@ class ActiveDesignRenderMatrixTests(TestCase):
                     self.assertIn(f"--post-date-scale: {scale};", html)
                     self.assertIn('data-date-style="corner_tag"', html)
                     self.assertEqual(".blog-post-header .blog-date-inline-sep {" in html, wrap)
+                    self.assertEqual("flex-basis: min(7rem, 100%)" in html,
+                                     theme in {"zlatni_horizont", "iznad_oblaka"})
                     self.assertEqual(".blog-post-header .blog-date-style-corner_tag {" in html,
                                      theme == "vodopad_u_magli")
 

@@ -511,3 +511,5 @@ U07 [Conflicting post edits](post_edit_conflicts.md). Both editors protect the s
 2027-01-02 U05. [Sunset, cloud and forest profiles](sunset_cloud_forest_profiles.md) cover the previously flagged sunset sidebar and two related designs, including 230 paired views and 62 keyboard stops. Check Premium post signatures on these designs and the forest date separately. Retain the other pending gates.
 
 2027-01-02 U05. [Post signatures and enlarged forest dates](photo_signatures_forest_dates.md) cover three signature palettes and all ten forest date styles at 100 and 170. Reuse 422 paired views and 27 keyboard and hover pairs. Other backgrounds, optional content and journey requirements remain open.
+
+2027-01-02 U05. [Sunset and cloud post headers](sunset_cloud_date_wrapping.md) covers 488 list and detail pairs, 84 additional width probes and 20 author focus and hover pairs. Local excess fell from 162 main views to zero. Long titles and constrained desktop columns can now reflow. Check other shared post headers for collapsed titles when sidebars return. Keep other journey and design requirements open.
